@@ -1,6 +1,6 @@
 {
   "city": "taipei",
-  "generated_at": "2026-11-29T18:14:39.252Z",
+  "generated_at": "2026-12-06T18:13:47.366Z",
   "routes": [
     {
       "routeId": "taipei-1-7facf4-1-ebe684",
@@ -1007,7 +1007,7 @@
       "routeId": "taipei-1-f6159a-1-ebe684",
       "file": "routes/taipei/taipei-1-f6159a-1-ebe684.geojson",
       "distance_km": 29.534,
-      "duration_min": 45.21075,
+      "duration_min": 45.21116666666667,
       "source_file": "taipei/taipei-1-f6159a-1-ebe684.geojson"
     },
     {
@@ -1245,7 +1245,7 @@
       "routeId": "taipei-1-f6159a-2-9e3cb1",
       "file": "routes/taipei/taipei-1-f6159a-2-9e3cb1.geojson",
       "distance_km": 18.583000000000002,
-      "duration_min": 27.790183333333335,
+      "duration_min": 27.790716666666665,
       "source_file": "taipei/taipei-1-f6159a-2-9e3cb1.geojson"
     },
     {
@@ -1903,7 +1903,7 @@
       "routeId": "taipei-1-193d23-1-ebe684",
       "file": "routes/taipei/taipei-1-193d23-1-ebe684.geojson",
       "distance_km": 13.427,
-      "duration_min": 25.348766666666666,
+      "duration_min": 25.35686666666667,
       "source_file": "taipei/taipei-1-193d23-1-ebe684.geojson"
     },
     {
@@ -2574,8 +2574,8 @@
     {
       "routeId": "taipei-2-dc679d-2-9e3cb1",
       "file": "routes/taipei/taipei-2-dc679d-2-9e3cb1.geojson",
-      "distance_km": 2.973,
-      "duration_min": 5.321383333333333,
+      "distance_km": 3.06,
+      "duration_min": 5.469983333333333,
       "source_file": "taipei/taipei-2-dc679d-2-9e3cb1.geojson"
     },
     {
@@ -3107,7 +3107,7 @@
       "routeId": "taipei-4-f3b505-1-ebe684",
       "file": "routes/taipei/taipei-4-f3b505-1-ebe684.geojson",
       "distance_km": 0.324,
-      "duration_min": 0.7989666666666667,
+      "duration_min": 0.7990833333333334,
       "source_file": "taipei/taipei-4-f3b505-1-ebe684.geojson"
     },
     {

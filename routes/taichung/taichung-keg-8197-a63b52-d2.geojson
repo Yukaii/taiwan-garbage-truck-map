@@ -279,7 +279,7 @@
             24.251048
           ],
           [
-            120.737378,
+            120.73739,
             24.251398
           ],
           [
@@ -483,11 +483,11 @@
             24.251848
           ],
           [
-            120.737378,
+            120.73739,
             24.251398
           ],
           [
-            120.73727,
+            120.737279,
             24.251315
           ],
           [
@@ -1172,8 +1172,8 @@
         "routeId": "taichung-keg-8197-a63b52-d2",
         "city": "taichung",
         "source_file": "taichung/taichung-keg-8197-a63b52-d2.geojson",
-        "distance_km": 10.487,
-        "duration_min": 23.13273333333333,
+        "distance_km": 10.486,
+        "duration_min": 23.12545,
         "valhalla_config": "valhalla.json"
       }
     }

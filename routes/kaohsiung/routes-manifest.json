@@ -1,6 +1,6 @@
 {
   "city": "kaohsiung",
-  "generated_at": "2026-11-29T18:14:39.251Z",
+  "generated_at": "2026-12-06T18:13:47.365Z",
   "routes": [
     {
       "routeId": "kaohsiung-keb-6832-706eb6",
@@ -139,14 +139,14 @@
       "routeId": "kaohsiung-keh-6607-dd010a",
       "file": "routes/kaohsiung/kaohsiung-keh-6607-dd010a.geojson",
       "distance_km": 8.916,
-      "duration_min": 17.335449999999998,
+      "duration_min": 17.344716666666667,
       "source_file": "kaohsiung/kaohsiung-keh-6607-dd010a.geojson"
     },
     {
       "routeId": "kaohsiung-kem-1767-b873d9",
       "file": "routes/kaohsiung/kaohsiung-kem-1767-b873d9.geojson",
-      "distance_km": 13.21,
-      "duration_min": 27.163633333333337,
+      "distance_km": 13.222000000000001,
+      "duration_min": 27.190183333333334,
       "source_file": "kaohsiung/kaohsiung-kem-1767-b873d9.geojson"
     },
     {
@@ -159,8 +159,8 @@
     {
       "routeId": "kaohsiung-keh-5329-4a20e3",
       "file": "routes/kaohsiung/kaohsiung-keh-5329-4a20e3.geojson",
-      "distance_km": 8.34,
-      "duration_min": 18.945933333333336,
+      "distance_km": 8.287,
+      "duration_min": 18.756883333333334,
       "source_file": "kaohsiung/kaohsiung-keh-5329-4a20e3.geojson"
     },
     {
@@ -201,8 +201,8 @@
     {
       "routeId": "kaohsiung-keh-5375-894760",
       "file": "routes/kaohsiung/kaohsiung-keh-5375-894760.geojson",
-      "distance_km": 6.963,
-      "duration_min": 15.262116666666666,
+      "distance_km": 6.962,
+      "duration_min": 15.16165,
       "source_file": "kaohsiung/kaohsiung-keh-5375-894760.geojson"
     },
     {
@@ -257,8 +257,8 @@
     {
       "routeId": "kaohsiung-899-n6-6783aa",
       "file": "routes/kaohsiung/kaohsiung-899-n6-6783aa.geojson",
-      "distance_km": 15.108,
-      "duration_min": 32.29611666666667,
+      "distance_km": 15.105,
+      "duration_min": 32.2821,
       "source_file": "kaohsiung/kaohsiung-899-n6-6783aa.geojson"
     },
     {
@@ -425,8 +425,8 @@
     {
       "routeId": "kaohsiung-keb-7052-750650",
       "file": "routes/kaohsiung/kaohsiung-keb-7052-750650.geojson",
-      "distance_km": 5.07,
-      "duration_min": 11.583533333333332,
+      "distance_km": 5.074,
+      "duration_min": 11.558616666666667,
       "source_file": "kaohsiung/kaohsiung-keb-7052-750650.geojson"
     },
     {
@@ -460,8 +460,8 @@
     {
       "routeId": "kaohsiung-kef-5663-945657",
       "file": "routes/kaohsiung/kaohsiung-kef-5663-945657.geojson",
-      "distance_km": 12.363,
-      "duration_min": 21.222233333333335,
+      "distance_km": 12.364,
+      "duration_min": 21.223733333333332,
       "source_file": "kaohsiung/kaohsiung-kef-5663-945657.geojson"
     },
     {
@@ -488,8 +488,8 @@
     {
       "routeId": "kaohsiung-keh-5331-737065",
       "file": "routes/kaohsiung/kaohsiung-keh-5331-737065.geojson",
-      "distance_km": 13.183000000000002,
-      "duration_min": 28.27313333333333,
+      "distance_km": 13.507000000000001,
+      "duration_min": 28.96106666666667,
       "source_file": "kaohsiung/kaohsiung-keh-5331-737065.geojson"
     },
     {
@@ -516,8 +516,8 @@
     {
       "routeId": "kaohsiung-keb-7128-2123fa",
       "file": "routes/kaohsiung/kaohsiung-keb-7128-2123fa.geojson",
-      "distance_km": 8.275,
-      "duration_min": 17.582766666666664,
+      "distance_km": 8.273,
+      "duration_min": 17.577733333333335,
       "source_file": "kaohsiung/kaohsiung-keb-7128-2123fa.geojson"
     },
     {
@@ -559,7 +559,7 @@
       "routeId": "kaohsiung-ked-9597-0a835e",
       "file": "routes/kaohsiung/kaohsiung-ked-9597-0a835e.geojson",
       "distance_km": 5.221,
-      "duration_min": 10.58495,
+      "duration_min": 10.517750000000001,
       "source_file": "kaohsiung/kaohsiung-ked-9597-0a835e.geojson"
     },
     {
@@ -586,8 +586,8 @@
     {
       "routeId": "kaohsiung-kef-5660-780275",
       "file": "routes/kaohsiung/kaohsiung-kef-5660-780275.geojson",
-      "distance_km": 12.177,
-      "duration_min": 24.8581,
+      "distance_km": 12.176,
+      "duration_min": 24.86965,
       "source_file": "kaohsiung/kaohsiung-kef-5660-780275.geojson"
     },
     {
@@ -684,8 +684,8 @@
     {
       "routeId": "kaohsiung-keb-6003-754bbf",
       "file": "routes/kaohsiung/kaohsiung-keb-6003-754bbf.geojson",
-      "distance_km": 10.931000000000001,
-      "duration_min": 27.103633333333335,
+      "distance_km": 11.136,
+      "duration_min": 27.39448333333333,
       "source_file": "kaohsiung/kaohsiung-keb-6003-754bbf.geojson"
     },
     {
@@ -719,8 +719,8 @@
     {
       "routeId": "kaohsiung-752-t7-78d3e2",
       "file": "routes/kaohsiung/kaohsiung-752-t7-78d3e2.geojson",
-      "distance_km": 11.403,
-      "duration_min": 26.40761666666667,
+      "distance_km": 11.404,
+      "duration_min": 26.409116666666666,
       "source_file": "kaohsiung/kaohsiung-752-t7-78d3e2.geojson"
     },
     {
@@ -734,7 +734,7 @@
       "routeId": "kaohsiung-keh-6263-7a2aab",
       "file": "routes/kaohsiung/kaohsiung-keh-6263-7a2aab.geojson",
       "distance_km": 6.367,
-      "duration_min": 13.2216,
+      "duration_min": 13.219083333333334,
       "source_file": "kaohsiung/kaohsiung-keh-6263-7a2aab.geojson"
     },
     {
@@ -789,8 +789,8 @@
     {
       "routeId": "kaohsiung-keu-5596-8ddaad",
       "file": "routes/kaohsiung/kaohsiung-keu-5596-8ddaad.geojson",
-      "distance_km": 15.943999999999999,
-      "duration_min": 36.74303333333333,
+      "distance_km": 15.948,
+      "duration_min": 36.78053333333333,
       "source_file": "kaohsiung/kaohsiung-keu-5596-8ddaad.geojson"
     },
     {
@@ -845,8 +845,8 @@
     {
       "routeId": "kaohsiung-keu-1790-15625a",
       "file": "routes/kaohsiung/kaohsiung-keu-1790-15625a.geojson",
-      "distance_km": 10.020000000000001,
-      "duration_min": 23.296583333333334,
+      "distance_km": 9.818,
+      "duration_min": 23.01565,
       "source_file": "kaohsiung/kaohsiung-keu-1790-15625a.geojson"
     },
     {
@@ -1111,8 +1111,8 @@
     {
       "routeId": "kaohsiung-456-bu-7ed4b9",
       "file": "routes/kaohsiung/kaohsiung-456-bu-7ed4b9.geojson",
-      "distance_km": 18.922000000000004,
-      "duration_min": 41.28673333333334,
+      "distance_km": 18.916000000000004,
+      "duration_min": 41.21686666666667,
       "source_file": "kaohsiung/kaohsiung-456-bu-7ed4b9.geojson"
     },
     {
@@ -1216,8 +1216,8 @@
     {
       "routeId": "kaohsiung-981-vl-2e72bb",
       "file": "routes/kaohsiung/kaohsiung-981-vl-2e72bb.geojson",
-      "distance_km": 5.128,
-      "duration_min": 11.27795,
+      "distance_km": 5.143,
+      "duration_min": 11.168233333333335,
       "source_file": "kaohsiung/kaohsiung-981-vl-2e72bb.geojson"
     },
     {
@@ -1412,8 +1412,8 @@
     {
       "routeId": "kaohsiung-keh-5763-6ee791",
       "file": "routes/kaohsiung/kaohsiung-keh-5763-6ee791.geojson",
-      "distance_km": 12.866,
-      "duration_min": 23.931033333333335,
+      "distance_km": 12.866999999999999,
+      "duration_min": 23.964283333333334,
       "source_file": "kaohsiung/kaohsiung-keh-5763-6ee791.geojson"
     },
     {
@@ -1545,8 +1545,8 @@
     {
       "routeId": "kaohsiung-keu-3711-8ad6a2",
       "file": "routes/kaohsiung/kaohsiung-keu-3711-8ad6a2.geojson",
-      "distance_km": 3.207,
-      "duration_min": 5.90615,
+      "distance_km": 3.198,
+      "duration_min": 5.898533333333333,
       "source_file": "kaohsiung/kaohsiung-keu-3711-8ad6a2.geojson"
     },
     {
@@ -1636,8 +1636,8 @@
     {
       "routeId": "kaohsiung-keh-5762-3177b9",
       "file": "routes/kaohsiung/kaohsiung-keh-5762-3177b9.geojson",
-      "distance_km": 16.391,
-      "duration_min": 35.46948333333333,
+      "distance_km": 16.442,
+      "duration_min": 35.5632,
       "source_file": "kaohsiung/kaohsiung-keh-5762-3177b9.geojson"
     },
     {
@@ -1832,8 +1832,8 @@
     {
       "routeId": "kaohsiung-ket-9553-451c12",
       "file": "routes/kaohsiung/kaohsiung-ket-9553-451c12.geojson",
-      "distance_km": 7.855,
-      "duration_min": 18.945066666666666,
+      "distance_km": 7.952,
+      "duration_min": 20.4216,
       "source_file": "kaohsiung/kaohsiung-ket-9553-451c12.geojson"
     },
     {
@@ -1895,15 +1895,15 @@
     {
       "routeId": "kaohsiung-kel-3733-0ed308",
       "file": "routes/kaohsiung/kaohsiung-kel-3733-0ed308.geojson",
-      "distance_km": 16.889,
-      "duration_min": 41.95173333333334,
+      "distance_km": 16.887999999999998,
+      "duration_min": 41.95005,
       "source_file": "kaohsiung/kaohsiung-kel-3733-0ed308.geojson"
     },
     {
       "routeId": "kaohsiung-keh-6675-1d7cfd",
       "file": "routes/kaohsiung/kaohsiung-keh-6675-1d7cfd.geojson",
       "distance_km": 11.995,
-      "duration_min": 27.45686666666667,
+      "duration_min": 27.456133333333334,
       "source_file": "kaohsiung/kaohsiung-keh-6675-1d7cfd.geojson"
     },
     {
@@ -2056,8 +2056,8 @@
     {
       "routeId": "kaohsiung-keh-6313-c19448",
       "file": "routes/kaohsiung/kaohsiung-keh-6313-c19448.geojson",
-      "distance_km": 22.357000000000003,
-      "duration_min": 40.647216666666665,
+      "distance_km": 22.483999999999998,
+      "duration_min": 40.8862,
       "source_file": "kaohsiung/kaohsiung-keh-6313-c19448.geojson"
     },
     {

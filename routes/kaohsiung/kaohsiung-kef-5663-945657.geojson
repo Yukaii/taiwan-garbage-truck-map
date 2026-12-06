@@ -135,8 +135,8 @@
             22.605892
           ],
           [
-            120.33702,
-            22.605899
+            120.337008,
+            22.605898
           ],
           [
             120.337056,
@@ -1088,8 +1088,8 @@
         "routeId": "kaohsiung-kef-5663-945657",
         "city": "kaohsiung",
         "source_file": "kaohsiung/kaohsiung-kef-5663-945657.geojson",
-        "distance_km": 12.363,
-        "duration_min": 21.222233333333335,
+        "distance_km": 12.364,
+        "duration_min": 21.223733333333332,
         "valhalla_config": "valhalla.json"
       }
     }

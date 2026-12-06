@@ -849,7 +849,7 @@
         "city": "taichung",
         "source_file": "taichung/taichung-kes-7219-c33c4c-d4.geojson",
         "distance_km": 7.743,
-        "duration_min": 13.9057,
+        "duration_min": 13.872366666666666,
         "valhalla_config": "valhalla.json"
       }
     }

@@ -1953,7 +1953,7 @@
         "city": "taichung",
         "source_file": "taichung/taichung-keu-3205-686075-d5.geojson",
         "distance_km": 19.352,
-        "duration_min": 31.77878333333333,
+        "duration_min": 31.76598333333333,
         "valhalla_config": "valhalla.json"
       }
     }
