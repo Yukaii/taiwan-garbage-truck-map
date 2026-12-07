@@ -1,15 +1,15 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "dev.yukai/taipei-trash",
+  "name": "dev.yukai/taiwan-garbage-truck-map",
   "title": "Taiwan Garbage Truck Map",
-  "description": "Garbage truck stops and times for nine Taiwan cities, with live truck GPS in New Taipei and Taichung.",
+  "description": "Garbage truck stops and times for 9 Taiwan cities, with live truck GPS in New Taipei and Taichung.",
   "websiteUrl": "https://garbage.yukai.dev",
   "repository": {
-    "url": "https://github.com/Yukaii/garbage",
+    "url": "https://github.com/Yukaii/taiwan-garbage-truck-map",
     "source": "github",
     "subfolder": "mcp"
   },
-  "version": "0.3.0",
+  "version": "0.4.0",
   "icons": [
     {
       "src": "https://garbage.yukai.dev/icons/icon-192.png",
@@ -30,7 +30,7 @@
   ],
   "_meta": {
     "io.modelcontextprotocol.registry/publisher-provided": {
-      "dev.yukai/garbage": {
+      "dev.yukai/taiwan-garbage-truck-map": {
         "serverCard": "https://mcp.garbage.yukai.dev/mcp/server-card",
         "aiCatalog": "https://mcp.garbage.yukai.dev/.well-known/ai-catalog.json",
         "llmsTxt": "https://mcp.garbage.yukai.dev/llms.txt",

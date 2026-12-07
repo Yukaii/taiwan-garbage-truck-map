@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "taipei-trash-mcp",
+      "name": "taiwan-garbage-truck-map-mcp",
       "dependencies": {
         "@modelcontextprotocol/server": "^2.4.0",
         "mcp-handler": "^2.3.1",

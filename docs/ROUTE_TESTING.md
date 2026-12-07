@@ -23,7 +23,7 @@ bun run dev
 3. **Expected Console Logs**:
    ```
    [Route Fetch] Fetching route metadata...
-   [API] Fetching route metadata: https://rawcdn.githack.com/Yukaii/garbage/data/routes/route-metadata.json
+   [API] Fetching route metadata: https://rawcdn.githack.com/Yukaii/taiwan-garbage-truck-map/data/routes/route-metadata.json
    [API] Route metadata response: 200 OK
    [API] Route metadata loaded for cities: (2) ['taipei', 'new-taipei']
    [Route Fetch] Searching for route: 泉州-2 carSeq: 第1車
@@ -150,7 +150,7 @@ mapRef.current.getSource('route-line').serialize()
 - `scripts/generate-route-metadata.js` - Script to build metadata
 
 ## CDN Configuration
-- **Base URL**: `https://rawcdn.githack.com/Yukaii/garbage/data`
+- **Base URL**: `https://rawcdn.githack.com/Yukaii/taiwan-garbage-truck-map/data`
 - **Branch**: `data` (auto-updates)
 - **Files**:
   - `/routes/route-metadata.json` - Global metadata

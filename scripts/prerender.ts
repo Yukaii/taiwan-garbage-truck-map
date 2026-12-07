@@ -491,7 +491,7 @@ export function renderBinsHubPage(
     `<p>${escapeHtml(description)}</p>`,
     cities.length ? `<ul>${list}</ul>` : '',
     `<p>${escapeHtml(BIN_RULES)}</p>`,
-    missing.length ? `<p>${escapeHtml(missing.join('、'))}目前沒有公開路邊垃圾桶位置資料；知道資料來源？歡迎到 <a href="https://github.com/Yukaii/garbage/issues/52">GitHub</a> 告訴我們。各縣市的家用垃圾請看垃圾車時間表：${cityRegistry.getAllAdapters().map(a => `<a href="/${a.cityId}/">${escapeHtml(a.displayName)}</a>`).join('、')}。</p>` : '',
+    missing.length ? `<p>${escapeHtml(missing.join('、'))}目前沒有公開路邊垃圾桶位置資料；知道資料來源？歡迎到 <a href="https://github.com/Yukaii/taiwan-garbage-truck-map/issues/52">GitHub</a> 告訴我們。各縣市的家用垃圾請看垃圾車時間表：${cityRegistry.getAllAdapters().map(a => `<a href="/${a.cityId}/">${escapeHtml(a.displayName)}</a>`).join('、')}。</p>` : '',
     `<p><a href="${origin}/?bins=1" data-open-map>開啟互動地圖</a></p>`,
   ].join('');
   return renderDocument(path, title, description, crumbs, jsonLd, mainHtml, analyticsTag(gaId, undefined, undefined, 'bins_page'));

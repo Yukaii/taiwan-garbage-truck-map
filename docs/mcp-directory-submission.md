@@ -1,6 +1,6 @@
 # MCP 目錄收錄作業指南
 
-本文件說明如何把本專案的 MCP 伺服器（`dev.yukai/taipei-trash`）上架到各個公開的 MCP 目錄 / 索引。
+本文件說明如何把本專案的 MCP 伺服器（`dev.yukai/taiwan-garbage-truck-map`）上架到各個公開的 MCP 目錄 / 索引。
 
 > **本文件只涵蓋「準備」工作。** 所有需要登入第三方帳號、付款、設定 DNS 紀錄、按下「送出」的動作，都必須由維護者本人親自完成；請依第 8 節的檢查表逐項處理。
 
@@ -12,7 +12,7 @@
 
 | 欄位 | 值 |
 |---|---|
-| 識別代號（ID） | `dev.yukai/taipei-trash` |
+| 識別代號（ID） | `dev.yukai/taiwan-garbage-truck-map` |
 | 顯示名稱（中文） | 台灣垃圾車地圖 |
 | 顯示名稱（英文） | Taiwan Garbage Truck Map |
 | MCP 端點 | `https://mcp.garbage.yukai.dev/mcp`（Streamable HTTP、stateless） |
@@ -22,10 +22,10 @@
 | 伺服器卡片 | https://mcp.garbage.yukai.dev/mcp/server-card |
 | AI Catalog | https://mcp.garbage.yukai.dev/.well-known/ai-catalog.json |
 | LLM 導覽 | https://mcp.garbage.yukai.dev/llms.txt |
-| 原始碼 | https://github.com/Yukaii/garbage （MCP 原始碼在 `mcp/`） |
+| 原始碼 | https://github.com/Yukaii/taiwan-garbage-truck-map （MCP 原始碼在 `mcp/`） |
 | 授權 | MIT |
-| 伺服器版本 | `0.2.0` |
-| 支援縣市 | `taipei`（台北市）、`new-taipei`（新北市）、`taichung`（台中市）、`kaohsiung`（高雄市） |
+| 伺服器版本 | `0.4.0` |
+| 支援縣市 | `taipei`、`new-taipei`、`keelung`、`taoyuan`、`hsinchu`、`taichung`、`kaohsiung`、`changhua`、`yunlin`（以 `list_cities` 為準） |
 | 時區 | `Asia/Taipei`（所有時間皆為台北時間） |
 
 ### 0.2 簡短描述（一句話）
@@ -72,7 +72,7 @@ English：
 ### 0.6 提交前的技術檢查（每次改版後重跑）
 
 ```bash
-# 1) initialize 應回傳 serverInfo.name = dev.yukai/taipei-trash
+# 1) initialize 應回傳 serverInfo.name = dev.yukai/taiwan-garbage-truck-map
 curl -s -X POST https://mcp.garbage.yukai.dev/mcp \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json, text/event-stream' \
@@ -103,7 +103,7 @@ curl -s https://mcp.garbage.yukai.dev/mcp/server-card
 **文件**：https://modelcontextprotocol.io/registry/about
 **本次已準備好的檔案**：`mcp/server.json`（schema 驗證通過）
 
-### 1.1 為什麼名稱是 `dev.yukai/taipei-trash`
+### 1.1 為什麼名稱是 `dev.yukai/taiwan-garbage-truck-map`
 
 Registry 會驗證「你確實擁有該名稱空間」。名稱格式由驗證方式決定：
 
@@ -142,7 +142,7 @@ mcp-publisher login dns --domain yukai.dev --private-key "$PRIVATE_KEY"
 mcp-publisher publish mcp/server.json
 
 # 6) 驗證
-curl "https://registry.modelcontextprotocol.io/v0.1/servers/dev.yukai%2Ftaipei-trash/versions/latest"
+curl "https://registry.modelcontextprotocol.io/v0.1/servers/dev.yukai%2Ftaiwan-garbage-truck-map/versions/latest"
 ```
 
 也可以改用 **HTTP 驗證**（不動 DNS，把檔案放在網站上）：
@@ -160,15 +160,29 @@ mcp-publisher publish mcp/server.json
 - [ ] 在 DNS 供應商為 `yukai.dev` **頂點**新增 TXT 紀錄（或改用 HTTP 驗證並部署 `/.well-known/mcp-registry-auth`）
 - [ ] 妥善保管私鑰（`.pem`）**並加入 `.gitignore`**，不要 commit 進版本庫
 - [ ] 執行 `mcp-publisher login dns|http` 與 `mcp-publisher publish mcp/server.json`
-- [ ] 驗證 `https://registry.modelcontextprotocol.io/v0.1/servers/dev.yukai%2Ftaipei-trash/versions/latest` 有資料
+- [ ] 驗證 `https://registry.modelcontextprotocol.io/v0.1/servers/dev.yukai%2Ftaiwan-garbage-truck-map/versions/latest` 有資料
 
 ### 1.4 注意事項
 
-- **每個 remote URL 只能掛在一個 server name 上。** 若 `https://mcp.garbage.yukai.dev/mcp` 已被別的名稱使用，發布會失敗。2026-10-19 檢查時，`dev.yukai/taipei-trash` 與 `taipei-trash`、`yukai` 關鍵字在 Registry 都查不到既有資料。
+- 同一個 remote URL 可以掛在多個 server name 上（Registry 以 remote URL 查詢時「may match multiple server names」），所以改名時新舊名稱可以並存，不必先刪除舊名稱。
 - 純遠端（remote-only）伺服器**不需要** `packages`，也不需要 npm 上的 `mcpName` 驗證。
-- `description` 上限 100 字元；`mcp/server.json` 目前為 100 字元，與 server card 完全一致。
+- `description` 上限 100 字元；`mcp/server.json` 與 server card 的描述必須完全一致。
 - 發布新版本時，修改 `mcp/server.json` 的 `version`（並同步 `mcp/public/server-card.json` 與 `mcp/handler.ts` 的 `serverInfo.version`）後重新 publish。
 - 若要自動發布，可用 GitHub Actions OIDC（`mcp-publisher login github-oidc`）或 DNS 驗證 + `MCP_PRIVATE_KEY` secret（https://modelcontextprotocol.io/docs/.../github-actions）。
+
+### 1.5 舊名稱 `dev.yukai/taipei-trash`（2026-12 改名）
+
+Registry 的名稱無法更改，因此改名的做法是：以新名稱發布，再把舊名稱標為 deprecated。舊名稱只在 Registry 發布過 `0.1.0`。部署 `serverInfo.name` 已改為新名稱的版本後，依序執行：
+
+```bash
+mcp-publisher login dns --domain yukai.dev --private-key "$PRIVATE_KEY"
+mcp-publisher publish mcp/server.json
+mcp-publisher status --status deprecated --all-versions \
+  --message "Renamed to dev.yukai/taiwan-garbage-truck-map (same endpoint)" \
+  dev.yukai/taipei-trash
+```
+
+改名不影響使用者：MCP 用戶端只認端點 URL，不使用 `serverInfo.name`。各目錄（Smithery、Glama、PulseMCP 等）若以舊名稱收錄，請到各自的後台更新名稱或 slug。
 
 ---
 
@@ -183,13 +197,13 @@ mcp-publisher publish mcp/server.json
 2. 貼上端點 `https://mcp.garbage.yukai.dev/mcp`。
 3. Smithery 會自動掃描（scanning）取得工具清單 metadata。本伺服器是公開、免驗證的 streamable HTTP，掃描會直接完成。
 4. 填寫名稱與描述（用第 0.2 / 0.3 節的中英文文案）、挑選分類與標籤（建議：`garbage`、`trash`、`recycling`、`taiwan`、`taipei`、`map`、`open-data`、`public-transport`）。
-5. 選 namespace（建議 `yukai`，namespace 名稱須為小寫字母與連字號），slug 建議 `taipei-trash` → 網址會是 `https://smithery.ai/servers/yukai/taipei-trash`。
+5. 選 namespace（建議 `yukai`，namespace 名稱須為小寫字母與連字號），slug 建議 `taiwan-garbage-truck-map` → 網址會是 `https://smithery.ai/servers/yukai/taiwan-garbage-truck-map`。
 6. 發布後到 **Settings → Verification** 完成官方驗證清單。
 
 命令列版本（選用）：
 
 ```bash
-smithery mcp publish "https://mcp.garbage.yukai.dev/mcp" -n @yukai/taipei-trash
+smithery mcp publish "https://mcp.garbage.yukai.dev/mcp" -n @yukai/taiwan-garbage-truck-map
 ```
 
 ### 2.2 不需要 `smithery.yaml`
@@ -219,7 +233,7 @@ Glama 的目錄分成兩種型態，本案兩種都建議建立：
 
 | 型態 | 內容 | 識別方式 |
 |---|---|---|
-| **Server**（原始碼） | 指向 GitHub 原始碼，可供使用者自行部署 | repo URL `https://github.com/Yukaii/garbage` |
+| **Server**（原始碼） | 指向 GitHub 原始碼，可供使用者自行部署 | repo URL `https://github.com/Yukaii/taiwan-garbage-truck-map` |
 | **Connector**（遠端端點） | 指向已架好的 streamable HTTP 端點 | URL `https://mcp.garbage.yukai.dev/mcp` |
 
 ### 3.1 本次已準備好的檔案
@@ -237,7 +251,7 @@ Glama 的目錄分成兩種型態，本案兩種都建議建立：
 
 ### 3.2 步驟
 
-1. 登入 Glama（GitHub 帳號），到 https://glama.ai/mcp/servers 點「Add Server」，貼上 repo URL `https://github.com/Yukaii/garbage`，送出。Glama 會掃描原始碼並建立 Server 項目。
+1. 登入 Glama（GitHub 帳號），到 https://glama.ai/mcp/servers 點「Add Server」，貼上 repo URL `https://github.com/Yukaii/taiwan-garbage-truck-map`，送出。Glama 會掃描原始碼並建立 Server 項目。
 2. 到 https://glama.ai/mcp/connectors 點「Add Server」，貼上 `https://mcp.garbage.yukai.dev/mcp`，送出建立 Connector 項目（只有通過審核、且可用 streamable HTTP 連線的端點才會上架）。
 3. **認領 Connector**：在 Glama 的 claim 面板取得權杖（`glama_claim_` 開頭），再把下列檔案部署到 `https://mcp.garbage.yukai.dev/.well-known/glama.json`：
 
@@ -267,7 +281,7 @@ Glama 的目錄分成兩種型態，本案兩種都建議建立：
 
 1. 先完成第 1 節（官方 Registry 發布）——這是 PulseMCP 官方建議的第一步。
 2. 之後定期回訪 https://www.pulsemcp.com/submit 查看是否恢復收件；若恢復，再依表單送出（名稱、簡短描述、完整描述、GitHub repo、網站、工具清單）。
-3. 在 PulseMCP 上確認頁面已出現 `dev.yukai/taipei-trash`，並檢查「server.json file available」等欄位是否正確。
+3. 在 PulseMCP 上確認頁面已出現 `dev.yukai/taiwan-garbage-truck-map`，並檢查「server.json file available」等欄位是否正確。
 
 ### 4.2 需維護者手動完成
 
@@ -320,11 +334,11 @@ mcp.so 為**付費提交**：一次性發布費 **US$39**。可選加購項目�
 
 ```markdown
 - [Taiwan Garbage Truck Map](https://garbage.yukai.dev) `https://mcp.garbage.yukai.dev/mcp`
-  [![Taiwan Garbage Truck Map MCP connector](https://glama.ai/mcp/connectors/dev.yukai/taipei-trash/badges/score.svg)](https://glama.ai/mcp/connectors/dev.yukai/taipei-trash)
-  🔓 - Garbage and recycling truck stops, routes and arrival times for Taipei, New Taipei, Taichung and Kaohsiung.
+  [![Taiwan Garbage Truck Map MCP connector](https://glama.ai/mcp/connectors/dev.yukai/taiwan-garbage-truck-map/badges/score.svg)](https://glama.ai/mcp/connectors/dev.yukai/taiwan-garbage-truck-map)
+  🔓 - Garbage and recycling truck stops, routes and arrival times for nine Taiwan cities, with live truck GPS in New Taipei and Taichung.
 ```
 
-> badge 的 `NAMESPACE/NAME` 要與 Glama Connector 網址一致；本案的識別代號為 `dev.yukai/taipei-trash`（也就是 `serverInfo.name`）。請在 Glama 建立 Connector 後，**複製它實際顯示的網址**再貼進 README，CI 會驗證 badge 指向的 Connector 存在。
+> badge 的 `NAMESPACE/NAME` 要與 Glama Connector 網址一致；本案的識別代號為 `dev.yukai/taiwan-garbage-truck-map`（也就是 `serverInfo.name`）。請在 Glama 建立 Connector 後，**複製它實際顯示的網址**再貼進 README，CI 會驗證 badge 指向的 Connector 存在。
 
 ### 6.3 步驟
 

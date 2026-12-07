@@ -2,7 +2,7 @@
   "specVersion": "1.0",
   "entries": [
     {
-      "identifier": "urn:air:yukai.dev:mcp:taipei-trash",
+      "identifier": "urn:air:yukai.dev:mcp:taiwan-garbage-truck-map",
       "type": "application/mcp-server-card+json",
       "url": "https://mcp.garbage.yukai.dev/mcp/server-card"
     }
