@@ -5,7 +5,7 @@
   "description": "Garbage truck stops and times for nine Taiwan cities, with live truck GPS in New Taipei and Taichung.",
   "websiteUrl": "https://garbage.yukai.dev",
   "repository": {
-    "url": "https://github.com/Yukaii/garbage",
+    "url": "https://github.com/Yukaii/taiwan-garbage-truck-map",
     "source": "github",
     "subfolder": "mcp"
   },

@@ -7,9 +7,9 @@ If you are an AI agent answering questions like "when does the garbage truck arr
 ## MCP server (recommended)
 
 - [MCP endpoint](https://mcp.garbage.yukai.dev/mcp): Streamable HTTP, read-only, no authentication required.
-  - Tools: `list_cities`, `find_nearby_points` (lat/lng + radius), `search_points` (district / village / road / route in Traditional Chinese), `get_schedule` (a stop plus all stops on its route in arrival order), `get_live_trucks` (where trucks are right now, New Taipei and Taichung only).
+  - Tools: `list_cities`, `find_nearby_points` (lat/lng + radius), `search_points` (district / village / road / route in Traditional Chinese), `get_schedule` (a stop plus all stops on its route in arrival order), `get_live_trucks` (where trucks are right now, New Taipei and Taichung only), `find_street_bins` (public trash cans near a coordinate, Taipei only).
 - [Server Card](https://mcp.garbage.yukai.dev/mcp/server-card): MCP Server Card for pre-connection discovery. Domain-level discovery: [AI Catalog](https://garbage.yukai.dev/.well-known/ai-catalog.json).
-- [MCP server docs](https://github.com/Yukaii/garbage/blob/main/mcp/README.md): tool schemas, architecture, and deployment notes.
+- [MCP server docs](https://github.com/Yukaii/taiwan-garbage-truck-map/blob/main/mcp/README.md): tool schemas, architecture, and deployment notes.
 - **Weekly schedules**: stops include a weekly `schedule` (collection type → ISO weekdays, `1`=Mon … `7`=Sun) and a `servesToday` boolean. New Taipei, Keelung, Taoyuan, Hsinchu City, Taichung, Changhua, and Yunlin publish per-stop weekdays; Taipei and Kaohsiung publish none, so their stops carry the citywide rule (no collection on Wednesday or Sunday). The map greys out stops not collected today.
 
 ## Live truck positions
@@ -51,12 +51,12 @@ If you are an AI agent answering questions like "when does the garbage truck arr
 
 ## Documentation and source
 
-- [Source repository](https://github.com/Yukaii/garbage)
-- [Data fetching pipeline](https://github.com/Yukaii/garbage/blob/main/docs/data-fetching-mechanism.md)
-- [Guide to adding a new city](https://github.com/Yukaii/garbage/blob/main/docs/adding-new-city-data.md)
-- [Contributor and agent conventions](https://github.com/Yukaii/garbage/blob/main/AGENTS.md)
+- [Source repository](https://github.com/Yukaii/taiwan-garbage-truck-map)
+- [Data fetching pipeline](https://github.com/Yukaii/taiwan-garbage-truck-map/blob/main/docs/data-fetching-mechanism.md)
+- [Guide to adding a new city](https://github.com/Yukaii/taiwan-garbage-truck-map/blob/main/docs/adding-new-city-data.md)
+- [Contributor and agent conventions](https://github.com/Yukaii/taiwan-garbage-truck-map/blob/main/AGENTS.md)
 
 ## Optional
 
 - [Sitemap](https://garbage.yukai.dev/sitemap.xml)
-- [Report a missing city or inaccurate stop](https://github.com/Yukaii/garbage/issues)
+- [Report a missing city or inaccurate stop](https://github.com/Yukaii/taiwan-garbage-truck-map/issues)

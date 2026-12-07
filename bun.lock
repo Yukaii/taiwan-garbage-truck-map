@@ -3,7 +3,7 @@
   "configVersion": 0,
   "workspaces": {
     "": {
-      "name": "taipei-trash",
+      "name": "taiwan-garbage-truck-map",
       "dependencies": {
         "lucide-react": "^1.70.0",
         "maplibre-gl": "^6",

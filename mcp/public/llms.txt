@@ -7,7 +7,7 @@
 - [MCP endpoint](https://mcp.garbage.yukai.dev/mcp): Streamable HTTP, stateless. Supports MCP protocol versions `2025-11-25`, `2025-06-18`, and `2025-03-26`.
 - [Server Card](https://mcp.garbage.yukai.dev/mcp/server-card): `application/mcp-server-card+json`, for pre-connection discovery.
 - [AI Catalog](https://mcp.garbage.yukai.dev/.well-known/ai-catalog.json): domain-level agent discovery.
-- Client config: `{ "mcpServers": { "taipei-trash": { "url": "https://mcp.garbage.yukai.dev/mcp" } } }`. For stdio-only clients: `npx mcp-remote https://mcp.garbage.yukai.dev/mcp`.
+- Client config: `{ "mcpServers": { "taiwan-garbage-truck-map": { "url": "https://mcp.garbage.yukai.dev/mcp" } } }`. For stdio-only clients: `npx mcp-remote https://mcp.garbage.yukai.dev/mcp`.
 - Browser clients: requests with an `Origin` header are rejected (`403`) unless the origin is allow-listed. Native and server-side clients send no `Origin` header.
 - Rate limit: 60 requests per minute per IP.
 
@@ -23,5 +23,5 @@
 
 ## Documentation
 
-- [MCP Server README](https://github.com/Yukaii/garbage/blob/main/mcp/README.md)
+- [MCP Server README](https://github.com/Yukaii/taiwan-garbage-truck-map/blob/main/mcp/README.md)
 - [Web App](https://garbage.yukai.dev) and [Site llms.txt](https://garbage.yukai.dev/llms.txt)

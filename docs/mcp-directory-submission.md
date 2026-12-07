@@ -22,7 +22,7 @@
 | 伺服器卡片 | https://mcp.garbage.yukai.dev/mcp/server-card |
 | AI Catalog | https://mcp.garbage.yukai.dev/.well-known/ai-catalog.json |
 | LLM 導覽 | https://mcp.garbage.yukai.dev/llms.txt |
-| 原始碼 | https://github.com/Yukaii/garbage （MCP 原始碼在 `mcp/`） |
+| 原始碼 | https://github.com/Yukaii/taiwan-garbage-truck-map （MCP 原始碼在 `mcp/`） |
 | 授權 | MIT |
 | 伺服器版本 | `0.2.0` |
 | 支援縣市 | `taipei`（台北市）、`new-taipei`（新北市）、`taichung`（台中市）、`kaohsiung`（高雄市） |
@@ -219,7 +219,7 @@ Glama 的目錄分成兩種型態，本案兩種都建議建立：
 
 | 型態 | 內容 | 識別方式 |
 |---|---|---|
-| **Server**（原始碼） | 指向 GitHub 原始碼，可供使用者自行部署 | repo URL `https://github.com/Yukaii/garbage` |
+| **Server**（原始碼） | 指向 GitHub 原始碼，可供使用者自行部署 | repo URL `https://github.com/Yukaii/taiwan-garbage-truck-map` |
 | **Connector**（遠端端點） | 指向已架好的 streamable HTTP 端點 | URL `https://mcp.garbage.yukai.dev/mcp` |
 
 ### 3.1 本次已準備好的檔案
@@ -237,7 +237,7 @@ Glama 的目錄分成兩種型態，本案兩種都建議建立：
 
 ### 3.2 步驟
 
-1. 登入 Glama（GitHub 帳號），到 https://glama.ai/mcp/servers 點「Add Server」，貼上 repo URL `https://github.com/Yukaii/garbage`，送出。Glama 會掃描原始碼並建立 Server 項目。
+1. 登入 Glama（GitHub 帳號），到 https://glama.ai/mcp/servers 點「Add Server」，貼上 repo URL `https://github.com/Yukaii/taiwan-garbage-truck-map`，送出。Glama 會掃描原始碼並建立 Server 項目。
 2. 到 https://glama.ai/mcp/connectors 點「Add Server」，貼上 `https://mcp.garbage.yukai.dev/mcp`，送出建立 Connector 項目（只有通過審核、且可用 streamable HTTP 連線的端點才會上架）。
 3. **認領 Connector**：在 Glama 的 claim 面板取得權杖（`glama_claim_` 開頭），再把下列檔案部署到 `https://mcp.garbage.yukai.dev/.well-known/glama.json`：
 

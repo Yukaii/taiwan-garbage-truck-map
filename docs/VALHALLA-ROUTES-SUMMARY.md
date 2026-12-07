@@ -128,7 +128,7 @@ const routeLineGeoJson = useMemo(() => {
 
 ### CDN Setup
 ```
-Base URL: https://rawcdn.githack.com/Yukaii/garbage/data
+Base URL: https://rawcdn.githack.com/Yukaii/taiwan-garbage-truck-map/data
 ├── routes/
 │   ├── route-metadata.json           # Global: route → routeId mapping
 │   ├── taipei/

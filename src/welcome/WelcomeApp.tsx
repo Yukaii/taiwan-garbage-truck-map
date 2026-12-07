@@ -604,7 +604,7 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
                 {copy.footer.mcp}
               </a>
               <a
-                href="https://github.com/Yukaii/garbage"
+                href="https://github.com/Yukaii/taiwan-garbage-truck-map"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-[var(--w-ink)] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500"
