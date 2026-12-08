@@ -74,9 +74,10 @@ jobs:
 
 ## How It Works
 
-1. **HTML Script Tag** (`index.html`):
-   - The AdSense script tag uses `%%VITE_ADSENSE_CLIENT_ID%%` as a placeholder
-   - During build, Vite's custom plugin replaces this with the actual client ID
+1. **HTML Script Tag** (`vite.config.ts` → `index.html`):
+   - When `VITE_ADSENSE_CLIENT_ID` is set, `htmlEnvPlugin` injects the `adsbygoogle.js` loader as a literal `<script async>` in the map app's `<head>` (AdSense's site check and Auto ads look for it there)
+   - It is not added to `/welcome/`, whose prerendered HTML is hydrated by React and could be disturbed by Auto ads
+   - `public/ads.txt` declares the authorized seller (`pub-9841269787469736`); update it if the publisher ID changes
 
 2. **React Component** (`App.tsx`):
    - Uses `import.meta.env.VITE_ADSENSE_CLIENT_ID` and `import.meta.env.VITE_ADSENSE_SLOT_ID`
