@@ -8,16 +8,25 @@ import { VitePWA } from 'vite-plugin-pwa'
 function htmlEnvPlugin(): Plugin {
   return {
     name: 'html-env-plugin',
-    transformIndexHtml(html) {
-      return html
-        .replace(
-          /%%VITE_ADSENSE_CLIENT_ID%%/g,
-          process.env.VITE_ADSENSE_CLIENT_ID || ''
-        )
-        .replace(
-          /%%VITE_GA_ID%%/g,
-          process.env.VITE_GA_ID || ''
-        )
+    transformIndexHtml(html, ctx) {
+      const adClient = process.env.VITE_ADSENSE_CLIENT_ID
+      const out = html.replace(/%%VITE_GA_ID%%/g, process.env.VITE_GA_ID || '')
+      // AdSense's site check and Auto ads expect the loader as a literal <script> in
+      // <head>, not injected later by JS. Map app only: on /welcome/ (hydrated from
+      // prerendered HTML) Auto ads could insert nodes React then fails to hydrate.
+      if (!adClient || ctx.path !== '/index.html') return out
+      return {
+        html: out,
+        tags: [{
+          tag: 'script',
+          attrs: {
+            async: true,
+            src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(adClient)}`,
+            crossorigin: 'anonymous',
+          },
+          injectTo: 'head',
+        }],
+      }
     },
   }
 }

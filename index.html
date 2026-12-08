@@ -46,7 +46,6 @@
     <script>
       (function () {
         var gaId = '%%VITE_GA_ID%%';
-        var adClient = '%%VITE_ADSENSE_CLIENT_ID%%';
         if (gaId) {
           window.dataLayer = window.dataLayer || [];
           window.gtag = function () { window.dataLayer.push(arguments); };
@@ -60,15 +59,8 @@
             g.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(gaId);
             document.head.appendChild(g);
           }
-          if (adClient) {
-            var a = document.createElement('script');
-            a.async = true;
-            a.crossOrigin = 'anonymous';
-            a.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(adClient);
-            document.head.appendChild(a);
-          }
         }
-        if (gaId || adClient) {
+        if (gaId) {
           window.addEventListener('load', function () {
             if ('requestIdleCallback' in window) window.requestIdleCallback(loadThirdParty, { timeout: 1500 });
             else setTimeout(loadThirdParty, 500);
