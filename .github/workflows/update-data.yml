@@ -24,31 +24,48 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # data.kcg.gov.tw only answers Taiwan networks: GitHub-hosted runners (Azure) and Vercel
-  # (US and Hong Kong) can't even open a connection. This job runs on a self-hosted runner
-  # in Taiwan (label `taiwan`) and only downloads the raw file; parsing and validation stay
-  # on GitHub's runners. If that runner is offline the job waits in the queue (up to 24h),
-  # then the other cities are still published and the failure is reported.
-  download-kaohsiung:
-    name: Download kaohsiung (Taiwan runner)
+  # data.kcg.gov.tw (Kaohsiung) and, since Dec 2026, newdatacenter.taichung.gov.tw only answer
+  # Taiwan networks: GitHub-hosted runners (Azure) and Vercel (US and Hong Kong) can't even open a
+  # connection. This job runs on a self-hosted runner in Taiwan (label `taiwan`) and only downloads
+  # the raw files, one artifact each; parsing and validation stay on GitHub's runners. If that
+  # runner is offline the job waits in the queue (up to 24h), then the other cities are still
+  # published and the failure is reported. One download failing doesn't stop the other's upload.
+  download-taiwan:
+    name: Download Taiwan-only sources (Taiwan runner)
     runs-on: [self-hosted, taiwan]
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Download from data.kcg.gov.tw
+        id: kaohsiung
+        continue-on-error: true
         run: |
           curl -fsS --retry 3 --retry-all-errors --retry-delay 15 -m 120 \
             -o kaohsiung.json https://data.kcg.gov.tw/Json/Get/14fe516d-ac62-4905-9325-70daae7616bd
           ls -l kaohsiung.json
+      - name: Download from newdatacenter.taichung.gov.tw
+        id: taichung
+        continue-on-error: true
+        run: |
+          curl -fsS --retry 3 --retry-all-errors --retry-delay 15 -m 300 \
+            -o taichung.json 'https://newdatacenter.taichung.gov.tw/api/v1/no-auth/resource.download?rid=68d1a87f-7baa-4b50-8408-c36a3a7eda68'
+          ls -l taichung.json
       - uses: actions/upload-artifact@v7
+        if: steps.kaohsiung.outcome == 'success'
         with:
           name: kaohsiung-upstream
           path: kaohsiung.json
           retention-days: 7
+      - uses: actions/upload-artifact@v7
+        if: steps.taichung.outcome == 'success'
+        with:
+          name: taichung-upstream
+          path: taichung.json
+          retention-days: 7
 
   fetch:
     name: Fetch ${{ matrix.city }}
-    needs: download-kaohsiung
-    # The other cities don't need Kaohsiung's download to have succeeded
+    needs: download-taiwan
+    # The other cities don't need the Taiwan runner's downloads to have succeeded
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -66,16 +83,17 @@ jobs:
       - name: Fetch the data branch (published files + geocode caches)
         run: git fetch --depth=1 origin data:refs/remotes/origin/data
 
-      - name: Get Kaohsiung's file from the Taiwan runner
-        if: matrix.city == 'kaohsiung'
+      - name: Get the city's file from the Taiwan runner
+        if: matrix.city == 'kaohsiung' || matrix.city == 'taichung'
         uses: actions/download-artifact@v8
         with:
-          name: kaohsiung-upstream
+          name: ${{ matrix.city }}-upstream
           path: upstream
 
       - name: Fetch and validate
         env:
           KAOHSIUNG_SOURCE_URL: ${{ matrix.city == 'kaohsiung' && format('file://{0}/upstream/kaohsiung.json', github.workspace) || '' }}
+          TAICHUNG_SOURCE_URL: ${{ matrix.city == 'taichung' && format('file://{0}/upstream/taichung.json', github.workspace) || '' }}
         run: >-
           bun scripts/data/update.ts "${{ matrix.city }}" --out out --data-ref origin/data
           ${{ inputs.allow_shrink && '--allow-shrink' || '' }}
