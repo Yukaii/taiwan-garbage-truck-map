@@ -55,8 +55,12 @@ export default function RouteSelector({
   const [isExpanded, setIsExpanded] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [showVisibleOnly, setShowVisibleOnly] = useState(true); // Show visible routes by default
+  const isListOpen = isExpanded || isMobileOpen;
   const { t, locale } = useI18n();
-  const stopCities = useMemo(() => [...new Set(points.map(point => point.source as City))], [points]);
+  const stopCities = useMemo(
+    () => (isListOpen ? [...new Set(points.map(point => point.source as City))] : []),
+    [isListOpen, points],
+  );
   const stopText = useStopText(stopCities, locale);
 
   // Common map control buttons component
@@ -163,8 +167,9 @@ export default function RouteSelector({
     </>
   );
 
-  // Group points into routes and create route list
+  // Group points into routes and create route list only while the drawer/sidebar is open
   const allRoutes = useMemo(() => {
+    if (!isListOpen) return [];
     const routeMap = groupPointsIntoRoutes(points);
     const routeList = Array.from(routeMap.entries()).map(([routeKey, routePoints]) => {
       const firstPoint = routePoints[0];
@@ -181,11 +186,11 @@ export default function RouteSelector({
 
     // Sort by point count (most stops first)
     return routeList.sort((a, b) => b.pointCount - a.pointCount);
-  }, [points]);
+  }, [isListOpen, points]);
 
   // Filter routes by viewport if enabled
   const routes = useMemo(() => {
-    if (!showVisibleOnly || !viewportBounds) {
+    if (!isListOpen || !showVisibleOnly || !viewportBounds) {
       return allRoutes;
     }
 
@@ -202,7 +207,7 @@ export default function RouteSelector({
         );
       });
     });
-  }, [allRoutes, showVisibleOnly, viewportBounds]);
+  }, [isListOpen, allRoutes, showVisibleOnly, viewportBounds]);
 
   // Desktop Sidebar
   const renderDesktopSidebar = () => (
