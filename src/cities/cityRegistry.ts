@@ -5,7 +5,9 @@ import { KeelungAdapter } from './adapters/KeelungAdapter';
 import { TaoyuanAdapter } from './adapters/TaoyuanAdapter';
 import { HsinchuAdapter } from './adapters/HsinchuAdapter';
 import { TaichungAdapter } from './adapters/TaichungAdapter';
+import { TainanAdapter } from './adapters/TainanAdapter';
 import { KaohsiungAdapter } from './adapters/KaohsiungAdapter';
+import { YilanAdapter } from './adapters/YilanAdapter';
 import { ChanghuaAdapter } from './adapters/ChanghuaAdapter';
 import { YunlinAdapter } from './adapters/YunlinAdapter';
 
@@ -20,7 +22,9 @@ export type City =
   | 'taoyuan'
   | 'hsinchu'
   | 'taichung'
+  | 'tainan'
   | 'kaohsiung'
+  | 'yilan'
   | 'changhua'
   | 'yunlin';
 
@@ -46,7 +50,9 @@ class CityRegistry {
     this.register(new TaoyuanAdapter());
     this.register(new HsinchuAdapter());
     this.register(new TaichungAdapter());
+    this.register(new TainanAdapter());
     this.register(new KaohsiungAdapter());
+    this.register(new YilanAdapter());
     this.register(new ChanghuaAdapter());
     this.register(new YunlinAdapter());
   }

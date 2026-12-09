@@ -1,6 +1,6 @@
 # Taipei Trash Collection Map
 
-Static React + Vite + MapLibre PWA showing garbage-truck collection points for Taipei, New Taipei, Taichung and Kaohsiung. Hosted on **GitHub Pages** at https://garbage.yukai.dev (see `.github/workflows/deploy.yml`). Data lives on the orphan `data` branch (city files, `meta.json`, `geocode/` caches, `migrations/` ID maps); `main` holds code only. `bun run dump-data` copies what the site needs into `public/` at build time.
+Static React + Vite + MapLibre PWA showing garbage-truck collection points for 11 Taiwan cities and counties (see Cities below). Hosted on **GitHub Pages** at https://garbage.yukai.dev (see `.github/workflows/deploy.yml`). Data lives on the orphan `data` branch (city files, `meta.json`, `geocode/` caches, `migrations/` ID maps); `main` holds code only. `bun run dump-data` copies what the site needs into `public/` at build time.
 
 ## Commands
 
@@ -113,7 +113,7 @@ test("hello world", () => {
 
 `src/cities/cityRegistry.ts` is the single source of truth. Each city is a `CityDataAdapter` subclass in `src/cities/adapters/` that declares `cityId`, `displayName`, `dataUrl`, `bounds` (north/south/east/west) and implements `fetchRawData()` / `mapToUnified()` returning `UnifiedTrashCollectionPoint` (`src/types.ts`). Viewport-based loading (`getCitiesInViewport` in `src/api.ts`) derives from registry bounds, so there is no per-city `if` to edit.
 
-Current adapters: `taipei`, `new-taipei`, `keelung`, `taoyuan`, `hsinchu`, `taichung`, `kaohsiung`, `changhua`, `yunlin`.
+Current adapters: `taipei`, `new-taipei`, `keelung`, `taoyuan`, `hsinchu`, `taichung`, `tainan`, `kaohsiung`, `yilan`, `changhua`, `yunlin`.
 
 ### Adding a city
 

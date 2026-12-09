@@ -2,7 +2,7 @@
 
 [garbage.yukai.dev](https://garbage.yukai.dev) · [MCP](https://mcp.garbage.yukai.dev) · [English](README-en.md)
 
-查詢台灣垃圾車與資源回收車的停靠點、清運路線和到站時間，目前涵蓋台北、新北、基隆、桃園、新竹市、台中、高雄、彰化、雲林。支援手機加入主畫面與離線瀏覽。
+查詢台灣垃圾車與資源回收車的停靠點、清運路線和到站時間，目前涵蓋台北、新北、基隆、桃園、新竹市、台中、台南、高雄、宜蘭、彰化、雲林。支援手機加入主畫面與離線瀏覽。
 
 ![台北市垃圾車停靠點地圖](docs/screenshot.png)
 
@@ -25,7 +25,9 @@
 | 桃園市 | [桃園垃圾清運路線查詢系統](https://route.tyoem.gov.tw/) | 一般 / 回收 / 廚餘 | - |
 | 新竹市 | [新竹市清運車便民查詢網](https://7966.hccg.gov.tw/) | 一般 / 回收 / 廚餘 | - |
 | 台中市 | [臺中市政府資料開放平臺](https://data.gov.tw/dataset/84004)（TGOS 地理編碼） | 一般 / 回收 | 有 |
+| 台南市 | [臺南市政府資料開放平台](https://data.tainan.gov.tw/DataSet/Detail/57aaa860-bb03-43c2-a797-73971d6cc73d) | 一般 / 回收 | - |
 | 高雄市 | [高雄市政府資料開放平臺](https://data.kcg.gov.tw)（TGOS 地理編碼） | 週三、日停收 | - |
+| 宜蘭縣 | [宜蘭垃圾車APP清運點](https://data.gov.tw/dataset/128901) | 一般 / 回收（同車） | - |
 | 彰化縣 | [全國垃圾車清運路線查詢網](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE)（TGOS 地理編碼） | 一般 / 回收 / 廚餘 | - |
 | 雲林縣 | [全國垃圾車清運路線查詢網](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE)（TGOS 地理編碼） | 一般 / 回收 / 廚餘 | - |
 

@@ -33,6 +33,8 @@ import {
   type KeelungRawRoute,
 } from './keelung';
 import { validateRecords } from './validate';
+import { normalizeTainanPoints } from './tainan';
+import { normalizeYilanRows, type YilanRawRow } from './yilan';
 
 describe('expandTaichung', () => {
   const geocodes = { '台中市中區中山路321號': { longitude: 120.67, latitude: 24.14 } };
@@ -534,5 +536,47 @@ describe('keelung helpers', () => {
         foodscrapsDays: '12456',
       },
     ]);
+  });
+});
+
+describe('tainan', () => {
+  test('normalizes rows, reads Chinese weekdays and drops 無清運 recycling', () => {
+    const { records, routeCount, districtCount, skippedCount } = normalizeTainanPoints([
+      { AREA: '山上區', ROUTEID: '18', ROUTEORDER: 2, VILLAGE: '豐德里', POINTNAME: '隙子口58-3號前', TIME: '17:10', LONGITUDE: 120.360335, LATITUDE: 23.081829, WORKDAY: '一、二、四、六', RECYCLEDAY: '二、六' },
+      { AREA: '山上區', ROUTEID: '18', ROUTEORDER: 1, VILLAGE: '豐德里', POINTNAME: '隙子口1-1號前', TIME: '17:00', LONGITUDE: 120.367805, LATITUDE: 23.079028, WORKDAY: '一、二、三、四、五、六、日', RECYCLEDAY: '無清運' },
+      { AREA: '東區', ROUTEID: '3', ROUTEORDER: 1, POINTNAME: '', TIME: '17:00', LONGITUDE: 120.2, LATITUDE: 23, WORKDAY: '一' },
+    ]);
+    expect(skippedCount).toBe(1);
+    expect(routeCount).toBe(1);
+    expect(districtCount).toBe(1);
+    expect(records.map(r => r.seq)).toEqual([1, 2]);
+    expect(records[0]).toMatchObject({ route: '山上區 18號路線', arrivalTime: '1700', departureTime: '1705', garbageDays: '1234567' });
+    expect(records[0]!.recyclingDays).toBeUndefined();
+    expect(records[1]).toMatchObject({ garbageDays: '1246', recyclingDays: '26' });
+  });
+});
+
+describe('yilan', () => {
+  const row = (over: Partial<YilanRawRow>): YilanRawRow => ({
+    星期: '1', 鄉鎮市: '五結鄉清潔隊', 站序: '1', 表定時間: '15:55', 車號: 'KEP-0283', 路線名稱: '路線1', 清運點名稱: '中正路一段1號', 緯度: '24.68', 經度: '121.79', ...over,
+  });
+
+  test('groups weekday rows into one record per stop and time, and names generic routes by township', () => {
+    const { records, districtCount } = normalizeYilanRows([
+      row({ 星期: '1' }),
+      row({ 星期: '2' }),
+      row({ 星期: '4' }),
+      // Sundays an hour earlier: its own record
+      row({ 星期: '7', 表定時間: '14:55' }),
+      row({ 鄉鎮市: '礁溪鄉清潔隊', 清運點名稱: '礁溪路1號' }),
+    ]);
+    expect(districtCount).toBe(2);
+    expect(records).toHaveLength(3);
+    const wujie = records.filter(r => r.district === '五結鄉');
+    expect(wujie.map(r => [r.route, r.arrivalTime, r.garbageDays, r.recyclingDays])).toEqual([
+      ['五結鄉 路線1', '1455', '7', '7'],
+      ['五結鄉 路線1', '1555', '124', '124'],
+    ]);
+    expect(records.find(r => r.district === '礁溪鄉')!.route).toBe('礁溪鄉 路線1');
   });
 });

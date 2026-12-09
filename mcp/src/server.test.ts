@@ -1,3 +1,4 @@
+import { cityRegistry } from '../../src/cities/cityRegistry';
 import { describe, expect, test } from 'bun:test';
 import { POST } from '../handler';
 
@@ -19,24 +20,24 @@ async function rpc(method: string, params: Record<string, unknown> = {}) {
 }
 
 describe('MCP handler', () => {
-  test('initialize advertises all 9 cities in instructions', async () => {
+  test('initialize advertises every registered city in instructions', async () => {
     const { status, body } = await rpc('initialize', {
       protocolVersion: '2025-11-25',
       capabilities: {},
       clientInfo: { name: 'test', version: '1.0' },
     });
     expect(status).toBe(200);
-    expect(body.result.instructions).toContain('9 Taiwan cities');
-    expect(body.result.instructions).toContain('Keelung');
-    expect(body.result.instructions).toContain('Yunlin');
+    expect(body.result.instructions).toContain(`${cityRegistry.getCityIds().length} Taiwan cities`);
+    for (const name of ['Keelung', 'Tainan', 'Yilan', 'Yunlin']) expect(body.result.instructions).toContain(name);
   });
 
   test('list_cities returns compact text summary alongside structuredContent', async () => {
     const { status, body } = await rpc('tools/call', { name: 'list_cities', arguments: {} });
     expect(status).toBe(200);
     const { content, structuredContent } = body.result;
-    expect(structuredContent.cities).toHaveLength(9);
-    expect(content[0].text).toContain('9 supported cities');
+    const count = cityRegistry.getCityIds().length;
+    expect(structuredContent.cities).toHaveLength(count);
+    expect(content[0].text).toContain(`${count} supported cities`);
     expect(content[0].text).not.toContain('{"cities"');
   });
 

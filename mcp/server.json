@@ -2,14 +2,14 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "dev.yukai/taiwan-garbage-truck-map",
   "title": "Taiwan Garbage Truck Map",
-  "description": "Garbage truck stops and times for 9 Taiwan cities, with live truck GPS in New Taipei and Taichung.",
+  "description": "Garbage truck stops and times for 11 Taiwan cities, with live truck GPS in New Taipei and Taichung.",
   "websiteUrl": "https://garbage.yukai.dev",
   "repository": {
     "url": "https://github.com/Yukaii/taiwan-garbage-truck-map",
     "source": "github",
     "subfolder": "mcp"
   },
-  "version": "0.5.0",
+  "version": "0.6.0",
   "icons": [
     {
       "src": "https://garbage.yukai.dev/icons/icon-192.png",
@@ -36,7 +36,7 @@
         "llmsTxt": "https://mcp.garbage.yukai.dev/llms.txt",
         "webApp": "https://garbage.yukai.dev",
         "auth": "none",
-        "cities": ["taipei", "new-taipei", "keelung", "taoyuan", "hsinchu", "taichung", "kaohsiung", "changhua", "yunlin"],
+        "cities": ["taipei", "new-taipei", "keelung", "taoyuan", "hsinchu", "taichung", "tainan", "kaohsiung", "yilan", "changhua", "yunlin"],
         "tools": ["list_cities", "find_nearby_points", "search_points", "get_schedule", "get_live_trucks", "find_street_bins", "find_dropoff_sites"]
       }
     }

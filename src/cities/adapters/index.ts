@@ -9,6 +9,8 @@ export { KeelungAdapter } from './KeelungAdapter';
 export { TaoyuanAdapter } from './TaoyuanAdapter';
 export { HsinchuAdapter } from './HsinchuAdapter';
 export { TaichungAdapter } from './TaichungAdapter';
+export { TainanAdapter } from './TainanAdapter';
 export { KaohsiungAdapter } from './KaohsiungAdapter';
+export { YilanAdapter } from './YilanAdapter';
 export { ChanghuaAdapter } from './ChanghuaAdapter';
 export { YunlinAdapter } from './YunlinAdapter';

@@ -44,7 +44,9 @@ export function getCityFromPointId(pointId: string): string | null {
   if (pointId.startsWith('taoyuan-')) return 'taoyuan';
   if (pointId.startsWith('hsinchu-')) return 'hsinchu';
   if (pointId.startsWith('taichung-')) return 'taichung';
+  if (pointId.startsWith('tainan-')) return 'tainan';
   if (pointId.startsWith('kaohsiung-')) return 'kaohsiung';
+  if (pointId.startsWith('yilan-')) return 'yilan';
   if (pointId.startsWith('changhua-')) return 'changhua';
   if (pointId.startsWith('yunlin-')) return 'yunlin';
   return null;

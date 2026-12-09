@@ -31,7 +31,9 @@ const SUPPORTED_CITIES = [
   '桃園市', 'Taoyuan', 'taoyuan',
   '新竹市', 'Hsinchu City', 'Hsinchu', 'hsinchu',
   '台中市', '臺中市', 'Taichung', 'taichung',
+  '台南市', '臺南市', 'Tainan', 'tainan',
   '高雄市', 'Kaohsiung', 'kaohsiung',
+  '宜蘭縣', 'Yilan', 'yilan',
   '彰化縣', 'Changhua', 'changhua',
   '雲林縣', 'Yunlin', 'yunlin',
 ];

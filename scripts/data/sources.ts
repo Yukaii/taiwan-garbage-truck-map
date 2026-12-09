@@ -11,6 +11,8 @@ import { fetchHsinchuStops } from './hsinchu';
 import { fetchHwmsCountyStops, mergeHwmsStops, type HwmsCity } from './hwms';
 import { fetchKeelungStops } from './keelung';
 import { fetchTaoyuanStops } from './taoyuan';
+import { fetchTainanStops } from './tainan';
+import { fetchYilanStops } from './yilan';
 import { fetchStreetBins } from './streetBins';
 import { fetchDropoffRows } from './dropoff';
 import { parseDropoffSites } from '../../src/utils/dropoff';
@@ -41,7 +43,9 @@ export interface Source {
     | 'taoyuan'
     | 'hsinchu'
     | 'taichung'
+    | 'tainan'
     | 'kaohsiung'
+    | 'yilan'
     | 'changhua'
     | 'yunlin'
     | 'taipei-bins'
@@ -226,6 +230,39 @@ const hsinchu: Source = {
   },
   countPrevious: content => (JSON.parse(content) as unknown[]).length,
 };
+
+// ---------------------------------------------------------------------------
+// Tainan (data.tainan.gov.tw) and Yilan (opendata.ilepb.gov.tw): native WGS84 coordinates
+// ---------------------------------------------------------------------------
+
+function stopSource(
+  city: 'tainan' | 'yilan',
+  minRecords: number,
+  fetchStops: () => Promise<{
+    records: Array<{ location: string; arrivalTime: string; latitude: string; longitude: string }>;
+    routeCount: number;
+    districtCount: number;
+    skippedCount: number;
+  }>,
+): Source {
+  return {
+    city,
+    file: `${city}-trash-collection-points.json`,
+    minRecords,
+    async fetch() {
+      const { records, routeCount, districtCount, skippedCount } = await fetchStops();
+      return {
+        content: jsonLines(records),
+        records: records.map(r => ({ name: r.location, time: r.arrivalTime, lat: Number(r.latitude), lng: Number(r.longitude) })),
+        notes: [
+          `${districtCount} districts, ${routeCount} routes`,
+          ...(skippedCount > 0 ? [`${skippedCount} skipped (blank/invalid time or coordinates)`] : []),
+        ],
+      };
+    },
+    countPrevious: content => (JSON.parse(content) as unknown[]).length,
+  };
+}
 
 // ---------------------------------------------------------------------------
 // Taichung: schedule from the city's data center + cached TGOS geocodes
@@ -492,7 +529,11 @@ export const SOURCES: Record<Source['city'], Source> = {
   taoyuan,
   hsinchu,
   taichung,
+  // ~14,190 stops in Dec 2026
+  tainan: stopSource('tainan', 10_000, fetchTainanStops),
   kaohsiung,
+  // ~2,800 stop-times in Dec 2026
+  yilan: stopSource('yilan', 2_000, fetchYilanStops),
   changhua: hwmsSource('changhua', 3_000),
   yunlin: hwmsSource('yunlin', 350),
   'taipei-bins': taipeiBins,

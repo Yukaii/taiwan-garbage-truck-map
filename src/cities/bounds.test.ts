@@ -9,6 +9,8 @@ const EDGE_STOPS: Array<[City, string, number, number]> = [
   ['taichung', '龍井區 龍昌路 (west coast)', 24.21402, 120.49452],
   ['taichung', '和平區 環山部落 (east)', 24.3562, 121.32574],
   ['kaohsiung', '林園區 東汕路 (south)', 22.47673, 120.41429],
+  ['yilan', '頭城鎮 (north)', 24.984031, 121.9],
+  ['yilan', '蘇澳鎮 (east)', 24.6, 121.956568],
 ];
 
 describe('city bounds', () => {

@@ -40,6 +40,18 @@ export const districtSlugs: Record<City, Record<string, string>> = {
     潭子區: 'tanzi', 烏日區: 'wuri', 石岡區: 'shigang', 神岡區: 'shengang', 西區: 'west',
     西屯區: 'xitun', 豐原區: 'fengyuan', 霧峰區: 'wufeng', 龍井區: 'longjing',
   },
+  tainan: {
+    七股區: 'qigu', 下營區: 'xiaying', 中西區: 'west-central', 仁德區: 'rende',
+    佳里區: 'jiali', 六甲區: 'liujia', 北區: 'north', 北門區: 'beimen',
+    南化區: 'nanhua', 南區: 'south', 善化區: 'shanhua', 大內區: 'danei',
+    學甲區: 'xuejia', 安南區: 'annan', 安定區: 'anding', 安平區: 'anping',
+    官田區: 'guantian', 將軍區: 'jiangjun', 山上區: 'shanshang', 左鎮區: 'zuozhen',
+    後壁區: 'houbi', 新化區: 'xinhua', 新市區: 'xinshi', 新營區: 'xinying',
+    東區: 'east', 東山區: 'dongshan', 柳營區: 'liuying', 楠西區: 'nanxi',
+    歸仁區: 'guiren', 永康區: 'yongkang', 玉井區: 'yujing', 白河區: 'baihe',
+    西港區: 'xigang', 關廟區: 'guanmiao', 鹽水區: 'yanshui', 麻豆區: 'madou',
+    龍崎區: 'longqi',
+  },
   kaohsiung: {
     三民區: 'sanmin', 仁武區: 'renwu', 內門區: 'neimen', 六龜區: 'liugui',
     前金區: 'qianjin', 前鎮區: 'qianzhen', 大寮區: 'daliao', 大樹區: 'dashu',
@@ -50,6 +62,11 @@ export const districtSlugs: Record<City, Record<string, string>> = {
     田寮區: 'tianliao', 甲仙區: 'jiaxian', 美濃區: 'meinong', 苓雅區: 'lingya',
     茄萣區: 'qieding', 路竹區: 'luzhu', 阿蓮區: 'alian', 鳥松區: 'niaosong',
     鳳山區: 'fengshan', 鹽埕區: 'yancheng', 鼓山區: 'gushan',
+  },
+  yilan: {
+    三星鄉: 'sanxing', 五結鄉: 'wujie', 冬山鄉: 'dongshan', 南澳鄉: 'nan-ao',
+    員山鄉: 'yuanshan', 壯圍鄉: 'zhuangwei', 大同鄉: 'datong', 宜蘭市: 'yilan',
+    礁溪鄉: 'jiaoxi', 羅東鎮: 'luodong', 蘇澳鎮: 'su-ao', 頭城鎮: 'toucheng',
   },
   changhua: {
     二林鎮: 'erlin', 二水鄉: 'ershui', 伸港鄉: 'shengang', 北斗鎮: 'beidou',

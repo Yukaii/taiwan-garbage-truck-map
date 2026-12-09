@@ -28,7 +28,9 @@ const CITY_NAMES: [string, City][] = (
     ['桃園市', 'taoyuan'], ['桃園', 'taoyuan'],
     ['新竹市', 'hsinchu'], ['新竹', 'hsinchu'],
     ['台中市', 'taichung'], ['台中', 'taichung'],
+    ['台南市', 'tainan'], ['台南', 'tainan'],
     ['高雄市', 'kaohsiung'], ['高雄', 'kaohsiung'],
+    ['宜蘭縣', 'yilan'], ['宜蘭', 'yilan'],
     ['彰化縣', 'changhua'], ['彰化', 'changhua'],
     ['雲林縣', 'yunlin'], ['雲林', 'yunlin'],
   ] satisfies [string, City][]

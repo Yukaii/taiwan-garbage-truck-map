@@ -4,6 +4,8 @@ import { KeelungAdapter } from '../../src/cities/adapters/KeelungAdapter';
 import { TaoyuanAdapter } from '../../src/cities/adapters/TaoyuanAdapter';
 import { HsinchuAdapter } from '../../src/cities/adapters/HsinchuAdapter';
 import { TaichungAdapter } from '../../src/cities/adapters/TaichungAdapter';
+import { TainanAdapter } from '../../src/cities/adapters/TainanAdapter';
+import { YilanAdapter } from '../../src/cities/adapters/YilanAdapter';
 import { ChanghuaAdapter } from '../../src/cities/adapters/ChanghuaAdapter';
 import { YunlinAdapter } from '../../src/cities/adapters/YunlinAdapter';
 import { cityRegistry } from '../../src/cities/cityRegistry';
@@ -245,5 +247,50 @@ describe('HsinchuAdapter and KeelungAdapter', () => {
       schedule: { garbage: [1, 2, 4, 5, 6], recycling: [2, 4, 6], foodscraps: [1, 2, 4, 5, 6] },
     });
     expect(cityOfPointId(mappedKl.id)).toBe('keelung');
+  });
+});
+
+describe('TainanAdapter and YilanAdapter', () => {
+  test('map stops, schedules and point IDs', () => {
+    const tainan = new TainanAdapter().mapToUnified({
+      district: '山上區',
+      village: '豐德里',
+      routeId: '18',
+      route: '山上區 18號路線',
+      seq: 1,
+      location: '隙子口1-1號前',
+      arrivalTime: '1700',
+      departureTime: '1705',
+      longitude: '120.367805',
+      latitude: '23.079028',
+      garbageDays: '1246',
+      recyclingDays: '26',
+    });
+    expect(tainan).toMatchObject({
+      source: 'tainan',
+      city: '台南市',
+      district: '山上區',
+      village: '豐德里',
+      route: '山上區 18號路線',
+      sequence: 1,
+      schedule: { garbage: [1, 2, 4, 6], recycling: [2, 6] },
+    });
+    expect(cityOfPointId(tainan.id)).toBe('tainan');
+
+    const yilan = new YilanAdapter().mapToUnified({
+      district: '三星鄉',
+      route: '三星區(周一)',
+      car: 'KEV-0187',
+      seq: 1,
+      location: '大湖五路口',
+      arrivalTime: '1600',
+      departureTime: '1605',
+      longitude: '121.66838',
+      latitude: '24.66768',
+      garbageDays: '1',
+      recyclingDays: '1',
+    });
+    expect(yilan).toMatchObject({ source: 'yilan', city: '宜蘭縣', carSeq: 'KEV-0187', schedule: { garbage: [1], recycling: [1] } });
+    expect(cityOfPointId(yilan.id)).toBe('yilan');
   });
 });
