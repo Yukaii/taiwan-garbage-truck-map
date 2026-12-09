@@ -1,5 +1,7 @@
 import { Navigation, Phone, Warehouse } from 'lucide-react';
 import { formatList, useI18n } from './i18n';
+import { useStopText } from './i18n/stopTranslations';
+import { StopTextLine } from './StopTextLine';
 import type { Messages } from './i18n/messages/zh-TW';
 import type { Locale } from './i18n/locales';
 import { track } from './utils/analytics';
@@ -38,7 +40,10 @@ function HoursTable({ hours }: { hours: OpeningRule[] }) {
  * aren't in the data, so the note and a call-ahead hint always show).
  */
 export function DropoffCard({ site, clock, onHideLayer }: { site: DropoffSite; clock: TaipeiClock; onHideLayer: () => void }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  // English (en/ko) or kanji forms (ja) of the address and unit, from Taipei's stop translations
+  const stopText = useStopText(['taipei'], locale);
+  const taipei = { source: 'taipei' } as const;
   const status = dropoffStatus(site, clock);
   const statusText = !status
     ? t.dropoff.hoursUnknown
@@ -57,9 +62,18 @@ export function DropoffCard({ site, clock, onHideLayer }: { site: DropoffSite; c
           <Warehouse className="h-3.5 w-3.5" aria-hidden="true" />
           {site.kind === 'foodscraps' ? t.dropoff.foodTitle : t.dropoff.stationTitle}
         </div>
-        <h3 className="m-0 mt-1 text-[15px] leading-snug font-semibold text-neutral-900 dark:text-neutral-50">{site.address}</h3>
+        <StopTextLine
+          as="h3"
+          value={stopText.field(taipei, 'locations', site.address)}
+          className="m-0 mt-1 block text-[15px] leading-snug font-semibold text-neutral-900 dark:text-neutral-50"
+        />
         <p className="m-0 mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
-          {site.district} · {site.name}
+          {[stopText.field(taipei, 'districts', site.district), stopText.field(taipei, 'places', site.name)].map((part, i) => (
+            <span key={part.text} lang={part.lang}>
+              {i > 0 && ' · '}
+              {part.text}
+            </span>
+          ))}
         </p>
         <p
           className={`m-0 mt-2 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${

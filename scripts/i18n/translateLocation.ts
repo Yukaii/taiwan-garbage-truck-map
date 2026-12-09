@@ -66,7 +66,16 @@ const POSITIONS: [RegExp, string][] = [
   [/^北側$/, 'North side of'],
   [/^(?:迴轉|迴轉處|迴轉道)$/, 'U-turn point at'],
   [/^(?:沿線|全線|沿街收運)$/, 'Along'],
+  [/^(?:對面橋下|對側橋下)$/, 'Under the bridge opposite'],
+  [/^橋下$/, 'Under the bridge at'],
 ];
+
+const SIDES: Record<string, string> = { 左前: 'front-left', 右前: 'front-right', 左後: 'back-left', 右後: 'back-right' };
+/** 「左前方2公尺」 → "2 m front-left of" */
+function distancePosition(rest: string): string | null {
+  const match = rest.match(/^(左前|右前|左後|右後)方?(\d+(?:\.\d+)?)(?:公尺|米|m)$/);
+  return match ? `${match[2]} m ${SIDES[match[1]!]} of` : null;
+}
 
 interface Parsed {
   road: string;
@@ -74,6 +83,8 @@ interface Parsed {
   lane?: string;
   alley?: string;
   number?: string;
+  /** 臨 numbers are provisional house numbers (臨時門牌) */
+  temporary?: boolean;
   rest: string;
 }
 
@@ -105,8 +116,11 @@ function parseAddress(text: string, tables: PostTables): Parsed | null {
   if (lane) parsed.lane = lane[1].replace('之', '-');
   const alley = take(/^(\d+(?:之\d+)?)弄/);
   if (alley) parsed.alley = alley[1].replace('之', '-');
-  const number = take(/^(\d+(?:[-之]\d+)?)(?:號|号)(?:之(\d+))?/);
-  if (number) parsed.number = `${number[1].replace('之', '-')}${number[2] ? `-${number[2]}` : ''}`;
+  const number = take(/^(臨)?(\d+(?:[-之]\d+)?)(?:號|号)(?:之(\d+))?/);
+  if (number) {
+    parsed.number = `${number[2].replace('之', '-')}${number[3] ? `-${number[3]}` : ''}`;
+    if (number[1]) parsed.temporary = true;
+  }
   parsed.rest = rest;
   return parsed;
 }
@@ -119,7 +133,7 @@ function roadEnglish(parsed: Parsed, tables: PostTables): string {
 /** "No. 42, Sec. 7, Zhongshan N. Rd." from the parsed parts, smallest unit first. */
 function englishAddress(parsed: Parsed, tables: PostTables): string {
   const parts: string[] = [];
-  if (parsed.number) parts.push(`No. ${parsed.number}`);
+  if (parsed.number) parts.push(`No. ${parsed.number}${parsed.temporary ? ' (temp.)' : ''}`);
   if (parsed.alley) parts.push(`Aly. ${parsed.alley}`);
   if (parsed.lane) parts.push(`Ln. ${parsed.lane}`);
   parts.push(roadEnglish(parsed, tables));
@@ -134,8 +148,8 @@ export function translateLocation(raw: string, tables: PostTables): LocationTran
   if (district && tables.districts.has(district)) text = text.slice(district.length);
   text = text.replace(/^[，,、]/, '');
 
-  // Junctions: 中山路與民權路口 / 中山路、民權路交叉口
-  const junction = text.match(/^(.+?)(?:與|和|及|、|\/)(.+?)(?:交叉口|口)$/);
+  // Junctions: 中山路與民權路口 / 中山路、民權路交叉口 / 鄭州路及環河北路1段交口
+  const junction = text.match(/^(.+?)(?:與|和|及|、|\/)(.+?)(?:交叉口|交口|口)$/);
   if (junction) {
     const a = parseAddress(junction[1], tables);
     // 公正街路口: the 路 belongs to 路口, not the road name
@@ -150,9 +164,9 @@ export function translateLocation(raw: string, tables: PostTables): LocationTran
   const rest = note ? parsed.rest.slice(0, -note.length) : parsed.rest;
   const address = englishAddress(parsed, tables);
   if (!rest) return { en: note ? `${address} ${note}` : address };
-  const position = POSITIONS.find(([pattern]) => pattern.test(rest));
+  const position = POSITIONS.find(([pattern]) => pattern.test(rest))?.[1] ?? distancePosition(rest);
   if (position) {
-    const en = `${position[1]} ${address}`;
+    const en = `${position} ${address}`;
     return { en: note ? `${en} ${note}` : en };
   }
   return { en: null, reason: 'leftover', leftover: rest };
