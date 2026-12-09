@@ -17,6 +17,8 @@ import {
 import type { StreetBin } from '../src/utils/streetBins';
 import { MON_TUE_THU_FRI_SAT, summarizeWeekdayCoverage } from '../src/cities/schedule';
 import type { UnifiedTrashCollectionPoint } from '../src/types';
+import { ALL_CITIES, cityRegistry } from '../src/cities/cityRegistry';
+import { isLiveCity } from '../src/live/feeds';
 
 const stop: UnifiedTrashCollectionPoint = {
   id: 'taichung-same-id', city: '台中市', district: '大安區', village: '中庄里',
@@ -208,4 +210,17 @@ test('bin hub lists cities with data and points elsewhere to the schedules', () 
 test('bin pages tag map clicks as bins_page in GA', () => {
   expect(analyticsTag('G-TEST', 'taipei', '中正區', 'bins_page')).toContain('"from":"bins_page"');
   expect(analyticsTag('G-TEST')).toContain('"from":"live_page"');
+});
+
+test('homepage head names exactly the live-GPS cities as live', async () => {
+  const html = await Bun.file(new URL('../index.html', import.meta.url)).text();
+  const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? '';
+  const [live, estimated] = description.split('即時 GPS');
+  for (const cityId of ALL_CITIES) {
+    const name = cityRegistry.getAdapter(cityId).displayName;
+    // Live cities come before "即時 GPS", every other city after it (labelled 班表預估)
+    expect({ cityId, live: live.includes(name) }).toEqual({ cityId, live: isLiveCity(cityId) });
+    if (!isLiveCity(cityId)) expect({ cityId, estimated: estimated.includes(name) }).toEqual({ cityId, estimated: true });
+  }
+  expect(html).toMatch(/<title>[^<]*即時動態[^<]*<\/title>/);
 });
