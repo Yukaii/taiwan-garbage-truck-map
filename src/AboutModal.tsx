@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { Info, X, Bug } from 'lucide-react';
+import { X, Bug } from 'lucide-react';
+import { Logo } from './Logo';
 import { getPlatformInfo } from './utils/platform';
 import { formatDataDate, type DataMeta } from './hooks/useDataMeta';
 import { cityRegistry, type City } from './cities/cityRegistry';
@@ -127,9 +128,10 @@ export default function AboutModal({
         onClick={handleDialogClick}
       >
         <header className="flex items-start justify-between gap-4 border-b border-neutral-200/80 px-5 py-4 dark:border-neutral-800/80">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-sky-600 dark:text-sky-400">
-              <Info className="h-4 w-4" aria-hidden="true" />
+          <div className="flex items-start gap-3.5">
+            <Logo size={44} className="mt-0.5 shrink-0" />
+            <div>
+            <div className="text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
               {t.about.label}
             </div>
             <h2 id="about-modal-title" className="mt-1.5 text-lg font-semibold text-neutral-900 dark:text-neutral-100 md:text-xl">
@@ -144,6 +146,7 @@ export default function AboutModal({
                 {t.about.welcomeLink}
               </a>
             </p>
+            </div>
           </div>
           <button
             ref={closeButtonRef}

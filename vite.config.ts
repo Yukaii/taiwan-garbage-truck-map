@@ -97,8 +97,8 @@ export default defineConfig({
         scope: '.',
         display: 'standalone',
         orientation: 'portrait-primary',
-        background_color: '#0f172a',
-        theme_color: '#111827',
+        background_color: '#ffc400',
+        theme_color: '#0a0a0a',
         description: '即時查詢台北、新北、基隆、桃園、新竹、台中、高雄、彰化、雲林垃圾車與資源回收車的停靠地點、清運路線與到達時間，支援常用站點收藏與離線瀏覽。',
         icons: [
           {

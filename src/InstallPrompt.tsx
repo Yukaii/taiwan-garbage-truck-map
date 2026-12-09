@@ -170,7 +170,7 @@ export function InstallPrompt() {
       <div className="mb-3 space-y-1.5 rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-xs text-neutral-700 dark:border-neutral-800 dark:bg-neutral-950/60 dark:text-neutral-300">
         {[t.install.benefitLaunch, t.install.benefitOffline, t.install.benefitFullscreen].map(benefit => (
           <div key={benefit} className="flex items-center gap-2">
-            <span className="text-sky-500 dark:text-sky-400">✓</span>
+            <span className="font-semibold text-neutral-900 dark:text-neutral-100">✓</span>
             <span>{benefit}</span>
           </div>
         ))}
@@ -263,7 +263,7 @@ export function InstallPrompt() {
         </button>
 
         <div className="mb-3 flex items-start gap-3">
-          <div className="rounded-lg bg-sky-500 p-2.5 text-white shadow-sm dark:bg-sky-600">{icon}</div>
+          <div className="rounded-lg bg-brand p-2.5 text-brand-ink shadow-sm">{icon}</div>
           <div className="flex-1 pr-6">
             <h3 className="m-0 text-sm font-semibold text-neutral-900 dark:text-neutral-100">{title}</h3>
             <p className="m-0 mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">{subtitle}</p>

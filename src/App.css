@@ -2,6 +2,14 @@
 
 @variant dark (&:is(.dark *));
 
+/* Brand: the logo's signal yellow and near-black (public/logo.svg). Only for things that
+   stand for the app itself; on the map yellow means "truck coming soon" and amber marks
+   starred stops, so don't use it for buttons or data. Text on brand yellow is brand-ink. */
+@theme {
+  --color-brand: #ffc400;
+  --color-brand-ink: #141414;
+}
+
 /* Safe-area & PWA top-edge tokens (kept on :root so media queries override cleanly) */
 :root {
   color-scheme: light;
