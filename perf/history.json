@@ -382,5 +382,37 @@
       "speedIndexMs": 1968,
       "lcpElement": "<h1 class=\"text-[15px] leading-[1.15] font-bold tracking-tight text-neutral-900 dark:…\">"
     }
+  },
+  {
+    "date": "2026-12-09T07:08:13.966Z",
+    "sha": "b553cda49178ebf4e9eed681b1c64f6969ebf688",
+    "shortSha": "b553cda",
+    "trigger": "push",
+    "bundle": {
+      "initialJsBytes": 379066,
+      "initialJsGzipBytes": 131766,
+      "initialCssBytes": 78077,
+      "initialCssGzipBytes": 13658,
+      "mapChunkGzipBytes": 334944,
+      "mapCssGzipBytes": 10250,
+      "workerBytes": 519751,
+      "initialJsFiles": [
+        "/assets/i18n-Bhj7YA7i.js",
+        "/assets/main-ChcziVzf.js",
+        "/assets/theme-B-uzUWRH.js"
+      ],
+      "initialCssFiles": [
+        "/assets/main-BLcen__5.css"
+      ]
+    },
+    "lighthouse": {
+      "score": 70,
+      "fcpMs": 1585,
+      "lcpMs": 2210,
+      "cls": 0.0062,
+      "tbtMs": 2192,
+      "speedIndexMs": 2043,
+      "lcpElement": "<h1 class=\"text-[15px] leading-[1.15] font-bold tracking-tight text-neutral-900 dark:…\">"
+    }
   }
 ]
