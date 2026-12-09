@@ -1,57 +1,57 @@
 {
   "new-taipei": {
     "updatedAt": "2026-12-09T09:12:51.961Z",
-    "checkedAt": "2026-12-09T13:42:09.424Z",
+    "checkedAt": "2026-12-09T14:52:48.754Z",
     "records": 26521
   },
   "taichung": {
     "updatedAt": "2026-11-12T11:16:58.000Z",
-    "checkedAt": "2026-12-07T02:08:45.486Z",
+    "checkedAt": "2026-12-09T14:52:48.754Z",
     "records": 163848
   },
   "taipei": {
     "updatedAt": "2026-12-05T15:57:13.641Z",
-    "checkedAt": "2026-12-09T13:42:09.424Z",
+    "checkedAt": "2026-12-09T14:52:48.754Z",
     "records": 4012
   },
   "kaohsiung": {
     "updatedAt": "2026-12-09T09:12:51.961Z",
-    "checkedAt": "2026-12-09T13:42:09.424Z",
+    "checkedAt": "2026-12-09T14:52:48.754Z",
     "records": 11207
   },
   "changhua": {
     "updatedAt": "2026-12-07T02:08:45.486Z",
-    "checkedAt": "2026-12-09T13:42:09.424Z",
+    "checkedAt": "2026-12-09T14:52:48.754Z",
     "records": 6054
   },
   "yunlin": {
     "updatedAt": "2026-12-07T02:08:45.486Z",
-    "checkedAt": "2026-12-09T13:42:09.424Z",
+    "checkedAt": "2026-12-09T14:52:48.754Z",
     "records": 1282
   },
   "taoyuan": {
     "updatedAt": "2026-12-09T09:12:51.961Z",
-    "checkedAt": "2026-12-09T13:42:09.424Z",
+    "checkedAt": "2026-12-09T14:52:48.754Z",
     "records": 7199
   },
   "taipei-bins": {
     "updatedAt": "2026-12-05T17:37:07.658Z",
-    "checkedAt": "2026-12-09T13:42:09.424Z",
+    "checkedAt": "2026-12-09T14:52:48.754Z",
     "records": 763
   },
   "hsinchu": {
     "updatedAt": "2026-12-09T13:42:09.424Z",
-    "checkedAt": "2026-12-09T13:42:09.424Z",
+    "checkedAt": "2026-12-09T14:52:48.754Z",
     "records": 3405
   },
   "keelung": {
     "updatedAt": "2026-12-06T03:02:07.679Z",
-    "checkedAt": "2026-12-09T13:42:09.424Z",
+    "checkedAt": "2026-12-09T14:52:48.754Z",
     "records": 1871
   },
   "taipei-dropoff": {
     "updatedAt": "2026-12-09T09:12:51.961Z",
-    "checkedAt": "2026-12-09T13:42:09.424Z",
+    "checkedAt": "2026-12-09T14:52:48.754Z",
     "records": 38
   }
 }
