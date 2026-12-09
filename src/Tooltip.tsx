@@ -182,7 +182,9 @@ export function Tooltip({ label, side = 'top', children }: TooltipProps) {
           >
             {label}
           </div>,
-          document.body,
+          // An open popover (the menu) sits in the top layer above the whole page, so a tooltip
+          // for something inside it has to render inside it to be seen
+          triggerEl?.closest<HTMLElement>(':popover-open') ?? document.body,
         )}
     </>
   );

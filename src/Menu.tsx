@@ -11,7 +11,6 @@ function GitHubMark({ className }: { className?: string }) {
     </svg>
   );
 }
-import { useEffect, useRef } from 'react';
 import { useI18n } from './i18n';
 import { LOCALE_HTML_LANG, LOCALE_LABELS, SUPPORTED_LOCALES } from './i18n/locales';
 import { THEME_PREFERENCES, type ThemePreference } from './utils/theme';
@@ -20,7 +19,7 @@ import { Tooltip } from './Tooltip';
 const THEME_ICONS = { system: Monitor, light: Sun, dark: Moon } as const;
 
 interface MenuProps {
-  isOpen: boolean;
+  /** Hides the popover that holds the menu (App owns it) */
   onClose: () => void;
   themePreference: ThemePreference;
   onThemeChange: (preference: ThemePreference) => void;
@@ -29,38 +28,17 @@ interface MenuProps {
 }
 
 export function Menu({
-  isOpen,
   onClose,
   themePreference,
   onThemeChange,
   onAboutClick,
   onSupportClick,
 }: MenuProps) {
-  const menuRef = useRef<HTMLDivElement>(null);
   const { t, locale, setLocale } = useI18n();
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        onClose();
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
 
   return (
     <div
-      ref={menuRef}
-      className="absolute right-[max(1rem,var(--safe-right))] top-[calc(3.5rem+max(0.25rem,var(--pwa-top-inset)))] z-50 w-56 origin-top-right rounded-xl border border-neutral-200 bg-white/95 p-1.5 shadow-xl backdrop-blur-md focus:outline-none dark:border-neutral-800 dark:bg-neutral-900/95 md:right-[max(1.5rem,var(--safe-right))]"
+      className="w-56 rounded-xl border border-neutral-200 bg-white/95 p-1.5 shadow-xl backdrop-blur-md focus:outline-none dark:border-neutral-800 dark:bg-neutral-900/95"
     >
       <div className="space-y-0.5">
         <button
@@ -144,7 +122,7 @@ export function Menu({
                   type="button"
                   onClick={() => onThemeChange(option)}
                   aria-pressed={option === themePreference}
-                  className={`flex h-8 cursor-pointer items-center justify-center gap-1 rounded-md text-xs font-medium transition-colors ${
+                  className={`flex h-8 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-md text-xs font-medium transition-colors ${
                     option === themePreference
                       ? 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900'
                       : 'text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800'

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, useMemo } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, useMemo } from 'react';
 import { MessageSquarePlus, RotateCw } from 'lucide-react';
 import type { TimeFilterMode } from './TimeFilter';
 import {
@@ -28,7 +28,7 @@ import { useDataMeta, oldestUpdate } from './hooks/useDataMeta';
 import { useIosPwaBlurWorkaround } from './hooks/useIosPwaBlurWorkaround';
 import { useVisibleViewportHeight } from './hooks/useVisibleViewportHeight';
 import { getPointIdFromUrl, getCityFromPointId } from './utils/share';
-import { Navbar } from './Navbar';
+import { MENU_POPOVER_ID, Navbar } from './Navbar';
 import { FilterBar } from './FilterBar';
 import { formatList, useI18n } from './i18n';
 
@@ -96,7 +96,9 @@ function App() {
   const [themePreference, setThemePreference] = useState<ThemePreference>(() => readThemePreference());
   const [systemDark, setSystemDark] = useState(systemPrefersDark);
   const darkMode = resolveDark(themePreference, systemDark);
+  // Mirrors the menu popover's open state so its lazy contents load on first open
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuPopoverRef = useRef<HTMLDivElement>(null);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [scrollToSupport, setScrollToSupport] = useState(false);
   const [selectedRoute, setSelectedRoute] = useState<string | null>(null);
@@ -397,7 +399,6 @@ function App() {
         onPickStop={pickStop}
         searchSummary={searchResult && searchTerm.trim() && !searchWaiting && dataLoaded ? { term: searchTerm.trim(), results: searchResult.matches.length, broadened: searchResult.broadened } : null}
         onSearchChange={changeSearch}
-        onMenuClick={() => setIsMenuOpen(!isMenuOpen)}
       />
       <FilterBar
         timeFilterMode={timeFilterMode}
@@ -410,24 +411,33 @@ function App() {
         onToggleStarredList={() => setIsStarredListOpen(!isStarredListOpen)}
         starredCount={starredCount}
       />
-      {isMenuOpen && (
-        <Suspense fallback={null}>
-          <Menu
-            isOpen={isMenuOpen}
-            onClose={() => setIsMenuOpen(false)}
-            themePreference={themePreference}
-            onThemeChange={handleThemeChange}
-            onAboutClick={() => {
-              setScrollToSupport(false);
-              setIsAboutOpen(true);
-            }}
-            onSupportClick={() => {
-              setScrollToSupport(true);
-              setIsAboutOpen(true);
-            }}
-          />
-        </Suspense>
-      )}
+      {/* Native popover: the navbar button toggles it, and the browser closes it on an outside
+          click or Esc. Unstyled so nothing shows while the menu's chunk loads on first open */}
+      <div
+        ref={menuPopoverRef}
+        id={MENU_POPOVER_ID}
+        popover="auto"
+        onToggle={event => setIsMenuOpen(event.newState === 'open')}
+        className="fixed top-[calc(3.5rem+max(0.25rem,var(--pwa-top-inset)))] right-[max(1rem,var(--safe-right))] bottom-auto left-auto m-0 overflow-visible border-0 bg-transparent p-0 md:right-[max(1.5rem,var(--safe-right))]"
+      >
+        {isMenuOpen && (
+          <Suspense fallback={null}>
+            <Menu
+              onClose={() => menuPopoverRef.current?.hidePopover()}
+              themePreference={themePreference}
+              onThemeChange={handleThemeChange}
+              onAboutClick={() => {
+                setScrollToSupport(false);
+                setIsAboutOpen(true);
+              }}
+              onSupportClick={() => {
+                setScrollToSupport(true);
+                setIsAboutOpen(true);
+              }}
+            />
+          </Suspense>
+        )}
+      </div>
 
       <main id="main-content" className="flex min-h-0 flex-1 flex-col" style={{ paddingLeft: 'env(safe-area-inset-left)', paddingRight: 'env(safe-area-inset-right)' }}>
         <section className="relative min-h-[320px] flex-1 overflow-hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>

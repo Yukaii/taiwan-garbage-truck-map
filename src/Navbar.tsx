@@ -9,6 +9,9 @@ import { SearchSuggestions, SUGGESTIONS_ID, optionId, suggestionOptions, type Su
 import type { Suggestion } from './search/suggest';
 import type { UnifiedTrashCollectionPoint } from './types';
 
+/** The menu button opens the `popover` element with this id (rendered in App) */
+export const MENU_POPOVER_ID = 'app-menu';
+
 interface NavbarProps {
   selectedCity: City;
   onCityChange: (city: City) => void;
@@ -22,7 +25,6 @@ interface NavbarProps {
   suggestions?: SuggestionData | null;
   onPickSuggestion?: (suggestion: Suggestion) => void;
   onPickStop?: (point: UnifiedTrashCollectionPoint) => void;
-  onMenuClick: () => void;
   className?: string;
 }
 
@@ -36,7 +38,6 @@ export function Navbar({
   suggestions = null,
   onPickSuggestion,
   onPickStop,
-  onMenuClick,
   className = '',
 }: NavbarProps) {
   const [isSearchExpanded, setIsSearchExpanded] = useState(false);
@@ -242,7 +243,7 @@ export function Navbar({
 
           <button
             type="button"
-            onClick={onMenuClick}
+            popoverTarget={MENU_POPOVER_ID}
             className="flex h-9 w-9 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-700 transition-colors hover:border-neutral-300 hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:border-neutral-700 dark:hover:bg-neutral-800"
             aria-label={t.navbar.openMenu}
           >
