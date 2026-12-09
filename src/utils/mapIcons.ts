@@ -20,13 +20,25 @@ const BIN_PATHS = [
   'M14 11v6',
 ];
 
+/** Lucide's "warehouse" icon, for drop-off points (清潔隊 sites). */
+const DROPOFF_PATHS = [
+  'M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11',
+  'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z',
+  'M6 13h12',
+  'M6 17h12',
+];
+
 /** Street-bin violet, used nowhere else on the map so bins never read as stops. */
 export const BIN_COLOR = '#7c3aed';
+/** Drop-off blue, also unique on the map: these take household waste, street bins don't. */
+export const DROPOFF_COLOR = '#2563eb';
 
 interface Glyph {
   paths: string[];
   circles?: Array<[number, number, number]>;
   color: string;
+  /** A rounded square behind the glyph, so the image is the whole marker (not drawn over a circle) */
+  tile?: { fill: string; stroke: string };
 }
 
 /**
@@ -38,16 +50,33 @@ const ICONS: Record<string, Glyph> = {
   'truck-green': { paths: TRUCK_PATHS, circles: TRUCK_CIRCLES, color: '#16a34a' },
   'bin-white': { paths: BIN_PATHS, color: '#ffffff' },
   'bin-violet': { paths: BIN_PATHS, color: BIN_COLOR },
+  // Drop-off points: solid blue while open, white with a blue outline while closed
+  'dropoff-open': { paths: DROPOFF_PATHS, color: '#ffffff', tile: { fill: DROPOFF_COLOR, stroke: '#ffffff' } },
+  'dropoff-closed': { paths: DROPOFF_PATHS, color: DROPOFF_COLOR, tile: { fill: '#ffffff', stroke: DROPOFF_COLOR } },
 };
 
 const PIXEL_RATIO = 2;
 const SIZE = 14; // CSS pixels
+const TILE_SIZE = 24; // CSS pixels: the glyph inset in a rounded square
 
-function draw({ paths, circles = [], color }: Glyph): ImageData | null {
+function draw({ paths, circles = [], color, tile }: Glyph): ImageData | null {
+  const size = tile ? TILE_SIZE : SIZE;
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = SIZE * PIXEL_RATIO;
+  canvas.width = canvas.height = size * PIXEL_RATIO;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
+  if (tile) {
+    // 24 CSS px square, 1.5 px border, glyph scaled into the middle 14 px
+    const px = PIXEL_RATIO;
+    ctx.fillStyle = tile.fill;
+    ctx.strokeStyle = tile.stroke;
+    ctx.lineWidth = 1.5 * px;
+    ctx.beginPath();
+    ctx.roundRect(px, px, (size - 2) * px, (size - 2) * px, 6 * px);
+    ctx.fill();
+    ctx.stroke();
+    ctx.translate(((size - SIZE) / 2) * px, ((size - SIZE) / 2) * px);
+  }
   ctx.scale((SIZE * PIXEL_RATIO) / 24, (SIZE * PIXEL_RATIO) / 24);
   ctx.strokeStyle = color;
   ctx.lineWidth = 2.5;

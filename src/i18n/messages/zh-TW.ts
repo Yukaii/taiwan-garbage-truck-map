@@ -209,6 +209,30 @@ export const zhTW = {
     notNow: '不用了',
   },
 
+  /** Drop-off points: 清潔隊 sites where residents bring their own household waste (Taipei) */
+  dropoff: {
+    show: '顯示自行送交點',
+    hide: '隱藏自行送交點',
+    stationTitle: '清潔隊限時收受點',
+    foodTitle: '週三、週日廚餘收受點',
+    legend: '自行送交點',
+    openUntil: (time: string) => `開放中 · ${time} 關閉`,
+    opensAt: (when: string) => `休息中 · ${when} 開放`,
+    closed: '休息中',
+    today: '今天',
+    tomorrow: '明天',
+    hoursUnknown: '開放時間請見下方公告',
+    everyDay: '每天',
+    hoursTitle: '每週開放時間',
+    acceptsTitle: '可以送交',
+    items: { garbage: '一般垃圾（專用垃圾袋）', recycling: '資源回收', foodscraps: '廚餘' },
+    noteTitle: '環保局公告',
+    caution: '颱風、停班日與國定假日可能暫停，出發前可先打電話確認',
+    call: '致電分隊',
+    hideLayer: '隱藏自行送交點',
+    taipeiOnly: '自行送交點目前僅有臺北市資料',
+  },
+
   starred: {
     title: '收藏站點',
     close: '關閉收藏列表',

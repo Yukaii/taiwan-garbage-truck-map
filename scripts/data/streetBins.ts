@@ -105,14 +105,14 @@ export function parseStreetBinCsv(text: string, kind: StreetBinKind): StreetBinR
   });
 }
 
-/** Download and decode a Big5 resource (data.taipei serves `text/csv;charset=BIG-5`). */
-async function fetchBig5(url: string, { retries = 3, timeoutMs = 60_000 } = {}): Promise<string> {
+/** Download and decode a data.taipei resource (most are `text/csv;charset=BIG-5`; some are UTF-8). */
+export async function fetchBig5(url: string, { retries = 3, timeoutMs = 60_000, encoding = 'big5' } = {}): Promise<string> {
   let lastError: unknown;
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {
       const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
       if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
-      return new TextDecoder('big5').decode(await res.arrayBuffer());
+      return new TextDecoder(encoding).decode(await res.arrayBuffer());
     } catch (error) {
       lastError = error;
       console.warn(`  attempt ${attempt}/${retries} failed for ${url}: ${(error as Error).message}`);

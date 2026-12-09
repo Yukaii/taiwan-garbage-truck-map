@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { City } from './cities/cityRegistry';
 import { useStopText } from './i18n/stopTranslations';
-import { Route, ChevronRight, ChevronLeft, ChevronDown, ChevronUp, Eye, EyeOff, Layers, Locate, Trash2 } from 'lucide-react';
+import { Route, ChevronRight, ChevronLeft, ChevronDown, ChevronUp, Eye, EyeOff, Layers, Locate, Trash2, Warehouse } from 'lucide-react';
 import type { UnifiedTrashCollectionPoint } from './types';
 import { groupPointsIntoRoutes } from './api';
 import { useI18n } from './i18n';
@@ -30,6 +30,9 @@ interface RouteSelectorProps {
   onStreetBinsToggle?: () => void;
   /** One-time callout beside the bin button: the discovery offer, or how to re-enable after hiding */
   streetBinsCallout?: StreetBinsCallout | null;
+  /** Drop-off point layer (Taipei 清潔隊 sites) */
+  dropoffShown?: boolean;
+  onDropoffToggle?: () => void;
   onLocateClick?: () => void;
   isLocating?: boolean;
 }
@@ -44,6 +47,8 @@ export default function RouteSelector({
   streetBinsShown = false,
   onStreetBinsToggle,
   streetBinsCallout = null,
+  dropoffShown = false,
+  onDropoffToggle,
   onLocateClick,
   isLocating = false,
 }: RouteSelectorProps) {
@@ -116,6 +121,25 @@ export default function RouteSelector({
             </div>
           )}
         </div>
+      )}
+
+      {/* Drop-off points layer toggle: blue while the layer is on */}
+      {onDropoffToggle && (
+        <Tooltip label={dropoffShown ? t.dropoff.hide : t.dropoff.show} side="right">
+          <button
+            type="button"
+            onClick={onDropoffToggle}
+            className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border shadow-md backdrop-blur-md transition-colors ${
+              dropoffShown
+                ? 'border-blue-600 bg-blue-600 text-white hover:bg-blue-700 dark:border-blue-500 dark:bg-blue-600'
+                : 'border-neutral-200 bg-white/95 text-neutral-700 hover:border-neutral-300 hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900/95 dark:text-neutral-300 dark:hover:border-neutral-700 dark:hover:bg-neutral-800'
+            } ${className}`}
+            aria-label={t.dropoff.show}
+            aria-pressed={dropoffShown}
+          >
+            <Warehouse className="h-4 w-4" />
+          </button>
+        </Tooltip>
       )}
 
       {/* Geolocation Button */}

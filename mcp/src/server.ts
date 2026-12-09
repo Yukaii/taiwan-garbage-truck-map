@@ -14,6 +14,7 @@ import { cityOfPointId, loadCity } from './data';
 import { cachedLiveForMcp } from '../live';
 import { LIVE_CITIES, LIVE_SOURCES } from '../../src/live/feeds';
 import { findNearbyBins, inBinCoverage, loadStreetBins, type StreetBinDto } from './bins';
+import { findNearbyDropoff, inDropoffCoverage, loadDropoffSites, type DropoffDto } from './dropoff';
 
 const cityIds = cityRegistry.getCityIds() as [City, ...City[]];
 const citySchema = z.enum(cityIds);
@@ -94,6 +95,11 @@ function formatRouteStopLine(s: RouteStopDto, index: number): string {
 function formatBinLine(b: StreetBinDto): string {
   const tag = b.kind === 'venue' && b.binCount ? `venue ×${b.binCount}` : b.kind;
   return `- [${tag}] ${b.district} ${b.address} (${b.distanceMeters}m) ${b.mapUrl}`;
+}
+
+function formatDropoffLine(s: DropoffDto): string {
+  const state = s.openNow === undefined ? 'hours: see note' : s.openNow ? `open until ${s.closesAt}` : s.opensAt ? `closed, opens weekday ${s.opensAt.weekday} ${s.opensAt.time}` : 'closed';
+  return `- [${s.kind}] ${s.district} ${s.name}: ${s.address} (${s.distanceMeters}m, ${state}; ${s.hours || s.note}; takes ${s.accepts.join('/')}) ${s.mapUrl}`;
 }
 
 export function registerTools(server: McpServer): void {
@@ -325,6 +331,60 @@ export function registerTools(server: McpServer): void {
         return ok({ ...meta, bins }, bins.length ? `${header}\n${bins.map(formatBinLine).join('\n')}` : header);
       } catch (error) {
         return fail(`Could not load street-bin data: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    },
+  );
+
+  server.registerTool(
+    'find_dropoff_sites',
+    {
+      title: 'Find places to drop off household waste',
+      description:
+        'Find Taipei sanitation-team sites where residents can bring their own household waste instead of waiting for the truck (限時收受點; useful on Wed/Sun, when Taipei trucks don\'t run), nearest first, with weekly hours, open-now status (Asia/Taipei), what each takes (garbage in official bags, recycling, food scraps) and the official note verbatim. `kind`: `station` (most take everything, many until 23:00) or `foodscraps` (Wed/Sun evening food-scrap points). Holidays/typhoons may close sites. Taipei only.',
+      inputSchema: z.object({
+        lat: z.number().min(21).max(26),
+        lng: z.number().min(118).max(123),
+        radiusMeters: z.number().int().min(100).max(10000).default(3000),
+        limit: z.number().int().min(1).max(20).default(5),
+        accepts: z.enum(['garbage', 'recycling', 'foodscraps']).optional(),
+        openNow: z.boolean().optional(),
+      }),
+      outputSchema: z.object({
+        coverage: z.string(),
+        source: z.string(),
+        sites: z.array(
+          z.object({
+            kind: z.enum(['station', 'foodscraps']),
+            district: z.string(),
+            name: z.string(),
+            address: z.string(),
+            phone: z.string().optional(),
+            latitude: z.number(),
+            longitude: z.number(),
+            distanceMeters: z.number(),
+            accepts: z.array(z.enum(['garbage', 'recycling', 'foodscraps'])),
+            hours: z.string(),
+            openNow: z.boolean().optional(),
+            closesAt: z.string().optional(),
+            opensAt: z.object({ weekday: z.number(), time: z.string() }).optional(),
+            note: z.string(),
+            mapUrl: z.string(),
+          }),
+        ),
+      }),
+      annotations: readOnly,
+    },
+    async ({ lat, lng, radiusMeters, limit, accepts, openNow }) => {
+      const meta = { coverage: 'Taipei City', source: 'https://data.gov.tw/dataset/132357, https://data.gov.tw/dataset/137767' };
+      if (!inDropoffCoverage(lat, lng, radiusMeters)) {
+        return ok({ ...meta, sites: [] }, 'No drop-off data here: only Taipei City publishes household-waste drop-off sites so far.');
+      }
+      try {
+        const sites = findNearbyDropoff(await loadDropoffSites(), lat, lng, { radiusMeters, limit, accepts, openNow });
+        const header = `${sites.length} drop-off site(s) within ${radiusMeters} m${openNow ? ' open now' : ''}.`;
+        return ok({ ...meta, sites }, sites.length ? `${header}\n${sites.map(formatDropoffLine).join('\n')}` : header);
+      } catch (error) {
+        return fail(`Could not load drop-off data: ${error instanceof Error ? error.message : String(error)}`);
       }
     },
   );

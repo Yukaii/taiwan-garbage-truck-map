@@ -11,6 +11,7 @@ import {
   renderBinsCityPage,
   renderBinsDistrictPage,
   renderBinsHubPage,
+  renderDropoffCityPage,
   renderLivePage,
   renderSchedulePage,
 } from './prerender';
@@ -19,6 +20,7 @@ import { MON_TUE_THU_FRI_SAT, summarizeWeekdayCoverage } from '../src/cities/sch
 import type { UnifiedTrashCollectionPoint } from '../src/types';
 import { ALL_CITIES, cityRegistry } from '../src/cities/cityRegistry';
 import { isLiveCity } from '../src/live/feeds';
+import { parseDropoffSites } from '../src/utils/dropoff';
 
 const stop: UnifiedTrashCollectionPoint = {
   id: 'taichung-same-id', city: '台中市', district: '大安區', village: '中庄里',
@@ -223,4 +225,18 @@ test('homepage head names exactly the live-GPS cities as live', async () => {
     if (!isLiveCity(cityId)) expect({ cityId, estimated: estimated.includes(name) }).toEqual({ cityId, estimated: true });
   }
   expect(html).toMatch(/<title>[^<]*即時動態[^<]*<\/title>/);
+});
+
+test('drop-off page lists sites with hours, links to the map with the layer on', () => {
+  const sites = parseDropoffSites([
+    { kind: 'station', 行政區: '大安區', 分隊: '建南\n停車場', 電話: '(02)27000962', 地址: '臺北市大安區建國南路2段臨149號', 備註: '開放時間06：00~23：00，僅收受使用專用垃圾袋之一般垃圾', 經度: 121.53785, 緯度: 25.02882 },
+    { kind: 'foodscraps', 行政區: '內湖區', 分隊: '文德分隊', 地址: '臺北市內湖區潭美街成美橋下', 時間: '18:00～21:00', 備註: '', 經度: 121.582454, 緯度: 25.05473 },
+  ]);
+  const html = renderDropoffCityPage('taipei', sites, undefined);
+  expect(html).toContain('<link rel="canonical" href="https://garbage.yukai.dev/dropoff/taipei/">');
+  expect(html).toContain('<td style="white-space:nowrap">建南停車場</td><td>臺北市大安區建國南路2段臨149號</td><td>每天 06:00–23:00</td><td><span style="white-space:nowrap">一般垃圾</span></td>');
+  expect(html).toContain('<td>周三、日 18:00–21:00</td><td><span style="white-space:nowrap">廚餘</span></td>');
+  expect(html).toContain('&amp;dropoff=1');
+  expect(html).toContain('"@type":"FAQPage"');
+  expect(html).toContain('週三、週日廚餘專用收受點（1 處）');
 });

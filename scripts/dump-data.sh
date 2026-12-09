@@ -115,6 +115,15 @@ else
   echo "🗑️  Taipei street bins... (not yet on data branch, skipping)"
 fi
 
+# Taipei drop-off points (限時收受點), another map layer (optional until the first refresh publishes it)
+if git cat-file -e data:taipei-dropoff.json 2>/dev/null; then
+  echo "🚮 Taipei drop-off points..."
+  git show data:taipei-dropoff.json > public/taipei-dropoff.json
+  echo "   ✓ $(jq 'length' public/taipei-dropoff.json) sites"
+else
+  echo "🚮 Taipei drop-off points... (not yet on data branch, skipping)"
+fi
+
 # Route geometries (Valhalla, rebuilt weekly on the data branch), minified for the site
 echo "🛣️  Routes..."
 ROUTES_TMP=$(mktemp -d)

@@ -17,9 +17,12 @@ import { useLiveTrucks } from './hooks/useLiveTrucks';
 import { isLiveCity, LIVE_CITIES, type LiveCity } from './live/feeds';
 import { findRouteTruck, liveTruckStop, minutesSince, routeKeysByVehicle, shortPlace } from './live/join';
 import { estimateTruckPosition } from './live/estimate';
-import { BIN_COLOR, registerMapIcons } from './utils/mapIcons';
+import { BIN_COLOR, DROPOFF_COLOR, registerMapIcons } from './utils/mapIcons';
 import { useStreetBins, useStreetBinsGuided, useStreetBinsSetting } from './hooks/useStreetBins';
 import { streetBinsGeoJson, type StreetBin } from './utils/streetBins';
+import { useDropoffSetting, useDropoffSites } from './hooks/useDropoff';
+import { dropoffGeoJson, type DropoffSite } from './utils/dropoff';
+import { DropoffCard } from './DropoffCard';
 import { positionOnRoute, snapStopsToLine, type StopSnap } from './utils/routeLine';
 import type { TaipeiClock } from './utils/taipeiTime';
 import { nextServiceDay, typesOn } from './cities/schedule';
@@ -150,11 +153,13 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
 
   // Street trash bins (Taipei only so far): off by default (on for ?bins=1 links)
   const [binsShown, setBinsShown] = useStreetBinsSetting();
+  // The open drop-off card (declared early: the bins callout stays out of its way)
+  const [dropoffPopup, setDropoffPopup] = useState<DropoffSite | null>(null);
   const taipeiInView = viewportBounds !== null && getCitiesInViewport(viewportBounds, currentZoom).includes('taipei');
   // First-time guidance: a discovery callout on the button for visitors who haven't used it, a tip
   // on the bin card, and a callout the first time the layer is hidden (how to bring bins back)
   const [binsGuided, markBinsGuided] = useStreetBinsGuided();
-  const binsDiscoverable = !binsShown && !binsGuided && taipeiInView && currentZoom >= BIN_DISCOVERY_ZOOM && !selectedRoute && !searchActive;
+  const binsDiscoverable = !binsShown && !binsGuided && taipeiInView && currentZoom >= BIN_DISCOVERY_ZOOM && !selectedRoute && !searchActive && !dropoffPopup;
   // Fetched when shown, or to count the bins a first-time visitor is offered; never outside Taipei
   const streetBins = useStreetBins(taipeiInView && (binsShown || binsDiscoverable));
   const binsInView = viewportBounds
@@ -169,9 +174,21 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
   }, [showBinsReenableHint]);
   const binsVisible = binsShown && !selectedRoute;
   const binsGeoJson = streetBinsGeoJson(streetBins);
-  // One card at a time: opening a stop closes the bin card
+  // Drop-off points (Taipei 清潔隊 sites): on by default, fetched only while Taipei is in view
+  const [dropoffShown, setDropoffShown] = useDropoffSetting();
+  const dropoffSites = useDropoffSites(taipeiInView && dropoffShown);
+  const dropoffVisible = dropoffShown && !selectedRoute;
+  // Open/closed is redrawn with the minute clock, like the stops' colours
+  const dropoffData = dropoffGeoJson(dropoffSites, clock);
+  const dropoffInView = viewportBounds
+    ? dropoffSites.some(site => site.lat >= viewportBounds.south && site.lat <= viewportBounds.north && site.lng >= viewportBounds.west && site.lng <= viewportBounds.east)
+    : false;
+  // One card at a time: opening a stop closes the bin and drop-off cards
   useEffect(() => {
-    if (popupInfo) setBinPopup(null);
+    if (popupInfo) {
+      setBinPopup(null);
+      setDropoffPopup(null);
+    }
   }, [popupInfo]);
 
   // Request geolocation permission on first load
@@ -459,6 +476,7 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
 
   // Bins on screen (the legend names them only when some are in view)
   const showBinLegend = binsVisible && currentZoom >= MIN_DATA_LOAD_ZOOM && binsInView > 0;
+  const showDropoffLegend = dropoffVisible && currentZoom >= MIN_DATA_LOAD_ZOOM && dropoffInView;
 
   // Auto-fit bounds when route is selected
   useEffect(() => {
@@ -703,7 +721,21 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
       if (bin) {
         track('select_street_bin', { kind: bin.kind, district: bin.district });
         setPopupInfo(null);
+        setDropoffPopup(null);
         setBinPopup(bin);
+      }
+      return;
+    }
+
+    if (feature.layer.id === 'dropoff-icon') {
+      const site = dropoffSites.find(s => s.id === feature.properties.id);
+      if (site) {
+        track('select_dropoff', { kind: site.kind, district: site.district, open: feature.properties.open });
+        setPopupInfo(null);
+        setBinPopup(null);
+        setDropoffPopup(site);
+        // The card is tall (hours, what it takes, the notice): put the site below centre so it fits above
+        mapRef.current?.easeTo({ center: [site.lng, site.lat], offset: [0, isDesktop ? 140 : 170], duration: 400 });
       }
       return;
     }
@@ -825,6 +857,14 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
     setMapStyleType(prev => prev === 'street' ? 'satellite' : 'street');
   };
 
+  const toggleDropoff = (source: 'button' | 'card') => {
+    const next = !dropoffShown;
+    setDropoffShown(next);
+    if (!next) setDropoffPopup(null);
+    track('toggle_dropoff', { enabled: next, source });
+    if (next && !taipeiInView) setShareToast({ message: t.dropoff.taipeiOnly, type: 'success' });
+  };
+
   const toggleStreetBins = (source: 'button' | 'card' | 'discovery' = 'button') => {
     const next = !binsShown;
     setBinsShown(next);
@@ -870,6 +910,9 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
     // layer finds its icons; the resolver also redraws them after style reloads
     const map = mapRef.current?.getMap();
     if (map) registerMapIcons(map);
+    // The map's own view state (layers shown only in Taipei, legends) before the first move;
+    // App and the URL keep their initial values until the visitor actually moves the map
+    readViewport();
     setIsMapReady(true);
     if (!hasNotifiedMapLoaded.current && onMapLoaded) {
       hasNotifiedMapLoaded.current = true;
@@ -880,25 +923,26 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
   // Debounce timer for URL updates
   const urlUpdateTimerRef = useRef<NodeJS.Timeout | null>(null);
 
+  /** Zoom and bounds into this component's state; returns them for the caller to pass on. */
+  const readViewport = () => {
+    const map = mapRef.current?.getMap();
+    if (!map) return null;
+    const zoom = map.getZoom();
+    setCurrentZoom(zoom);
+    const bounds = map.getBounds();
+    if (!bounds) return { zoom, bounds: null };
+    const newBounds = { north: bounds.getNorth(), south: bounds.getSouth(), east: bounds.getEast(), west: bounds.getWest() };
+    setViewportBounds(newBounds);
+    return { zoom, bounds: newBounds };
+  };
+
   const updateViewport = () => {
     const map = mapRef.current?.getMap();
-    if (map) {
-      const zoom = map.getZoom();
-      setCurrentZoom(zoom);
-      const bounds = map.getBounds();
-      if (bounds) {
-        const newBounds = {
-          north: bounds.getNorth(),
-          south: bounds.getSouth(),
-          east: bounds.getEast(),
-          west: bounds.getWest(),
-        };
-        setViewportBounds(newBounds);
-        // Notify parent of viewport change with zoom level
-        if (onViewportChange) {
-          onViewportChange(newBounds, zoom);
-        }
-      }
+    const view = readViewport();
+    if (map && view) {
+      const { zoom } = view;
+      // Notify parent of viewport change with zoom level
+      if (view.bounds && onViewportChange) onViewportChange(view.bounds, zoom);
 
       // Debounce URL updates to avoid interfering with touch events on mobile
       if (urlUpdateTimerRef.current) {
@@ -952,7 +996,7 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
         initialViewState={getInitialViewState()}
         style={{ width: '100%', height: '100%' }}
         mapStyle={getMapStyle()}
-        interactiveLayerIds={['clusters', 'unclustered-point', 'street-bins-circle', 'trucks-circle']}
+        interactiveLayerIds={['clusters', 'unclustered-point', 'street-bins-circle', 'dropoff-icon', 'trucks-circle']}
         onClick={handleMapClick}
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
@@ -1023,6 +1067,25 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
             'text-color': '#ffffff',
             'text-halo-color': BIN_COLOR,
             'text-halo-width': 2,
+          }}
+        />
+      </Source>
+
+      {/* Drop-off points: blue tiles, solid while open and outlined while closed. Above stops and bins
+          (they are few and the reason to look), below trucks; always mounted, toggled by visibility. */}
+      <Source id="dropoff" type="geojson" data={dropoffData}>
+        <Layer
+          id="dropoff-icon"
+          type="symbol"
+          minzoom={MIN_DATA_LOAD_ZOOM}
+          layout={{
+            visibility: dropoffVisible ? 'visible' : 'none',
+            'icon-image': ['match', ['get', 'open'], 'open', 'dropoff-open', 'dropoff-closed'],
+            'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.6, 14, 0.9, 17, 1.1],
+            'icon-allow-overlap': true,
+            'icon-ignore-placement': true,
+            // Open sites drawn last, on top of a closed neighbour
+            'symbol-sort-key': ['match', ['get', 'open'], 'open', 1, 0],
           }}
         />
       </Source>
@@ -1347,6 +1410,22 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
         );
       })()}
 
+      {dropoffPopup && !popupInfo && (
+        <Popup
+          longitude={dropoffPopup.lng}
+          latitude={dropoffPopup.lat}
+          anchor="bottom"
+          offset={14}
+          maxWidth="none"
+          focusAfterOpen={false}
+          onClose={() => setDropoffPopup(null)}
+          closeButton={true}
+          closeOnClick={false}
+        >
+          <DropoffCard site={dropoffPopup} clock={clock} onHideLayer={() => toggleDropoff('card')} />
+        </Popup>
+      )}
+
       {binPopup && !popupInfo && (
         <Popup
           longitude={binPopup.lng}
@@ -1486,7 +1565,7 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
     </MapLibre>
 
     {/* What the overview's dots mean, so an estimate is never mistaken for GPS, nor a bin for a stop */}
-    {!selectedRoute && ((truckKinds.size > 0 && currentZoom >= TRUCK_MIN_ZOOM) || showBinLegend) && (
+    {!selectedRoute && ((truckKinds.size > 0 && currentZoom >= TRUCK_MIN_ZOOM) || showBinLegend || showDropoffLegend) && (
       <div className="pointer-events-none absolute bottom-16 left-1/2 z-10 flex -translate-x-1/2 items-center gap-3 rounded-full border border-neutral-200 bg-white/95 px-3 py-1.5 text-[11px] font-medium whitespace-nowrap text-neutral-700 shadow-md backdrop-blur-md md:bottom-4 dark:border-neutral-800 dark:bg-neutral-900/95 dark:text-neutral-300">
         {truckKinds.has('live') && currentZoom >= TRUCK_MIN_ZOOM && (
           <span className="flex items-center gap-1.5">
@@ -1504,6 +1583,12 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
           <span className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full ring-2 ring-white dark:ring-neutral-900" style={{ backgroundColor: BIN_COLOR }} aria-hidden="true" />
             {t.bins.legend}
+          </span>
+        )}
+        {showDropoffLegend && (
+          <span className="flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-[3px] ring-2 ring-white dark:ring-neutral-900" style={{ backgroundColor: DROPOFF_COLOR }} aria-hidden="true" />
+            {t.dropoff.legend}
           </span>
         )}
       </div>
@@ -1567,6 +1652,8 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
         streetBinsShown={binsShown}
         onStreetBinsToggle={() => toggleStreetBins('button')}
         streetBinsCallout={binsCallout}
+        dropoffShown={dropoffShown}
+        onDropoffToggle={() => toggleDropoff('button')}
         onLocateClick={handleLocate}
         isLocating={isLocating}
       />

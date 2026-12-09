@@ -9,6 +9,7 @@ import { renderToString } from 'react-dom/server';
 import { COPY, LOCALE_OG, localePath, SUPPORTED_LOCALES } from '../src/welcome/i18n';
 import WelcomeApp from '../src/welcome/WelcomeApp';
 import { parseStreetBins, type StreetBin } from '../src/utils/streetBins';
+import { DROPOFF_URL, formatOpeningHours, parseDropoffSites, type DropoffItem, type DropoffSite } from '../src/utils/dropoff';
 
 const origin = 'https://garbage.yukai.dev';
 const buildDate = new Date().toISOString().slice(0, 10);
@@ -140,7 +141,7 @@ const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003
 
 // Same GA4 property as the map app so Google -> static page -> map stays one session.
 // Skipped when VITE_GA_ID is empty; no UTM params on internal links (they reset attribution).
-export function analyticsTag(gaId: string | undefined, city?: City, district?: string, from?: 'bins_page'): string {
+export function analyticsTag(gaId: string | undefined, city?: City, district?: string, from?: 'bins_page' | 'dropoff_page'): string {
   const id = gaId?.trim();
   if (!id) return '';
   const page = from ?? (city ? 'schedule_page' : 'live_page');
@@ -497,6 +498,79 @@ export function renderBinsHubPage(
   return renderDocument(path, title, description, crumbs, jsonLd, mainHtml, analyticsTag(gaId, undefined, undefined, 'bins_page'));
 }
 
+// ---------------------------------------------------------------------------
+// Drop-off points (/dropoff/taipei/): where to bring household waste yourself, e.g. on Wednesday
+// and Sunday when Taipei's trucks don't run. One page: 38 sites city-wide. Map links use
+// ?dropoff=1 so the layer shows even for a visitor who once hid it.
+// ---------------------------------------------------------------------------
+
+const DROPOFF_DATASETS = [
+  ['臺北市垃圾資源回收、廚餘回收限時收受點', 'https://data.gov.tw/dataset/132357'],
+  ['臺北市週三、週日廚餘專用限時收受點', 'https://data.gov.tw/dataset/137767'],
+] as const;
+const DROPOFF_ITEM_LABELS: Record<DropoffItem, string> = { garbage: '一般垃圾', recycling: '資源回收', foodscraps: '廚餘' };
+
+export function dropoffMapUrl(lat: number, lng: number, zoom = 17): string {
+  return `${origin}/?lat=${lat.toFixed(6)}&lng=${lng.toFixed(6)}&zoom=${zoom}&dropoff=1`;
+}
+
+function dropoffTable(sites: DropoffSite[], caption: string): string {
+  const rows = [...sites].sort((a, b) => collator.compare(a.district, b.district) || collator.compare(a.name, b.name))
+    // The shared table style keeps column 4 on one line (arrival times): one line per hours rule here
+    .map(site => `<tr><td style="white-space:nowrap">${escapeHtml(site.district)}</td><td style="white-space:nowrap">${escapeHtml(site.name)}</td><td>${escapeHtml(site.address)}</td><td>${formatOpeningHours(site.hours).split('；').filter(Boolean).map(escapeHtml).join('<br>') || '見備註'}</td><td>${site.accepts.map(item => `<span style="white-space:nowrap">${DROPOFF_ITEM_LABELS[item]}</span>`).join('、')}</td><td>${escapeHtml(site.note)}</td><td>${site.phone ? `<a href="tel:${escapeHtml(site.phone.replace(/[^\d+]/g, ''))}">${escapeHtml(site.phone)}</a>` : ''}</td><td><a href="${escapeHtml(dropoffMapUrl(site.lat, site.lng))}" data-open-map>地圖</a></td></tr>`)
+    .join('');
+  return `<div class="table-scroll" role="region" aria-label="${escapeHtml(caption)}" tabindex="0"><table><caption>${escapeHtml(caption)}</caption><thead><tr><th scope="col">行政區</th><th scope="col">分隊</th><th scope="col">地址</th><th scope="col">開放時間</th><th scope="col">可收</th><th scope="col">環保局備註</th><th scope="col">電話</th><th scope="col">地圖</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+export function renderDropoffCityPage(
+  cityId: City,
+  sites: DropoffSite[],
+  gaId: string | undefined = process.env.VITE_GA_ID,
+): string {
+  const city = cityRegistry.getAdapter(cityId).displayName;
+  const path = `/dropoff/${cityId}/`;
+  const stations = sites.filter(site => site.kind === 'station');
+  const food = sites.filter(site => site.kind === 'foodscraps');
+  const lateOpen = stations.filter(site => site.hours?.some(rule => rule.ranges.some(([, end]) => end >= 23 * 60))).length;
+  const title = `${city}垃圾自己拿去哪裡丟？${stations.length} 個清潔隊限時收受點與週三、週日廚餘收受點`;
+  const description = `錯過垃圾車、週三週日停收時，${city}垃圾可以自行送到清潔隊限時收受點：${stations.length} 處分隊（其中 ${lateOpen} 處開到晚上 11 點）收一般垃圾、資源回收與廚餘，另有 ${food.length} 處週三、週日廚餘專用收受點。依行政區列出地址、開放時間、可收項目與電話。`;
+  const crumbs = [{ name: '垃圾車地圖', path: '/' }, { name: city, path: `/${cityId}/` }, { name: '垃圾自行送交地點', path }];
+  const center = { lat: sites.reduce((sum, s) => sum + s.lat, 0) / sites.length, lng: sites.reduce((sum, s) => sum + s.lng, 0) / sites.length };
+  const faq = [
+    [`${city}週三、週日垃圾車不收，垃圾怎麼辦？`, `${city}垃圾車週三、週日停收。這兩天可以把垃圾送到下方的清潔隊限時收受點；部分收受點週三、週日的開放時間較短（例如只到下午 3、4 點），出發前請看表格。廚餘另有 ${food.length} 處週三、週日晚間的廚餘專用收受點。`],
+    ['可以直接拿垃圾去清潔隊丟嗎？', `可以，${city}環保局公告了 ${stations.length} 處清潔隊限時收受點，在開放時間內可自行送交。一般垃圾須使用${city}專用垃圾袋；部分收受點只收一般垃圾或不收廚餘，請看「可收」欄。`],
+    ['颱風天或國定假日也有開嗎？', '颱風、停班日與國定假日可能暫停開放，環保局公告也可能調整；不確定時請先致電該分隊。'],
+  ];
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbLd(crumbs),
+      {
+        '@type': 'Dataset', name: `${city}垃圾自行送交地點與開放時間`, description, url: origin + path, inLanguage: 'zh-TW', spatialCoverage: city,
+        isBasedOn: DROPOFF_DATASETS.map(([, url]) => url), license: 'https://data.gov.tw/license',
+      },
+      { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    ],
+  };
+  const mainHtml = [
+    `<h1>${escapeHtml(city)}垃圾自行送交地點（清潔隊限時收受點）</h1>`,
+    `<p>${escapeHtml(description)}</p>`,
+    `<p><a href="${escapeHtml(dropoffMapUrl(center.lat, center.lng, 12))}" data-open-map>開啟互動地圖，查看哪些收受點現在開放</a>（藍色實心＝開放中；可用定位找最近的收受點）</p>`,
+    `<section><h2>常見問題</h2>${faq.map(([q, a]) => `<h3>${escapeHtml(q)}</h3><p>${escapeHtml(a)}</p>`).join('')}<p>垃圾車停靠點與時間請看<a href="/${cityId}/">${escapeHtml(city)}垃圾車時間表</a>；路邊行人清潔箱不收家用垃圾，位置請看<a href="/bins/${cityId}/">${escapeHtml(city)}垃圾桶位置</a>。</p></section>`,
+    `<section><h2>清潔隊限時收受點（${stations.length} 處）</h2>${dropoffTable(stations, `${city}清潔隊限時收受點`)}</section>`,
+    food.length ? `<section><h2>週三、週日廚餘專用收受點（${food.length} 處）</h2><p>只收廚餘，週三、週日開放。</p>${dropoffTable(food, `${city}週三、週日廚餘專用收受點`)}</section>` : '',
+    `<p>頁面建置日期：<time datetime="${buildDate}">${buildDate}</time>（非資料更新日期）。開放時間由環保局公告文字整理，若與「環保局備註」不同，以備註為準。資料來源：${DROPOFF_DATASETS.map(([name, url]) => `<a href="${url}">${escapeHtml(name)}</a>`).join('、')}（政府資料開放平臺）。</p>`,
+  ].join('');
+  return renderDocument(path, title, description, crumbs, jsonLd, mainHtml, analyticsTag(gaId, cityId, undefined, 'dropoff_page'));
+}
+
+async function loadDropoff(): Promise<DropoffSite[] | null> {
+  const file = Bun.file(`public${DROPOFF_URL}`);
+  if (await file.exists()) return parseDropoffSites(await file.json());
+  console.warn(`Skipping /dropoff/taipei/: public${DROPOFF_URL} not published yet`);
+  return null;
+}
+
 /** Bins for each city that publishes them (missing files are skipped, e.g. before the first refresh). */
 async function loadBins(): Promise<Map<City, StreetBin[]>> {
   const byCity = new Map<City, StreetBin[]>();
@@ -580,6 +654,14 @@ export async function prerender(): Promise<void> {
   // /welcome/ itself (x-default): the zh-TW page; the browser switches to the visitor's language after loading
   await Bun.write('dist/welcome/index.html', renderWelcomeBody(welcome, 'zh-TW'));
   const binsByCity = await loadBins();
+  const dropoffSites = await loadDropoff();
+  // Taipei schedule pages point to the drop-off sites (the answer on Wed/Sun, when trucks don't run)
+  const dropoffNote = (cityId: City, district?: string) => {
+    if (cityId !== 'taipei' || !dropoffSites?.length) return '';
+    const here = district ? dropoffSites.filter(site => site.district === district) : [];
+    const names = here.map(site => site.name).join('、');
+    return `<p>錯過垃圾車、週三週日停收？${district && here.length ? `${escapeHtml(district)}有 ${here.length} 處可自行送交（${escapeHtml(names)}），` : ''}看<a href="/dropoff/${cityId}/">臺北市垃圾自行送交地點與開放時間</a>。</p>`;
+  };
   // Schedule pages link to the same district's bin page ("trash can" and "garbage truck" searches overlap)
   const binsNote = (cityId: City, district?: string) => {
     const bins = binsByCity.get(cityId);
@@ -621,7 +703,7 @@ export async function prerender(): Promise<void> {
     for (const [district, points] of entries) {
       const districtCoverage = summarizeWeekdayCoverage(points);
       await writePage(`/${cityId}/${slugs[district]}/`, renderSchedulePage(cityId, district,
-        `${districtStatusNote(cityId, adapter.displayName, `${adapter.displayName}${district}`, districtCoverage)}${binsNote(cityId, district)}<p>共 ${points.length} 筆停靠時段；同站不同路線或時間分列，重複星期與清運類型合併顯示。</p>${table(points, `${adapter.displayName}${district}停靠點時間表`)}`));
+        `${districtStatusNote(cityId, adapter.displayName, `${adapter.displayName}${district}`, districtCoverage)}${dropoffNote(cityId, district)}${binsNote(cityId, district)}<p>共 ${points.length} 筆停靠時段；同站不同路線或時間分列，重複星期與清運類型合併顯示。</p>${table(points, `${adapter.displayName}${district}停靠點時間表`)}`));
     }
     const links = entries.map(([district, points]) => `<li><a href="/${cityId}/${slugs[district]}/">${escapeHtml(district)}垃圾車時間表</a>（${points.length} 筆）</li>`).join('');
     // City indexes preview one actual stop per district; the complete tables live
@@ -629,7 +711,7 @@ export async function prerender(): Promise<void> {
     const preview = entries.map(([district, points]) => ({ ...points[0], location: `${district}：${points[0].location}` }));
     const unit = adapter.displayName.endsWith('縣') ? '鄉鎮市' : '行政區';
     await writePage(`/${cityId}/`, renderSchedulePage(cityId, undefined,
-      `${cityStatusSection(cityId, adapter.displayName, cityCoverage)}${binsNote(cityId)}<p>收錄 ${entries.length} 個${unit}、${stops.length} 筆停靠時段。以下僅列出來源有資料的${unit}。</p><nav aria-label="${unit}時間表"><ul>${links}</ul></nav>${table(preview, `各${unit}停靠點預覽（每${unit === '鄉鎮市' ? '鄉鎮市' : '區'}一筆，完整時間表請點選${unit}）`)}`,
+      `${cityStatusSection(cityId, adapter.displayName, cityCoverage)}${dropoffNote(cityId)}${binsNote(cityId)}<p>收錄 ${entries.length} 個${unit}、${stops.length} 筆停靠時段。以下僅列出來源有資料的${unit}。</p><nav aria-label="${unit}時間表"><ul>${links}</ul></nav>${table(preview, `各${unit}停靠點預覽（每${unit === '鄉鎮市' ? '鄉鎮市' : '區'}一筆，完整時間表請點選${unit}）`)}`,
       cityMeta(cityId, adapter.displayName, entries.map(([district, points]) => [district, points.length]), cityCoverage)));
     citySummaries.push({
       cityId,
@@ -656,6 +738,10 @@ export async function prerender(): Promise<void> {
     console.log(`bins ${cityId}: ${districts.size} districts, ${bins.length} bins and venues`);
   }
   await writePage('/bins/', renderBinsHubPage(binSummaries));
+  if (dropoffSites?.length) {
+    await writePage('/dropoff/taipei/', renderDropoffCityPage('taipei', dropoffSites));
+    console.log(`dropoff taipei: ${dropoffSites.length} sites`);
+  }
   await Bun.write('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(path => `<url><loc>${origin}${path}</loc><lastmod>${buildDate}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   console.log(`Prerendered ${prerenderedPages} pages (${(totalBytes / 1024 / 1024).toFixed(2)} MiB HTML); sitemap contains ${urls.length} URLs.`);
 }
