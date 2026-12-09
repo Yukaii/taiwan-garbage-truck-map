@@ -8,6 +8,7 @@ on:
       - 'src/types.ts'
       - 'src/utils/taipeiTime.ts'
       - 'src/utils/streetBins.ts'
+      - 'src/utils/dropoff.ts'
       - 'src/live/**'
   push:
     branches: [main]
@@ -17,6 +18,7 @@ on:
       - 'src/types.ts'
       - 'src/utils/taipeiTime.ts'
       - 'src/utils/streetBins.ts'
+      - 'src/utils/dropoff.ts'
       - 'src/live/**'
 
 jobs:

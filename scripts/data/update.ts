@@ -65,7 +65,8 @@ const problems = validateRecords({
   records: result.records,
   minRecords: source.minRecords,
   checkTimes: source.hasTimes !== false,
-  bounds: cityRegistry.getCityBounds(source.city === 'taipei-bins' ? 'taipei' : source.city),
+  // Taipei's other layers (taipei-bins, taipei-dropoff) share its bounds
+  bounds: cityRegistry.getCityBounds(source.city.startsWith('taipei-') ? 'taipei' : (source.city as Exclude<Source['city'], `taipei-${string}`>)),
   previousCount: values['allow-shrink'] ? undefined : previousCount,
 });
 

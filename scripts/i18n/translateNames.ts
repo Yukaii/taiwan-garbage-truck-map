@@ -27,6 +27,21 @@ function placeName(name: string, tables: PostTables): { en: string; official: bo
   return { en: romanize(name), official: false };
 }
 
+/**
+ * A sanitation-team unit's name, as Taipei's drop-off data writes it: a place name (社子 → Shezi,
+ * 景美 → Jingmei), a road (師大路停車場 → Shida Rd. Parking Lot), with 分隊 dropped (the card already
+ * says what it is). Anything else (codes, descriptions) stays Chinese.
+ */
+export function translateUnit(unit: string, tables: PostTables): string | null {
+  const match = unit.match(/^([\u4e00-\u9fff]{1,4}?)(停車場|分隊|一班)?$/);
+  if (!match) return null;
+  const [, base, suffix] = match;
+  const name = tables.roads.get(base!) ?? placeName(base!, tables).en;
+  if (suffix === '停車場') return `${name} Parking Lot`;
+  if (suffix === '一班') return `${name} Unit 1`;
+  return name;
+}
+
 /** 東山里 → Dongshan Vil., 頂番村 → Dingfan Vil. */
 export function translateVillage(village: string, tables: PostTables): { en: string; official: boolean } | null {
   const match = village.match(/^(.+?)(里|村)$/);

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { toJapaneseKanji } from '../../src/i18n/jpKanji';
 import { buildTables, parseNumber, translateLocation } from './translateLocation';
-import { romanize, translateRoute, translateVillage } from './translateNames';
+import { romanize, translateRoute, translateUnit, translateVillage } from './translateNames';
 
 const tables = buildTables(
   [
@@ -45,6 +45,17 @@ test('anything not fully understood stays Chinese', () => {
 
 test('junctions', () => {
   expect(translateLocation('天母西路與民權路口', tables).en).toBe('Junction of Tianmu W. Rd. & Minquan Rd.');
+  expect(translateLocation('臺北市士林區天母西路及中山北路2段交口', tables).en).toBe('Junction of Tianmu W. Rd. & Sec. 2, Zhongshan N. Rd.');
+});
+
+test('provisional numbers (臨), bridges and measured positions', () => {
+  expect(translateLocation('臺北市士林區中山北路2段臨143號', tables).en).toBe('No. 143 (temp.), Sec. 2, Zhongshan N. Rd.');
+  expect(translateLocation('天母西路臨194之1號', tables).en).toBe('No. 194-1 (temp.), Tianmu W. Rd.');
+  expect(translateLocation('中山北路6段763巷臨2號對面(垃圾車駐點)', tables).en).toBe('Opposite No. 2 (temp.), Ln. 763, Sec. 6, Zhongshan N. Rd. (垃圾車駐點)');
+  expect(translateLocation('民權路356號對面橋下', tables).en).toBe('Under the bridge opposite No. 356, Minquan Rd.');
+  expect(translateLocation('天玉街239巷10號左前方2公尺', tables).en).toBe('2 m front-left of No. 10, Ln. 239, Tianyu St.');
+  // A landmark with no road stays Chinese
+  expect(translateLocation('天母成美橋下', tables).en).toBeNull();
 });
 
 test('Chinese numerals', () => {
@@ -62,4 +73,13 @@ test('villages use the official spelling when a road shares the name, else pinyi
 
 test('Japanese kanji forms', () => {
   expect(toJapaneseKanji('臺北市士林區天母西路87號前')).toBe('台北市士林区天母西路87号前');
+});
+
+test('drop-off unit names: place names, roads and parking lots', () => {
+  expect(translateUnit('天母', tables)).toBe('Tianmu');
+  expect(translateUnit('社子', tables)).toBe('Shezi');
+  expect(translateUnit('民權路停車場', tables)).toBe('Minquan Rd. Parking Lot');
+  expect(translateUnit('臥龍分隊', tables)).toBe('Wolong');
+  expect(translateUnit('陽明一班', tables)).toBe('Yangming Unit 1');
+  expect(translateUnit('A班', tables)).toBeNull();
 });

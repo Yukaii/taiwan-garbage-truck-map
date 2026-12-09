@@ -13,6 +13,8 @@ export interface StopTranslations {
   villages: Record<string, string>;
   districts: Record<string, string>;
   routes: Record<string, string>;
+  /** Other named places in the city's layers: drop-off sites' 清潔隊 units (社子 → Shezi). Taipei only. */
+  places?: Record<string, string>;
 }
 
 /** A piece of stop data as shown: the main text, and the Chinese original underneath when translated. */
@@ -71,7 +73,7 @@ export function useStopText(cities: readonly City[], locale: Locale) {
     if (!value) return { text: value };
     if (locale === 'ja') return { text: toJapaneseKanji(value), lang: 'ja' };
     if (!usesEnglishStopData(locale)) return { text: value };
-    const english = byCity[point.source as City]?.[key][value];
+    const english = byCity[point.source as City]?.[key]?.[value];
     return english ? { text: english, original: value } : { text: value, lang: 'zh-Hant-TW' };
   };
 
@@ -110,7 +112,7 @@ export function searchableStopText(
     ['routes', point.route],
   ];
   const chinese = fields.map(([, value]) => value);
-  const english = fields.map(([field, value]) => translations?.[field][value] ?? '');
+  const english = fields.map(([field, value]) => translations?.[field]?.[value] ?? '');
   const kanji = chinese.map(toJapaneseKanji);
   return [...chinese, ...english, ...kanji].join(' ').toLowerCase();
 }

@@ -12,6 +12,8 @@ import { fetchHwmsCountyStops, mergeHwmsStops, type HwmsCity } from './hwms';
 import { fetchKeelungStops } from './keelung';
 import { fetchTaoyuanStops } from './taoyuan';
 import { fetchStreetBins } from './streetBins';
+import { fetchDropoffRows } from './dropoff';
+import { parseDropoffSites } from '../../src/utils/dropoff';
 
 export interface RecordView {
   name: string;
@@ -31,7 +33,7 @@ export interface SourceResult {
 }
 
 export interface Source {
-  /** A city's collection points, or another dataset refreshed the same way (`taipei-bins`). */
+  /** A city's collection points, or another dataset refreshed the same way (`taipei-bins`, `taipei-dropoff`). */
   city:
     | 'taipei'
     | 'new-taipei'
@@ -42,7 +44,8 @@ export interface Source {
     | 'kaohsiung'
     | 'changhua'
     | 'yunlin'
-    | 'taipei-bins';
+    | 'taipei-bins'
+    | 'taipei-dropoff';
   /** File name on the data branch. */
   file: string;
   /** A real refresh of this city never has fewer records than this. */
@@ -451,6 +454,34 @@ const taipeiBins: Source = {
   countPrevious: content => (JSON.parse(content) as unknown[]).length,
 };
 
+// ---------------------------------------------------------------------------
+// Taipei drop-off points (a map layer): 限時收受點 + Wed/Sun food-scrap points, data.taipei CSVs
+// ---------------------------------------------------------------------------
+
+const taipeiDropoff: Source = {
+  city: 'taipei-dropoff',
+  file: 'taipei-dropoff.json',
+  // 30 stations + 8 food-scrap points in Dec 2026
+  minRecords: 25,
+  // Hours are free text ("開放時間06：00~23：00"), read by src/utils/dropoff.ts, not an HHMM field
+  hasTimes: false,
+  async fetch() {
+    const rows = await fetchDropoffRows();
+    const sites = parseDropoffSites(rows);
+    const unread = sites.filter(site => !site.hours).map(site => `${site.district}${site.name}`);
+    const food = rows.filter(r => r.kind === 'foodscraps').length;
+    return {
+      content: jsonLines(rows),
+      records: rows.map(r => ({ name: r.地址, time: '', lat: Number(r.緯度), lng: Number(r.經度) })),
+      notes: [
+        `${rows.length - food} stations, ${food} food-scrap points`,
+        unread.length ? `⚠️ hours not understood (shown as the raw note): ${unread.join(', ')}` : 'hours understood for every site',
+      ],
+    };
+  },
+  countPrevious: content => (JSON.parse(content) as unknown[]).length,
+};
+
 export const SOURCES: Record<Source['city'], Source> = {
   taipei,
   'new-taipei': newTaipei,
@@ -462,4 +493,5 @@ export const SOURCES: Record<Source['city'], Source> = {
   changhua: hwmsSource('changhua', 3_000),
   yunlin: hwmsSource('yunlin', 350),
   'taipei-bins': taipeiBins,
+  'taipei-dropoff': taipeiDropoff,
 };

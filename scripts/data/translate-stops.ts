@@ -9,7 +9,8 @@ import { setDataBaseUrl } from '../../src/cities/adapters/BaseAdapter';
 import { cityRegistry } from '../../src/cities/cityRegistry';
 import type { StopTranslations } from '../../src/i18n/stopTranslations';
 import { buildTables, translateLocation } from '../i18n/translateLocation';
-import { translateRoute, translateVillage } from '../i18n/translateNames';
+import { translateRoute, translateUnit, translateVillage } from '../i18n/translateNames';
+import { DROPOFF_URL, parseDropoffSites } from '../../src/utils/dropoff';
 
 const post = await Bun.file(new URL('../i18n/post-tables.json', import.meta.url)).json();
 const tables = buildTables(post.roads, post.districts.map(([zh, en]: [string, string]) => ({ zh, en })));
@@ -47,6 +48,25 @@ for (const adapter of cityRegistry.getAllAdapters()) {
       const route = translateRoute(point.route, tables);
       if (route) out.routes[point.route] = route;
     }
+  }
+  // Taipei's drop-off sites (another layer) share the city's file: addresses, districts and unit names
+  const dropoffFile = Bun.file(`public${DROPOFF_URL}`);
+  if (adapter.cityId === 'taipei' && (await dropoffFile.exists())) {
+    out.places = {};
+    let done = 0;
+    const sites = parseDropoffSites(await dropoffFile.json());
+    for (const site of sites) {
+      const address = translateLocation(site.address, tables).en;
+      if (address) {
+        out.locations[site.address] = address;
+        done++;
+      }
+      const district = tables.districts.get(site.district);
+      if (district) out.districts[site.district] = district;
+      const unit = translateUnit(site.name, tables);
+      if (unit) out.places[site.name] = unit;
+    }
+    console.log(`translate-stops: taipei drop-off addresses ${done}/${sites.length}, units ${Object.keys(out.places).length}`);
   }
   await Bun.write(`public/i18n/${adapter.cityId}.json`, JSON.stringify(out));
   console.log(
