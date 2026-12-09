@@ -446,5 +446,36 @@
       "speedIndexMs": 2045,
       "lcpElement": "<h1 class=\"text-[15px] leading-[1.15] font-bold tracking-tight text-neutral-900 dark:…\">"
     }
+  },
+  {
+    "date": "2026-12-09T07:22:57.570Z",
+    "sha": "3a854dda7ba4ad3e07f703647262021260ca9c64",
+    "shortSha": "3a854dd",
+    "trigger": "push",
+    "bundle": {
+      "initialJsBytes": 423067,
+      "initialJsGzipBytes": 146303,
+      "initialCssBytes": 80286,
+      "initialCssGzipBytes": 14018,
+      "mapChunkGzipBytes": 341039,
+      "mapCssGzipBytes": 10250,
+      "workerBytes": 556195,
+      "initialJsFiles": [
+        "/assets/main-C4ScPLmm.js",
+        "/assets/theme-BJOxe9Mh.js"
+      ],
+      "initialCssFiles": [
+        "/assets/main-BQCRpIEO.css"
+      ]
+    },
+    "lighthouse": {
+      "score": 75,
+      "fcpMs": 1489,
+      "lcpMs": 2244,
+      "cls": 0.0062,
+      "tbtMs": 1141,
+      "speedIndexMs": 2002,
+      "lcpElement": "<h1 class=\"text-[15px] leading-[1.15] font-bold tracking-tight text-neutral-900 dark:…\">"
+    }
   }
 ]
