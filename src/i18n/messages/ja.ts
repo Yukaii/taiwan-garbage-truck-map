@@ -66,6 +66,16 @@ export const ja: Messages = {
     openMenu: 'メニューを開く',
   },
 
+  search: {
+    searching: '検索中…',
+    results: (count: number) => `${count} か所`,
+    resultsFiltered: (visible: number, total: number) => `${visible} / ${total} か所を表示（時間で絞り込み）`,
+    noExactMatch: '完全に一致する住所はありません',
+    searchedInstead: (searched: string) => `「${searched}」`,
+    noResults: (term: string) => `「${term}」に一致する収集場所はありません`,
+    showOnMap: '表示',
+  },
+
   menu: {
     appearance: '外観',
     theme: { system: 'システム', light: 'ライト', dark: 'ダーク' },

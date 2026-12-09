@@ -62,6 +62,10 @@ function useIsDesktop() {
 
 interface MapComponentProps {
   points: UnifiedTrashCollectionPoint[];
+  /** Search results' extent; the map fits to it each time `id` changes */
+  focusBounds?: { bounds: [[number, number], [number, number]]; id: number } | null;
+  /** A search is showing its status pill: hold back the one-time street-bins offer, which would cover it */
+  searchActive?: boolean;
   darkMode: boolean;
   onMapLoaded?: () => void;
   selectedRoute?: string | null; // routeKey to highlight
@@ -96,7 +100,7 @@ const BIN_ICON_ZOOM = 15;
 // First-time visitors at street level in Taipei are offered the (off by default) bin layer
 const BIN_DISCOVERY_ZOOM = 14;
 
-export default function MapComponent({ points, darkMode, onMapLoaded, selectedRoute, onRouteSelect, onViewportChange, clock, starredPointIds = [], onToggleStar, isStarredListOpen = false, onCloseStarredList, allPoints = [] }: MapComponentProps) {
+export default function MapComponent({ points, focusBounds = null, searchActive = false, darkMode, onMapLoaded, selectedRoute, onRouteSelect, onViewportChange, clock, starredPointIds = [], onToggleStar, isStarredListOpen = false, onCloseStarredList, allPoints = [] }: MapComponentProps) {
   const isDesktop = useIsDesktop();
   const { t, locale } = useI18n();
   // Stop data in the visitor's language: English (en/ko) or Japanese kanji forms (ja)
@@ -143,7 +147,7 @@ export default function MapComponent({ points, darkMode, onMapLoaded, selectedRo
   // First-time guidance: a discovery callout on the button for visitors who haven't used it, a tip
   // on the bin card, and a callout the first time the layer is hidden (how to bring bins back)
   const [binsGuided, markBinsGuided] = useStreetBinsGuided();
-  const binsDiscoverable = !binsShown && !binsGuided && taipeiInView && currentZoom >= BIN_DISCOVERY_ZOOM && !selectedRoute;
+  const binsDiscoverable = !binsShown && !binsGuided && taipeiInView && currentZoom >= BIN_DISCOVERY_ZOOM && !selectedRoute && !searchActive;
   // Fetched when shown, or to count the bins a first-time visitor is offered; never outside Taipei
   const streetBins = useStreetBins(taipeiInView && (binsShown || binsDiscoverable));
   const binsInView = viewportBounds
@@ -473,6 +477,17 @@ export default function MapComponent({ points, darkMode, onMapLoaded, selectedRo
       );
     }
   }, [selectedRoute, filteredPoints, isDesktop]);
+
+  // Fit to the search results when asked (Enter, "show", a ?q= link); one stop zooms to street level
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only a new request (id) moves the map, not a resize
+  useEffect(() => {
+    if (!focusBounds || !isMapReady || !mapRef.current) return;
+    mapRef.current.fitBounds(focusBounds.bounds, {
+      padding: isDesktop ? { top: 80, bottom: 60, left: 80, right: 80 } : { top: 70, bottom: 60, left: 40, right: 40 },
+      maxZoom: 17,
+      duration: 800,
+    });
+  }, [focusBounds?.id, isMapReady]);
 
   // Convert points to GeoJSON with time status (memoized to prevent unnecessary re-renders)
   const geojson = useMemo(() => ({

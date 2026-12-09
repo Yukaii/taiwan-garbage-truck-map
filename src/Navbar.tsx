@@ -4,13 +4,17 @@ import { cityRegistry } from './cities/cityRegistry';
 import type { City } from './api';
 import { useState, useEffect, useRef } from 'react';
 import { useI18n } from './i18n';
-import { createSearchTracker, type SearchTracker } from './utils/analytics';
+import { createSearchTracker, track, type SearchTracker } from './utils/analytics';
 
 interface NavbarProps {
   selectedCity: City;
   onCityChange: (city: City) => void;
   searchTerm: string;
   onSearchChange: (term: string) => void;
+  /** Enter in the search box: fit the map to the results */
+  onSearchSubmit?: () => void;
+  /** Results for the current term, sent with the analytics event (null while they're loading) */
+  searchSummary?: { term: string; results: number; broadened: boolean } | null;
   onMenuClick: () => void;
   className?: string;
 }
@@ -20,6 +24,8 @@ export function Navbar({
   onCityChange,
   searchTerm,
   onSearchChange,
+  onSearchSubmit,
+  searchSummary = null,
   onMenuClick,
   className = '',
 }: NavbarProps) {
@@ -28,10 +34,23 @@ export function Navbar({
   const isComposingRef = useRef(false);
   const initialSearchRef = useRef(searchTerm);
   const searchTrackerRef = useRef<SearchTracker | null>(null);
+  const searchSummaryRef = useRef(searchSummary);
   const { t } = useI18n();
 
   useEffect(() => {
-    const tracker = createSearchTracker(undefined, { initialTerm: initialSearchRef.current });
+    searchSummaryRef.current = searchSummary;
+  }, [searchSummary]);
+
+  useEffect(() => {
+    // How many stops each search found, and whether it had to be broadened: the measure of search quality
+    const send = (term: string) => {
+      const summary = searchSummaryRef.current;
+      track('search', {
+        search_term: term,
+        ...(summary?.term === term && { search_results: summary.results, search_broadened: summary.broadened ? 1 : 0 }),
+      });
+    };
+    const tracker = createSearchTracker(send, { initialTerm: initialSearchRef.current });
     searchTrackerRef.current = tracker;
     return () => {
       tracker.cancel();
@@ -74,6 +93,7 @@ export function Navbar({
               <Search className="h-4 w-4 text-neutral-400 dark:text-neutral-500" />
             </div>
             <input
+              enterKeyHint="search"
               ref={inputRef}
               type="text"
               value={searchTerm}
@@ -92,6 +112,7 @@ export function Navbar({
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !isComposingRef.current) {
                   searchTrackerRef.current?.commit(e.currentTarget.value);
+                  onSearchSubmit?.();
                 }
               }}
               onBlur={(e) => {

@@ -3,7 +3,7 @@ import { summarizeWeekdayCoverage, type WeekdayCoverage } from '../src/cities/sc
 import { isLiveCity, LIVE_SOURCES } from '../src/live/feeds';
 import type { CollectionSchedule, UnifiedTrashCollectionPoint } from '../src/types';
 import { weekdayLabel } from '../src/utils/taipeiTime';
-import { districtSlugs } from './district-slugs';
+import { districtSlugs } from '../src/cities/districts';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { COPY, LOCALE_OG, localePath, SUPPORTED_LOCALES } from '../src/welcome/i18n';

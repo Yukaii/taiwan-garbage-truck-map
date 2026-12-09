@@ -94,7 +94,11 @@ export function useStopText(cities: readonly City[], locale: Locale) {
   return { field, title, name, translations: byCity };
 }
 
-/** Search text for a stop in every form a visitor might type: Chinese, English and Japanese kanji. */
+/**
+ * Search text for a stop in every form a visitor might type: Chinese, English and Japanese kanji.
+ * Each form keeps the fields in address order (district, village, location, route), so an address
+ * typed across fields ("港華里港華街") is one run of text once `normalizeStopText` drops the spaces.
+ */
 export function searchableStopText(
   point: UnifiedTrashCollectionPoint,
   translations: StopTranslations | undefined,
@@ -105,8 +109,8 @@ export function searchableStopText(
     ['locations', point.location],
     ['routes', point.route],
   ];
-  return fields
-    .flatMap(([field, value]) => [value, translations?.[field][value] ?? '', toJapaneseKanji(value)])
-    .join(' ')
-    .toLowerCase();
+  const chinese = fields.map(([, value]) => value);
+  const english = fields.map(([field, value]) => translations?.[field][value] ?? '');
+  const kanji = chinese.map(toJapaneseKanji);
+  return [...chinese, ...english, ...kanji].join(' ').toLowerCase();
 }

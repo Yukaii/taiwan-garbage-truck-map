@@ -13,6 +13,8 @@ import { servesOn } from './cities/schedule';
 import { taipeiClock, type TaipeiClock } from './utils/taipeiTime';
 import { cityRegistry } from './cities/cityRegistry';
 import { searchableStopText, useStopText } from './i18n/stopTranslations';
+import { normalizeSearchText, normalizeStopText, parseQuery, runSearch, type SearchEntry } from './search/query';
+import { SearchStatus } from './SearchStatus';
 import type { UnifiedTrashCollectionPoint } from './types';
 import './App.css';
 import AdSense from './AdSense';
@@ -42,6 +44,12 @@ function App() {
   const [error, setError] = useState(false);
   // `?q=` makes searches linkable (and is the target of the site's SearchAction structured data)
   const [searchTerm, setSearchTerm] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '');
+  // The term once typing pauses: decides which extra cities to load, so "中山" on the way to
+  // "中山北路" doesn't download Keelung
+  const [settledTerm, setSettledTerm] = useState(searchTerm);
+  // Fit the map to the results once they're in: after Enter, "show on map", or a `?q=` link
+  const [pendingFocus, setPendingFocus] = useState(() => searchTerm.trim() !== '');
+  const [focusBounds, setFocusBounds] = useState<{ bounds: [[number, number], [number, number]]; id: number } | null>(null);
   const [timeFilterMode, setTimeFilterMode] = useState<TimeFilterMode>('all');
   const [showStarredOnly, setShowStarredOnly] = useState(false);
   // Taiwan time and weekday; debug time (About dialog) overrides the minutes only
@@ -151,9 +159,21 @@ function App() {
 
   // Determine which cities should be loaded based on viewport
   // Also include the city from shared point URL if present
+  useEffect(() => {
+    const timer = setTimeout(() => setSettledTerm(searchTerm), 400);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
+
+  // A search that names a city or district ("台中市…", "岡山區") loads that city even when it isn't in
+  // view; an ambiguous district ("中山區": Taipei and Keelung) only if none of its cities is loaded
+  const searchCities = useMemo(() => parseQuery(settledTerm).cities, [settledTerm]);
+
   const citiesToLoad = useMemo(() => {
     const cities = getCitiesInViewport(viewportBounds, currentZoom);
     let result = cities.length === 0 ? [selectedCity] : cities;
+    if (searchCities.length > 0 && !searchCities.some(city => result.includes(city))) {
+      result = [...result, ...searchCities];
+    }
     
     // Check if there's a shared point in URL and include its city
     const sharedPointId = getPointIdFromUrl();
@@ -165,7 +185,7 @@ function App() {
     }
     
     return result;
-  }, [viewportBounds, currentZoom, selectedCity]);
+  }, [viewportBounds, currentZoom, selectedCity, searchCities]);
 
   // English stop names also make search work in English (Tianmu finds 天母), and Japanese kanji forms in Japanese
   const stopText = useStopText(citiesToLoad, locale);
@@ -218,20 +238,52 @@ function App() {
   };
 
   // Search and starred filters don't depend on the clock, so they aren't redone every minute
+  const searchEntries = useMemo<SearchEntry[]>(
+    () =>
+      points.map(point => ({
+        text: normalizeStopText(searchableStopText(point, stopText.translations[point.source as City])),
+        district: normalizeSearchText(point.district),
+        city: point.source as City,
+      })),
+    [points, stopText.translations],
+  );
+  const parsedQuery = useMemo(() => parseQuery(searchTerm), [searchTerm]);
+  const searchResult = useMemo(() => runSearch(searchEntries, parsedQuery), [searchEntries, parsedQuery]);
+  // Still fetching a city the query names (results would be missing, not absent)
+  const searchWaiting =
+    parsedQuery.cities.length > 0 &&
+    !parsedQuery.cities.some(city => loadedCities.includes(city) || failedCities.includes(city));
+
   const searchedPoints = useMemo(() => {
-    let filtered = points;
+    let filtered = searchResult.matches.map(index => points[index]!);
     if (showStarredOnly) {
       const starred = new Set(starredPointIds);
       filtered = filtered.filter(point => starred.has(point.id));
     }
-    if (searchTerm) {
-      const search = searchTerm.trim().toLowerCase();
-      filtered = filtered.filter(point =>
-        searchableStopText(point, stopText.translations[point.source as City]).includes(search),
-      );
-    }
     return filtered;
-  }, [points, showStarredOnly, starredPointIds, searchTerm, stopText.translations]);
+  }, [points, searchResult, showStarredOnly, starredPointIds]);
+
+  // Fit the map to the results once the cities they need have loaded
+  useEffect(() => {
+    if (!pendingFocus) return;
+    if (!searchTerm.trim()) {
+      setPendingFocus(false);
+      return;
+    }
+    if (!dataLoaded || searchWaiting || settledTerm !== searchTerm) return;
+    setPendingFocus(false);
+    if (searchedPoints.length === 0) return;
+    let west = Infinity, south = Infinity, east = -Infinity, north = -Infinity;
+    for (const point of searchedPoints) {
+      const lng = parseFloat(point.longitude);
+      const lat = parseFloat(point.latitude);
+      west = Math.min(west, lng);
+      east = Math.max(east, lng);
+      south = Math.min(south, lat);
+      north = Math.max(north, lat);
+    }
+    setFocusBounds(previous => ({ bounds: [[west, south], [east, north]], id: (previous?.id ?? 0) + 1 }));
+  }, [pendingFocus, searchTerm, settledTerm, dataLoaded, searchWaiting, searchedPoints]);
 
   const filteredPoints = useMemo(() => {
     if (timeFilterMode === 'all') return searchedPoints;
@@ -270,6 +322,8 @@ function App() {
         selectedCity={selectedCity}
         onCityChange={setSelectedCity}
         searchTerm={searchTerm}
+        onSearchSubmit={() => setPendingFocus(true)}
+        searchSummary={searchTerm.trim() && !searchWaiting && dataLoaded ? { term: searchTerm.trim(), results: searchResult.matches.length, broadened: searchResult.broadened } : null}
         onSearchChange={setSearchTerm}
         onMenuClick={() => setIsMenuOpen(!isMenuOpen)}
       />
@@ -331,6 +385,8 @@ function App() {
               <Suspense fallback={null}>
                 <TrashMap
                   points={selectedRoute ? points : filteredPoints}
+                  focusBounds={focusBounds}
+                  searchActive={searchTerm.trim() !== '' && !selectedRoute}
                   darkMode={darkMode}
                   onMapLoaded={handleMapLoaded}
                   selectedRoute={selectedRoute}
@@ -344,6 +400,19 @@ function App() {
                   allPoints={points}
                 />
               </Suspense>
+              {/* What the search found (or why not); hidden in the route view, which shows every stop */}
+              {searchTerm.trim() && !selectedRoute && mapLoaded && (
+                <SearchStatus
+                  term={searchTerm.trim()}
+                  searching={!dataLoaded || searchWaiting}
+                  total={searchedPoints.length}
+                  visible={filteredPoints.length}
+                  broadened={searchResult.broadened ? searchResult.searched : null}
+                  onShow={() => setPendingFocus(true)}
+                  onClear={() => setSearchTerm('')}
+                  belowBanner={failedCities.length > 0 && dataLoaded}
+                />
+              )}
               {/* Subtle loading indicator for data updates */}
               {failedCities.length > 0 && dataLoaded && (
                 <div role="alert" className="absolute top-3 left-3 right-3 z-20 mx-auto flex max-w-md items-center gap-3 rounded-xl border border-red-200 bg-red-50/95 px-4 py-3 text-sm text-red-800 shadow-lg backdrop-blur-md dark:border-red-900/80 dark:bg-red-950/90 dark:text-red-200">

@@ -66,6 +66,16 @@ export const ko: Messages = {
     openMenu: '메뉴 열기',
   },
 
+  search: {
+    searching: '검색 중…',
+    results: (count: number) => `${count}곳`,
+    resultsFiltered: (visible: number, total: number) => `${total}곳 중 ${visible}곳 표시 (시간 필터)`,
+    noExactMatch: '정확히 일치하는 주소가 없습니다',
+    searchedInstead: (searched: string) => `「${searched}」`,
+    noResults: (term: string) => `「${term}」에 해당하는 수거 장소가 없습니다`,
+    showOnMap: '보기',
+  },
+
   menu: {
     appearance: '화면 모드',
     theme: { system: '시스템', light: '라이트', dark: '다크' },
