@@ -12,6 +12,9 @@ import { fetchJson } from './http';
 import { addMinutesHHMM, normalizeHwmsTime, parseHwmsWeekdays } from './hwms';
 
 export const TAINAN_API = 'https://soa.tainan.gov.tw/Api/Service/Get/84df8cd6-8741-41ed-919c-5105a28ecd6d';
+// soa.tainan.gov.tw only answers Taiwan networks, so CI downloads it on the Taiwan runner and
+// points this at the file (file://...), like Kaohsiung and Taichung.
+const tainanUrl = () => process.env.TAINAN_SOURCE_URL || TAINAN_API;
 
 export interface TainanRawPoint {
   AREA: string;
@@ -85,7 +88,7 @@ export function normalizeTainanPoints(rawPoints: TainanRawPoint[]): {
 }
 
 export async function fetchTainanStops() {
-  const response = await fetchJson<{ data?: TainanRawPoint[] }>(TAINAN_API);
+  const response = await fetchJson<{ data?: TainanRawPoint[] }>(tainanUrl());
   if (!Array.isArray(response.data)) throw new Error('Tainan: response has no data array');
   return normalizeTainanPoints(response.data);
 }
