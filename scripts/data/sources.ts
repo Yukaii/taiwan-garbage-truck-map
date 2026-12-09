@@ -7,6 +7,7 @@
  * records used for validation.
  */
 import { fetchJson } from './http';
+import type { CityId, HwmsCityId } from '../../src/types';
 import { fetchHsinchuStops } from './hsinchu';
 import { fetchHwmsCountyStops, mergeHwmsStops, type HwmsCity } from './hwms';
 import { fetchKeelungStops } from './keelung';
@@ -36,20 +37,7 @@ export interface SourceResult {
 
 export interface Source {
   /** A city's collection points, or another dataset refreshed the same way (`taipei-bins`, `taipei-dropoff`). */
-  city:
-    | 'taipei'
-    | 'new-taipei'
-    | 'keelung'
-    | 'taoyuan'
-    | 'hsinchu'
-    | 'taichung'
-    | 'tainan'
-    | 'kaohsiung'
-    | 'yilan'
-    | 'changhua'
-    | 'yunlin'
-    | 'taipei-bins'
-    | 'taipei-dropoff';
+  city: CityId | 'taipei-bins' | 'taipei-dropoff';
   /** File name on the data branch. */
   file: string;
   /** A real refresh of this city never has fewer records than this. */
@@ -57,7 +45,7 @@ export interface Source {
   /** False for datasets without arrival times, which skips the HHMM check. */
   hasTimes?: boolean;
   fetch(options: {
-    loadGeocodes: (city: 'taichung' | 'kaohsiung' | 'changhua' | 'yunlin') => Promise<GeocodeLookup>;
+    loadGeocodes: (city: 'taichung' | 'kaohsiung' | HwmsCityId) => Promise<GeocodeLookup>;
   }): Promise<SourceResult>;
   /** Record count of a previously published file, for the shrink check. */
   countPrevious(content: string): number;
@@ -441,7 +429,7 @@ const kaohsiung: Source = {
 };
 
 // ---------------------------------------------------------------------------
-// Changhua & Yunlin: hwms.moenv.gov.tw + cached TGOS geocodes
+// Changhua, Yunlin and the other HWMS counties: hwms.moenv.gov.tw + cached TGOS geocodes
 // ---------------------------------------------------------------------------
 
 function hwmsSource(city: HwmsCity, minRecords: number): Source {
@@ -536,6 +524,18 @@ export const SOURCES: Record<Source['city'], Source> = {
   yilan: stopSource('yilan', 2_000, fetchYilanStops),
   changhua: hwmsSource('changhua', 3_000),
   yunlin: hwmsSource('yunlin', 350),
+  // Floors: about half the HWMS stops (Dec 2026), since TGOS can't place every landmark-style stop
+  'hsinchu-county': hwmsSource('hsinchu-county', 1_200),
+  miaoli: hwmsSource('miaoli', 1_200),
+  nantou: hwmsSource('nantou', 1_400),
+  'chiayi-city': hwmsSource('chiayi-city', 550),
+  'chiayi-county': hwmsSource('chiayi-county', 1_700),
+  pingtung: hwmsSource('pingtung', 3_000),
+  hualien: hwmsSource('hualien', 1_000),
+  taitung: hwmsSource('taitung', 250),
+  penghu: hwmsSource('penghu', 400),
+  kinmen: hwmsSource('kinmen', 150),
+  lienchiang: hwmsSource('lienchiang', 70),
   'taipei-bins': taipeiBins,
   'taipei-dropoff': taipeiDropoff,
 };

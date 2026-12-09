@@ -1,4 +1,5 @@
 import type { Messages } from '../i18n';
+import { cityRegistry } from '../cities/cityRegistry';
 
 /** Toast and share-sheet text, in the visitor's language. */
 type ShareCopy = Messages['share'];
@@ -34,23 +35,14 @@ export function getPointIdFromUrl(): string | null {
 
 /**
  * Extract city/region from point ID
- * Point IDs are formatted as: {city}-{rest} (e.g., taipei-123, new-taipei-lineid-rank)
+ * Point IDs are formatted as: {city}-{rest} (e.g., taipei-s1a2b, new-taipei-lineid-rank). The longest
+ * matching city wins, so 「new-taipei-…」 isn't Taipei and 「hsinchu-county-…」 isn't Hsinchu City.
  */
 export function getCityFromPointId(pointId: string): string | null {
-  // Handle known city prefixes
-  if (pointId.startsWith('new-taipei-')) return 'new-taipei';
-  if (pointId.startsWith('taipei-')) return 'taipei';
-  if (pointId.startsWith('keelung-')) return 'keelung';
-  if (pointId.startsWith('taoyuan-')) return 'taoyuan';
-  if (pointId.startsWith('hsinchu-')) return 'hsinchu';
-  if (pointId.startsWith('taichung-')) return 'taichung';
-  if (pointId.startsWith('tainan-')) return 'tainan';
-  if (pointId.startsWith('kaohsiung-')) return 'kaohsiung';
-  if (pointId.startsWith('yilan-')) return 'yilan';
-  if (pointId.startsWith('changhua-')) return 'changhua';
-  if (pointId.startsWith('yunlin-')) return 'yunlin';
-  return null;
+  return CITY_ID_PREFIXES.find(city => pointId.startsWith(`${city}-`)) ?? null;
 }
+
+const CITY_ID_PREFIXES = [...cityRegistry.getCityIds()].sort((a, b) => b.length - a.length);
 
 /**
  * Remove point parameter from URL without page reload

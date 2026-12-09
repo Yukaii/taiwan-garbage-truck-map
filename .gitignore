@@ -43,6 +43,17 @@ public/taoyuan-trash-collection-points.json
 public/hsinchu-trash-collection-points.json
 public/tainan-trash-collection-points.json
 public/yilan-trash-collection-points.json
+public/hsinchu-county-trash-collection-points.json
+public/miaoli-trash-collection-points.json
+public/nantou-trash-collection-points.json
+public/chiayi-city-trash-collection-points.json
+public/chiayi-county-trash-collection-points.json
+public/pingtung-trash-collection-points.json
+public/hualien-trash-collection-points.json
+public/taitung-trash-collection-points.json
+public/penghu-trash-collection-points.json
+public/kinmen-trash-collection-points.json
+public/lienchiang-trash-collection-points.json
 public/taichung-trash-collection-points.json
 public/kaohsiung-trash-collection-points.json
 public/changhua-trash-collection-points.json
@@ -67,3 +78,4 @@ valhalla
 duplicateways.txt
 .vercel
 data/geocode/
+public/reports/

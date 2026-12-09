@@ -2,7 +2,7 @@
 
 [garbage.yukai.dev](https://garbage.yukai.dev) · [MCP](https://mcp.garbage.yukai.dev) · [繁體中文](README.md)
 
-Map of garbage and recycling truck stops, routes, and arrival times in Taiwan. Covers Taipei, New Taipei, Keelung, Taoyuan, Hsinchu City, Taichung, Tainan, Kaohsiung, Yilan, Changhua, and Yunlin. Installable as a PWA with offline schedule support.
+Map of garbage and recycling truck stops, routes, and arrival times in Taiwan. Covers all 22 cities and counties of Taiwan. Installable as a PWA with offline schedule support.
 
 ![Map of garbage truck stops in central Taipei](docs/screenshot.png)
 
@@ -30,6 +30,17 @@ Map of garbage and recycling truck stops, routes, and arrival times in Taiwan. C
 | Yilan | [Yilan EPB open data](https://data.gov.tw/dataset/128901) | Garbage / Recycling (same run) | - |
 | Changhua | [MOENV National Route Query](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE) (TGOS geocoded) | Garbage / Recycling / Food scraps | - |
 | Yunlin | [MOENV National Route Query](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE) (TGOS geocoded) | Garbage / Recycling / Food scraps | - |
+| Hsinchu County | [MOENV National Route Query](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE) (TGOS geocoded) | Garbage / Recycling / Food scraps | - |
+| Miaoli | [MOENV National Route Query](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE) (TGOS geocoded) | Garbage / Recycling / Food scraps | - |
+| Nantou | [MOENV National Route Query](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE) (TGOS geocoded) | Garbage / Recycling / Food scraps | - |
+| Chiayi City | [MOENV National Route Query](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE) (TGOS geocoded) | Garbage / Recycling / Food scraps | - |
+| Chiayi County | [MOENV National Route Query](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE) (TGOS geocoded) | Garbage / Recycling / Food scraps | - |
+| Pingtung | [MOENV National Route Query](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE) (TGOS geocoded) | Garbage / Recycling / Food scraps | - |
+| Hualien | [MOENV National Route Query](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE) (TGOS geocoded) | Garbage / Recycling / Food scraps | - |
+| Taitung | [MOENV National Route Query](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE) (TGOS geocoded) | Garbage / Recycling / Food scraps | - |
+| Penghu | [MOENV National Route Query](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE) (TGOS geocoded) | Garbage / Recycling / Food scraps | - |
+| Kinmen | [MOENV National Route Query](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE) (TGOS geocoded) | Garbage / Recycling / Food scraps | - |
+| Lienchiang (Matsu) | [MOENV National Route Query](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE) (TGOS geocoded) | Garbage / Recycling / Food scraps | - |
 
 Data is refreshed weekly from city and Ministry of Environment open-data sources; the "About" dialog shows the last update date per city. Actual arrival times vary with traffic and collection load. To report bad stop data or request another city, [open an issue](https://github.com/Yukaii/taiwan-garbage-truck-map/issues).
 

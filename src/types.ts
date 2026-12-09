@@ -172,7 +172,26 @@ export interface YilanTrashCollectionPoint {
   recyclingDays: string; // Same run as garbage in Yilan
 }
 
-// HWMS (hwms.moenv.gov.tw) data structure used by Changhua & Yunlin
+/** Counties sourced from the Ministry of Environment's route portal (hwms.moenv.gov.tw) + TGOS geocoding. */
+export type HwmsCityId =
+  | 'changhua'
+  | 'yunlin'
+  | 'hsinchu-county'
+  | 'miaoli'
+  | 'nantou'
+  | 'chiayi-city'
+  | 'chiayi-county'
+  | 'pingtung'
+  | 'hualien'
+  | 'taitung'
+  | 'penghu'
+  | 'kinmen'
+  | 'lienchiang';
+
+/** Every supported city or county (src/cities/cityRegistry.ts re-exports it as `City`). */
+export type CityId = 'taipei' | 'new-taipei' | 'keelung' | 'taoyuan' | 'hsinchu' | 'taichung' | 'tainan' | 'kaohsiung' | 'yilan' | HwmsCityId;
+
+// HWMS (hwms.moenv.gov.tw) data structure, shared by every HwmsCityId county
 export interface HwmsTrashCollectionPoint {
   district: string; // Township/city (鄉鎮市區)
   routeSeq: string; // HWMS route code (e.g., "N50020023")
@@ -196,7 +215,7 @@ export type CollectionSchedule = Partial<Record<CollectionType, number[]>>;
 // Unified data structure for the app
 export interface UnifiedTrashCollectionPoint {
   id: string;
-  city: string; // City name (台北市/新北市/基隆市/桃園市/新竹市/台中市/台南市/高雄市/宜蘭縣/彰化縣/雲林縣)
+  city: string; // City name as the adapter's displayName (台北市, 新北市, 彰化縣…)
   district: string; // District/鄉鎮市區
   village: string; // Village/里 (may be empty for real-time data)
   location: string; // Location name
@@ -212,11 +231,11 @@ export interface UnifiedTrashCollectionPoint {
   departureTime: string; // Format: HHMM for internal use
   longitude: string;
   latitude: string;
-  source: 'taipei' | 'new-taipei' | 'keelung' | 'taoyuan' | 'hsinchu' | 'taichung' | 'tainan' | 'kaohsiung' | 'yilan' | 'changhua' | 'yunlin';
+  source: CityId;
   /** Stop order within the route when the source publishes one (New Taipei's `rank`, Keelung/Taoyuan/Hsinchu/HWMS `seq`). */
   sequence?: number;
   /**
-   * Weekly schedule: per stop for New Taipei, Keelung, Taoyuan, Hsinchu, Taichung (all-days mode only), Tainan, Yilan, Changhua, and Yunlin;
+   * Weekly schedule: per stop for New Taipei, Keelung, Taoyuan, Hsinchu, Taichung (all-days mode only), Tainan, Yilan, and the HWMS counties;
    * citywide Wed/Sun-off rule for Taipei and Kaohsiung. Absent from Taichung's today-only map data.
    */
   schedule?: CollectionSchedule;
@@ -234,7 +253,7 @@ export interface RouteInfo {
   district: string; // District
   pointCount: number; // Number of stops
   points: UnifiedTrashCollectionPoint[]; // Ordered stops
-  source: 'taipei' | 'new-taipei' | 'keelung' | 'taoyuan' | 'hsinchu' | 'taichung' | 'tainan' | 'kaohsiung' | 'yilan' | 'changhua' | 'yunlin';
+  source: CityId;
 }
 
 // Valhalla route geometry (from data branch routes/)

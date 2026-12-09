@@ -2,7 +2,7 @@
 
 [garbage.yukai.dev](https://garbage.yukai.dev) · [MCP](https://mcp.garbage.yukai.dev) · [English](README-en.md)
 
-查詢台灣垃圾車與資源回收車的停靠點、清運路線和到站時間，目前涵蓋台北、新北、基隆、桃園、新竹市、台中、台南、高雄、宜蘭、彰化、雲林。支援手機加入主畫面與離線瀏覽。
+查詢台灣垃圾車與資源回收車的停靠點、清運路線和到站時間，全台 22 縣市都有收錄（直轄市與各縣市；由環境部路線資料加 TGOS 地理編碼的縣市，部分無法定位的站點未收錄）。支援手機加入主畫面與離線瀏覽。
 
 ![台北市垃圾車停靠點地圖](docs/screenshot.png)
 
@@ -30,6 +30,17 @@
 | 宜蘭縣 | [宜蘭垃圾車APP清運點](https://data.gov.tw/dataset/128901) | 一般 / 回收（同車） | - |
 | 彰化縣 | [全國垃圾車清運路線查詢網](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE)（TGOS 地理編碼） | 一般 / 回收 / 廚餘 | - |
 | 雲林縣 | [全國垃圾車清運路線查詢網](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE)（TGOS 地理編碼） | 一般 / 回收 / 廚餘 | - |
+| 新竹縣 | [全國垃圾車清運路線查詢網](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE)（TGOS 地理編碼） | 一般 / 回收 / 廚餘 | - |
+| 苗栗縣 | [全國垃圾車清運路線查詢網](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE)（TGOS 地理編碼） | 一般 / 回收 / 廚餘 | - |
+| 南投縣 | [全國垃圾車清運路線查詢網](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE)（TGOS 地理編碼） | 一般 / 回收 / 廚餘 | - |
+| 嘉義市 | [全國垃圾車清運路線查詢網](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE)（TGOS 地理編碼） | 一般 / 回收 / 廚餘 | - |
+| 嘉義縣 | [全國垃圾車清運路線查詢網](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE)（TGOS 地理編碼） | 一般 / 回收 / 廚餘 | - |
+| 屏東縣 | [全國垃圾車清運路線查詢網](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE)（TGOS 地理編碼） | 一般 / 回收 / 廚餘 | - |
+| 花蓮縣 | [全國垃圾車清運路線查詢網](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE)（TGOS 地理編碼） | 一般 / 回收 / 廚餘 | - |
+| 台東縣 | [全國垃圾車清運路線查詢網](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE)（TGOS 地理編碼） | 一般 / 回收 / 廚餘 | - |
+| 澎湖縣 | [全國垃圾車清運路線查詢網](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE)（TGOS 地理編碼） | 一般 / 回收 / 廚餘 | - |
+| 金門縣 | [全國垃圾車清運路線查詢網](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE)（TGOS 地理編碼） | 一般 / 回收 / 廚餘 | - |
+| 連江縣 | [全國垃圾車清運路線查詢網](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE)（TGOS 地理編碼） | 一般 / 回收 / 廚餘 | - |
 
 資料每週自動從各縣市與環境部公開來源更新，網站的「關於本站」會標示各縣市的更新日期。表定到站時間受路況與清運量影響會有誤差，建議提早出門。站點有誤或希望支援其他縣市，歡迎[開 Issue](https://github.com/Yukaii/taiwan-garbage-truck-map/issues)。
 

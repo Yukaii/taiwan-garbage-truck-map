@@ -1,6 +1,6 @@
 # Taiwan Garbage Truck Map — MCP Server
 
-> Read-only Model Context Protocol (MCP) server for garbage and recycling truck stops, routes, and arrival times in Taipei, New Taipei, Keelung, Taoyuan, Hsinchu City, Taichung, Tainan, Kaohsiung, Yilan, Changhua, and Yunlin (Taiwan), plus live truck positions in New Taipei and Taichung. No authentication required. All times are in `Asia/Taipei` local time.
+> Read-only Model Context Protocol (MCP) server for garbage and recycling truck stops, routes, and arrival times in all 22 cities and counties of Taiwan (Taiwan), plus live truck positions in New Taipei and Taichung. No authentication required. All times are in `Asia/Taipei` local time.
 
 ## Connect
 
@@ -13,7 +13,7 @@
 
 ## Tools
 
-- `list_cities`: returns supported cities with IDs (`taipei`, `new-taipei`, `keelung`, `taoyuan`, `hsinchu`, `taichung`, `tainan`, `kaohsiung`, `yilan`, `changhua`, `yunlin`) and geographic bounding boxes.
+- `list_cities`: returns supported cities with IDs (`taipei`, `new-taipei`, `keelung`, `taoyuan`, `hsinchu`, `taichung`, `tainan`, `kaohsiung`, `yilan`, `changhua`, `yunlin`, `hsinchu-county`, `miaoli`, `nantou`, `chiayi-city`, `chiayi-county`, `pingtung`, `hualien`, `taitung`, `penghu`, `kinmen`, `lienchiang`) and geographic bounding boxes.
 - `find_nearby_points`: accepts `lat`, `lng`, optional `radiusMeters` (50–2,000, default 500), `limit` (1–20), and `city`. Returns nearest stops first.
 - `search_points`: accepts `city`, `query` (district / village / road / route keywords in Traditional Chinese; `台`/`臺` normalized; all space-separated terms must match), and optional `limit`.
 - `get_schedule`: accepts a `pointId` (from `find_nearby_points` or `search_points`), optional `limit` (1–50, default 30), and optional `offset`. Returns that stop plus stops on the same route in order (`totalStops`, `offset`, `hasMore`, `routeStops`); when `offset` is omitted on routes longer than `limit`, returns a window centered on `pointId`.

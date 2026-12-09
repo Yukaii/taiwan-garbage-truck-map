@@ -27,8 +27,8 @@ describe('MCP handler', () => {
       clientInfo: { name: 'test', version: '1.0' },
     });
     expect(status).toBe(200);
-    expect(body.result.instructions).toContain(`${cityRegistry.getCityIds().length} Taiwan cities`);
-    for (const name of ['Keelung', 'Tainan', 'Yilan', 'Yunlin']) expect(body.result.instructions).toContain(name);
+    expect(body.result.instructions).toContain(`all ${cityRegistry.getCityIds().length} Taiwan cities and counties`);
+    for (const name of ['Taipei', 'Tainan', 'Kinmen', 'Matsu', 'list_cities']) expect(body.result.instructions).toContain(name);
   });
 
   test('list_cities returns compact text summary alongside structuredContent', async () => {

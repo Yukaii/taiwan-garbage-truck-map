@@ -682,7 +682,8 @@ export async function prerender(): Promise<void> {
     }
     const source = Bun.file(`public${adapter.dataUrl}`);
     if (!await source.exists()) {
-      if (cityId === 'keelung' || cityId === 'taoyuan' || cityId === 'hsinchu' || cityId === 'tainan' || cityId === 'yilan' || cityId === 'changhua' || cityId === 'yunlin') {
+      // The original cities must exist; newer ones are skipped until their first refresh is published
+      if (!['taipei', 'new-taipei', 'taichung', 'kaohsiung'].includes(cityId)) {
         console.warn(`Skipping ${cityId}: ${source.name} not published yet`);
         continue;
       }
