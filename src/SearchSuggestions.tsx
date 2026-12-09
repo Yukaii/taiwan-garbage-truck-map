@@ -79,7 +79,7 @@ export function SearchSuggestions({ data, activeIndex, onHover, onPick }: Search
       id={SUGGESTIONS_ID}
       role="listbox"
       aria-label={t.search.suggestionsLabel}
-      className="absolute top-full right-0 left-0 z-50 mt-1.5 max-h-[min(70vh,28rem)] overflow-y-auto rounded-xl border border-neutral-200 bg-white py-1 shadow-xl dark:border-neutral-800 dark:bg-neutral-900"
+      className="absolute top-full right-0 left-0 z-50 mt-1.5 max-h-[min(calc(var(--app-height,100dvh)-9rem),28rem)] overflow-y-auto rounded-xl border border-neutral-200 bg-white py-1 shadow-xl dark:border-neutral-800 dark:bg-neutral-900"
     >
       {options.map((option, index) => {
         const heading = headingFor(index);

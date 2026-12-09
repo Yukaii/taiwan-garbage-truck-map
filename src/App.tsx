@@ -26,6 +26,7 @@ import { readThemePreference, resolveDark, systemPrefersDark, writeThemePreferen
 import { useFavorites } from './hooks/useFavorites';
 import { useDataMeta, oldestUpdate } from './hooks/useDataMeta';
 import { useIosPwaBlurWorkaround } from './hooks/useIosPwaBlurWorkaround';
+import { useVisibleViewportHeight } from './hooks/useVisibleViewportHeight';
 import { getPointIdFromUrl, getCityFromPointId } from './utils/share';
 import { Navbar } from './Navbar';
 import { FilterBar } from './FilterBar';
@@ -112,6 +113,7 @@ function App() {
   const dataMeta = useDataMeta();
   const dataUpdatedAt = oldestUpdate(dataMeta, loadedCities);
   useIosPwaBlurWorkaround();
+  useVisibleViewportHeight();
 
   const handleViewportChange = (bounds: { north: number; south: number; east: number; west: number }, zoom: number) => {
     setViewportBounds(bounds);
@@ -379,8 +381,10 @@ function App() {
     window.dispatchEvent(new Event('app:map-ready'));
   };
 
+  // The shell is exactly the visible viewport (100dvh, or the area above the keyboard while typing
+  // on iOS, see useVisibleViewportHeight): 100vh runs under in-app browsers' bottom toolbars.
   return (
-    <div className="flex min-h-screen w-full flex-col bg-white dark:bg-neutral-950">
+    <div className="flex h-[var(--app-height,100dvh)] w-full flex-col overflow-hidden bg-white dark:bg-neutral-950">
       {/* Real fixed opaque top cap for iOS 26/27 standalone PWA scroll-edge sampling */}
       <div className="ios-pwa-top-cap" aria-hidden="true" />
       <Navbar
