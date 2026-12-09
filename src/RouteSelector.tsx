@@ -5,6 +5,7 @@ import { Route, ChevronRight, ChevronLeft, ChevronDown, ChevronUp, Eye, EyeOff, 
 import type { UnifiedTrashCollectionPoint } from './types';
 import { groupPointsIntoRoutes } from './api';
 import { useI18n } from './i18n';
+import { Tooltip } from './Tooltip';
 
 export interface StreetBinsCallout {
   message: string;
@@ -60,34 +61,36 @@ export default function RouteSelector({
     <>
       {/* Layer Toggle Button */}
       {onMapStyleToggle && (
-        <button
-          type="button"
-          onClick={onMapStyleToggle}
-          className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-neutral-200 bg-white/95 text-neutral-700 shadow-md backdrop-blur-md transition-colors hover:border-neutral-300 hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900/95 dark:text-neutral-300 dark:hover:border-neutral-700 dark:hover:bg-neutral-800 ${className}`}
-          title={mapStyleType === 'street' ? t.routes.toSatellite : t.routes.toStreet}
-          aria-label={mapStyleType === 'street' ? t.routes.toSatellite : t.routes.toStreet}
-        >
-          <Layers className="h-4 w-4" />
-        </button>
+        <Tooltip label={mapStyleType === 'street' ? t.routes.toSatellite : t.routes.toStreet} side="right">
+          <button
+            type="button"
+            onClick={onMapStyleToggle}
+            className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-neutral-200 bg-white/95 text-neutral-700 shadow-md backdrop-blur-md transition-colors hover:border-neutral-300 hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900/95 dark:text-neutral-300 dark:hover:border-neutral-700 dark:hover:bg-neutral-800 ${className}`}
+            aria-label={mapStyleType === 'street' ? t.routes.toSatellite : t.routes.toStreet}
+          >
+            <Layers className="h-4 w-4" />
+          </button>
+        </Tooltip>
       )}
 
       {/* Street bins layer toggle: violet while the layer is on */}
       {onStreetBinsToggle && (
         <div className={`relative ${className}`}>
-          <button
-            type="button"
-            onClick={onStreetBinsToggle}
-            className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border shadow-md backdrop-blur-md transition-colors ${
-              streetBinsShown
-                ? 'border-violet-600 bg-violet-600 text-white hover:bg-violet-700 dark:border-violet-500 dark:bg-violet-600'
-                : 'border-neutral-200 bg-white/95 text-neutral-700 hover:border-neutral-300 hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900/95 dark:text-neutral-300 dark:hover:border-neutral-700 dark:hover:bg-neutral-800'
-            } ${streetBinsCallout ? 'ring-2 ring-violet-500 ring-offset-2 ring-offset-white dark:ring-offset-neutral-900' : ''}`}
-            title={streetBinsShown ? t.bins.hide : t.bins.show}
-            aria-label={t.bins.show}
-            aria-pressed={streetBinsShown}
-          >
-            <Trash2 className="h-4 w-4" />
-          </button>
+          <Tooltip label={streetBinsShown ? t.bins.hide : t.bins.show} side="right">
+            <button
+              type="button"
+              onClick={onStreetBinsToggle}
+              className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border shadow-md backdrop-blur-md transition-colors ${
+                streetBinsShown
+                  ? 'border-violet-600 bg-violet-600 text-white hover:bg-violet-700 dark:border-violet-500 dark:bg-violet-600'
+                  : 'border-neutral-200 bg-white/95 text-neutral-700 hover:border-neutral-300 hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900/95 dark:text-neutral-300 dark:hover:border-neutral-700 dark:hover:bg-neutral-800'
+              } ${streetBinsCallout ? 'ring-2 ring-violet-500 ring-offset-2 ring-offset-white dark:ring-offset-neutral-900' : ''}`}
+              aria-label={t.bins.show}
+              aria-pressed={streetBinsShown}
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          </Tooltip>
           {/* Callout pointing at the button: how to bring bins back after hiding them */}
           {streetBinsCallout && (
             <div
@@ -117,20 +120,21 @@ export default function RouteSelector({
 
       {/* Geolocation Button */}
       {onLocateClick && (
-        <button
-          type="button"
-          onClick={onLocateClick}
-          disabled={isLocating}
-          className={`flex h-9 w-9 items-center justify-center rounded-lg border border-neutral-200 bg-white/95 text-neutral-700 shadow-md backdrop-blur-md transition-colors dark:border-neutral-800 dark:bg-neutral-900/95 dark:text-neutral-300 ${
-            isLocating
-              ? 'cursor-wait opacity-60'
-              : 'cursor-pointer hover:border-neutral-300 hover:bg-neutral-100 dark:hover:border-neutral-700 dark:hover:bg-neutral-800'
-          } ${className}`}
-          title={t.routes.locate}
-          aria-label={t.routes.locate}
-        >
-          <Locate className={`h-4 w-4 ${isLocating ? 'animate-pulse' : ''}`} />
-        </button>
+        <Tooltip label={t.routes.locate} side="right">
+          <button
+            type="button"
+            onClick={onLocateClick}
+            disabled={isLocating}
+            className={`flex h-9 w-9 items-center justify-center rounded-lg border border-neutral-200 bg-white/95 text-neutral-700 shadow-md backdrop-blur-md transition-colors dark:border-neutral-800 dark:bg-neutral-900/95 dark:text-neutral-300 ${
+              isLocating
+                ? 'cursor-wait opacity-60'
+                : 'cursor-pointer hover:border-neutral-300 hover:bg-neutral-100 dark:hover:border-neutral-700 dark:hover:bg-neutral-800'
+            } ${className}`}
+            aria-label={t.routes.locate}
+          >
+            <Locate className={`h-4 w-4 ${isLocating ? 'animate-pulse' : ''}`} />
+          </button>
+        </Tooltip>
       )}
     </>
   );
@@ -187,15 +191,16 @@ export default function RouteSelector({
       {/* Map Controls */}
       <div className="absolute left-3 z-20 flex flex-col gap-1.5" style={{ top: '12px', pointerEvents: 'auto' }}>
         {/* Sidebar Toggle Button - Only visible on desktop */}
-        <button
-          type="button"
-          onClick={() => setIsExpanded(!isExpanded)}
-          className="hidden md:flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-neutral-200 bg-white/95 text-neutral-700 shadow-md backdrop-blur-md transition-colors hover:border-neutral-300 hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900/95 dark:text-neutral-300 dark:hover:border-neutral-700 dark:hover:bg-neutral-800"
-          aria-label={isExpanded ? t.routes.collapseList : t.routes.expandList}
-          title={isExpanded ? t.routes.collapseList : t.routes.expandList}
-        >
-          {isExpanded ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-        </button>
+        <Tooltip label={isExpanded ? t.routes.collapseList : t.routes.expandList} side="right">
+          <button
+            type="button"
+            onClick={() => setIsExpanded(!isExpanded)}
+            className="hidden md:flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-neutral-200 bg-white/95 text-neutral-700 shadow-md backdrop-blur-md transition-colors hover:border-neutral-300 hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900/95 dark:text-neutral-300 dark:hover:border-neutral-700 dark:hover:bg-neutral-800"
+            aria-label={isExpanded ? t.routes.collapseList : t.routes.expandList}
+          >
+            {isExpanded ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+          </button>
+        </Tooltip>
 
         {/* Map control buttons - hidden on desktop when sidebar is expanded */}
         {renderMapControlButtons("group-[.is-expanded]:md:hidden")}

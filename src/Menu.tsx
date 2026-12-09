@@ -12,6 +12,7 @@ import { useEffect, useRef } from 'react';
 import { useI18n } from './i18n';
 import { LOCALE_HTML_LANG, LOCALE_LABELS, SUPPORTED_LOCALES } from './i18n/locales';
 import { THEME_PREFERENCES, type ThemePreference } from './utils/theme';
+import { Tooltip } from './Tooltip';
 
 const THEME_ICONS = { system: Monitor, light: Sun, dark: Moon } as const;
 
@@ -148,21 +149,22 @@ export function Menu({
           </legend>
           <div className="grid grid-cols-4 gap-1">
             {SUPPORTED_LOCALES.map(option => (
-              <button
-                key={option}
-                type="button"
-                lang={LOCALE_HTML_LANG[option]}
-                onClick={() => setLocale(option)}
-                aria-pressed={option === locale}
-                title={LOCALE_LABELS[option].native}
-                className={`h-8 cursor-pointer rounded-md text-xs font-medium transition-colors ${
-                  option === locale
-                    ? 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900'
-                    : 'text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800'
-                }`}
-              >
-                {LOCALE_LABELS[option].short}
-              </button>
+              <Tooltip key={option} label={LOCALE_LABELS[option].native} side="top">
+                <button
+                  type="button"
+                  lang={LOCALE_HTML_LANG[option]}
+                  onClick={() => setLocale(option)}
+                  aria-pressed={option === locale}
+                  aria-label={LOCALE_LABELS[option].native}
+                  className={`h-8 cursor-pointer rounded-md text-xs font-medium transition-colors ${
+                    option === locale
+                      ? 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900'
+                      : 'text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800'
+                  }`}
+                >
+                  {LOCALE_LABELS[option].short}
+                </button>
+              </Tooltip>
             ))}
           </div>
         </fieldset>

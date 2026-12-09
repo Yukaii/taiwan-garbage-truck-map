@@ -368,3 +368,37 @@ html.ios-pwa-scroll-nudge #root {
   top: 1rem;
   opacity: 1;
 }
+
+/* Tooltip (src/Tooltip.tsx): a short fade and nudge away from the trigger */
+.app-tooltip {
+  animation: app-tooltip-in 0.12s ease-out both;
+}
+/* Hover waits a beat so passing over a button doesn't flash its tooltip (keyboard focus shows at once) */
+.app-tooltip[data-delayed] {
+  animation-delay: 0.4s;
+}
+.app-tooltip[data-side="top"] { --tooltip-from: translateY(2px); }
+.app-tooltip[data-side="bottom"] { --tooltip-from: translateY(-2px); }
+.app-tooltip[data-side="left"] { --tooltip-from: translateX(2px); }
+.app-tooltip[data-side="right"] { --tooltip-from: translateX(-2px); }
+
+@keyframes app-tooltip-in {
+  from {
+    opacity: 0;
+    transform: var(--tooltip-from, none);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No movement, but keep the hover delay */
+  .app-tooltip {
+    animation-name: app-tooltip-fade;
+    animation-duration: 0s;
+  }
+}
+
+@keyframes app-tooltip-fade {
+  from {
+    opacity: 0;
+  }
+}

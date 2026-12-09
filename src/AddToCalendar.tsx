@@ -10,6 +10,7 @@ import {
   scheduleByType,
 } from './utils/calendar';
 import { track } from './utils/analytics';
+import { Tooltip } from './Tooltip';
 
 const iconButtonClass =
   'flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-colors outline-none focus-visible:ring-2 focus-visible:ring-neutral-400';
@@ -18,20 +19,21 @@ const iconButtonClass =
 export function AddToCalendarButton({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   const { t } = useI18n();
   return (
-    <button
-      type="button"
-      onClick={onToggle}
-      className={`${iconButtonClass} ${
-        open
-          ? 'border-sky-500 bg-sky-50 text-sky-700 dark:border-sky-500/70 dark:bg-sky-950/50 dark:text-sky-300'
-          : 'border-neutral-200 bg-transparent text-neutral-600 hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-900 dark:border-neutral-700 dark:text-neutral-300 dark:hover:border-neutral-600 dark:hover:bg-neutral-800 dark:hover:text-neutral-50'
-      }`}
-      title={t.calendar.add}
-      aria-label={t.calendar.add}
-      aria-expanded={open}
-    >
-      <CalendarPlus className="h-4 w-4" />
-    </button>
+    <Tooltip label={t.calendar.add} side="top">
+      <button
+        type="button"
+        onClick={onToggle}
+        className={`${iconButtonClass} ${
+          open
+            ? 'border-sky-500 bg-sky-50 text-sky-700 dark:border-sky-500/70 dark:bg-sky-950/50 dark:text-sky-300'
+            : 'border-neutral-200 bg-transparent text-neutral-600 hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-900 dark:border-neutral-700 dark:text-neutral-300 dark:hover:border-neutral-600 dark:hover:bg-neutral-800 dark:hover:text-neutral-50'
+        }`}
+        aria-label={t.calendar.add}
+        aria-expanded={open}
+      >
+        <CalendarPlus className="h-4 w-4" />
+      </button>
+    </Tooltip>
   );
 }
 

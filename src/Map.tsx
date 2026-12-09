@@ -39,6 +39,7 @@ import { track } from './utils/analytics';
 import { setWorkerUrl } from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { Tooltip } from './Tooltip';
 
 // maplibre-gl v6 no longer inlines its worker; it must be bundled and registered explicitly.
 setWorkerUrl(maplibreWorkerUrl);
@@ -1262,36 +1263,38 @@ export default function MapComponent({ points, darkMode, onMapLoaded, selectedRo
                     <span>{t.stop.navigate}</span>
                   </a>
                   {onToggleStar && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        track(isPointStarred ? 'unstar_stop' : 'star_stop', { city: popupInfo.source });
-                        onToggleStar(popupInfo.id);
-                      }}
-                      className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-colors outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 ${
-                        isPointStarred
-                          ? 'border-amber-500 bg-amber-500 text-white hover:bg-amber-600'
-                          : 'border-neutral-200 bg-transparent text-neutral-600 hover:border-amber-400 hover:bg-amber-50 hover:text-amber-600 dark:border-neutral-700 dark:text-neutral-300 dark:hover:border-amber-500/60 dark:hover:bg-amber-950/40 dark:hover:text-amber-400'
-                      }`}
-                      title={isPointStarred ? t.stop.unstar : t.stop.star}
-                      aria-label={isPointStarred ? t.stop.unstar : t.stop.star}
-                      aria-pressed={isPointStarred}
-                    >
-                      <Star className="h-4 w-4" fill={isPointStarred ? 'currentColor' : 'none'} />
-                    </button>
+                    <Tooltip label={isPointStarred ? t.stop.unstar : t.stop.star} side="top">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          track(isPointStarred ? 'unstar_stop' : 'star_stop', { city: popupInfo.source });
+                          onToggleStar(popupInfo.id);
+                        }}
+                        className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-colors outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 ${
+                          isPointStarred
+                            ? 'border-amber-500 bg-amber-500 text-white hover:bg-amber-600'
+                            : 'border-neutral-200 bg-transparent text-neutral-600 hover:border-amber-400 hover:bg-amber-50 hover:text-amber-600 dark:border-neutral-700 dark:text-neutral-300 dark:hover:border-amber-500/60 dark:hover:bg-amber-950/40 dark:hover:text-amber-400'
+                        }`}
+                        aria-label={isPointStarred ? t.stop.unstar : t.stop.star}
+                        aria-pressed={isPointStarred}
+                      >
+                        <Star className="h-4 w-4" fill={isPointStarred ? 'currentColor' : 'none'} />
+                      </button>
+                    </Tooltip>
                   )}
                   {canAddToCalendar(popupInfo) && (
                     <AddToCalendarButton open={calendarOpen} onToggle={() => setCalendarOpen(open => !open)} />
                   )}
-                  <button
-                    type="button"
-                    onClick={() => handleShare(popupInfo)}
-                    className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-neutral-200 bg-transparent text-neutral-600 transition-colors outline-none hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-neutral-400 dark:border-neutral-700 dark:text-neutral-300 dark:hover:border-neutral-600 dark:hover:bg-neutral-800 dark:hover:text-neutral-50"
-                    title={t.stop.share}
-                    aria-label={t.stop.share}
-                  >
-                    <Share2 className="h-4 w-4" />
-                  </button>
+                  <Tooltip label={t.stop.share} side="top">
+                    <button
+                      type="button"
+                      onClick={() => handleShare(popupInfo)}
+                      className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-neutral-200 bg-transparent text-neutral-600 transition-colors outline-none hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-neutral-400 dark:border-neutral-700 dark:text-neutral-300 dark:hover:border-neutral-600 dark:hover:bg-neutral-800 dark:hover:text-neutral-50"
+                      aria-label={t.stop.share}
+                    >
+                      <Share2 className="h-4 w-4" />
+                    </button>
+                  </Tooltip>
                 </div>
                 {calendarOpen && canAddToCalendar(popupInfo) && (
                   <AddToCalendarPanel
