@@ -17,6 +17,7 @@ import type { UnifiedTrashCollectionPoint } from './types';
 import './App.css';
 import AdSense from './AdSense';
 import { updateThemeColor, initializeThemeColor } from './utils/themeColor';
+import { readThemePreference, resolveDark, systemPrefersDark, writeThemePreference, type ThemePreference } from './utils/theme';
 import { useFavorites } from './hooks/useFavorites';
 import { useDataMeta, oldestUpdate } from './hooks/useDataMeta';
 import { useIosPwaBlurWorkaround } from './hooks/useIosPwaBlurWorkaround';
@@ -59,13 +60,10 @@ function App() {
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
   const [currentZoom, setCurrentZoom] = useState(11);
-  const [darkMode, setDarkMode] = useState(() => {
-    // Check if user has a saved preference
-    const saved = localStorage.getItem('darkMode');
-    if (saved !== null) return saved === 'true';
-    // Otherwise check system preference
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-  });
+  // 'system' follows prefers-color-scheme live; only an explicit light/dark choice is saved
+  const [themePreference, setThemePreference] = useState<ThemePreference>(() => readThemePreference());
+  const [systemDark, setSystemDark] = useState(systemPrefersDark);
+  const darkMode = resolveDark(themePreference, systemDark);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [scrollToSupport, setScrollToSupport] = useState(false);
@@ -110,8 +108,18 @@ function App() {
   }, []);
 
   useEffect(() => {
-    // Save dark mode preference and update document class
-    localStorage.setItem('darkMode', darkMode.toString());
+    const mql = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (event: MediaQueryListEvent) => setSystemDark(event.matches);
+    mql.addEventListener('change', onChange);
+    return () => mql.removeEventListener('change', onChange);
+  }, []);
+
+  const handleThemeChange = (next: ThemePreference) => {
+    setThemePreference(next);
+    writeThemePreference(next);
+  };
+
+  useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
 
     // Update theme-color meta tag for iOS/Android status bar
@@ -281,8 +289,8 @@ function App() {
           <Menu
             isOpen={isMenuOpen}
             onClose={() => setIsMenuOpen(false)}
-            darkMode={darkMode}
-            onToggleDarkMode={() => setDarkMode(!darkMode)}
+            themePreference={themePreference}
+            onThemeChange={handleThemeChange}
             onAboutClick={() => {
               setScrollToSupport(false);
               setIsAboutOpen(true);

@@ -69,8 +69,8 @@ export const en: Messages = {
   },
 
   menu: {
-    lightMode: 'Light mode',
-    darkMode: 'Dark mode',
+    appearance: 'Appearance',
+    theme: { system: 'System', light: 'Light', dark: 'Dark' },
     about: 'About',
     learnAboutTrucks: 'Garbage truck guide',
     reportIssue: 'Report a problem',

@@ -75,8 +75,8 @@ export const zhTW = {
   },
 
   menu: {
-    lightMode: '切換亮色模式',
-    darkMode: '切換深色模式',
+    appearance: '外觀',
+    theme: { system: '系統', light: '淺色', dark: '深色' },
     about: '關於本站',
     learnAboutTrucks: '認識台灣垃圾車',
     reportIssue: '回報問題',

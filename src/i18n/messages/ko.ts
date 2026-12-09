@@ -67,8 +67,8 @@ export const ko: Messages = {
   },
 
   menu: {
-    lightMode: '라이트 모드로 전환',
-    darkMode: '다크 모드로 전환',
+    appearance: '화면 모드',
+    theme: { system: '시스템', light: '라이트', dark: '다크' },
     about: '사이트 소개',
     learnAboutTrucks: '대만 쓰레기차 가이드',
     reportIssue: '문제 신고',

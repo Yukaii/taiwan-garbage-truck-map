@@ -1,4 +1,4 @@
-import { Moon, Sun, Info, Coffee, Sparkles, Languages } from 'lucide-react';
+import { Moon, Sun, Monitor, Info, Coffee, Sparkles, Languages, SunMoon } from 'lucide-react';
 
 // lucide-react 1.0 removed brand icons; this is GitHub's mark from Octicons (MIT)
 function GitHubMark({ className }: { className?: string }) {
@@ -11,12 +11,15 @@ function GitHubMark({ className }: { className?: string }) {
 import { useEffect, useRef } from 'react';
 import { useI18n } from './i18n';
 import { LOCALE_HTML_LANG, LOCALE_LABELS, SUPPORTED_LOCALES } from './i18n/locales';
+import { THEME_PREFERENCES, type ThemePreference } from './utils/theme';
+
+const THEME_ICONS = { system: Monitor, light: Sun, dark: Moon } as const;
 
 interface MenuProps {
   isOpen: boolean;
   onClose: () => void;
-  darkMode: boolean;
-  onToggleDarkMode: () => void;
+  themePreference: ThemePreference;
+  onThemeChange: (preference: ThemePreference) => void;
   onAboutClick: () => void;
   onSupportClick?: () => void;
 }
@@ -24,8 +27,8 @@ interface MenuProps {
 export function Menu({
   isOpen,
   onClose,
-  darkMode,
-  onToggleDarkMode,
+  themePreference,
+  onThemeChange,
   onAboutClick,
   onSupportClick,
 }: MenuProps) {
@@ -56,21 +59,6 @@ export function Menu({
       className="absolute right-[max(1rem,var(--safe-right))] top-[calc(3.5rem+max(0.25rem,var(--pwa-top-inset)))] z-50 w-56 origin-top-right rounded-xl border border-neutral-200 bg-white/95 p-1.5 shadow-xl backdrop-blur-md focus:outline-none dark:border-neutral-800 dark:bg-neutral-900/95 md:right-[max(1.5rem,var(--safe-right))]"
     >
       <div className="space-y-0.5">
-        <button
-          type="button"
-          onClick={() => {
-            onToggleDarkMode();
-          }}
-          className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
-        >
-          {darkMode ? (
-            <Sun className="h-4 w-4 text-neutral-500 dark:text-neutral-400" />
-          ) : (
-            <Moon className="h-4 w-4 text-neutral-500 dark:text-neutral-400" />
-          )}
-          {darkMode ? t.menu.lightMode : t.menu.darkMode}
-        </button>
-
         <button
           type="button"
           onClick={() => {
@@ -122,6 +110,35 @@ export function Menu({
         </button>
 
         <div className="my-1.5 h-px bg-neutral-200/80 dark:bg-neutral-800" />
+
+        {/* Appearance: follow the system (default) or pin light/dark */}
+        <fieldset className="m-0 border-0 px-3 pt-1 pb-1.5">
+          <legend className="mb-1.5 flex items-center gap-1.5 p-0 text-xs font-medium text-neutral-500 dark:text-neutral-400">
+            <SunMoon className="h-3.5 w-3.5" aria-hidden="true" />
+            {t.menu.appearance}
+          </legend>
+          <div className="grid grid-cols-3 gap-1">
+            {THEME_PREFERENCES.map(option => {
+              const Icon = THEME_ICONS[option];
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => onThemeChange(option)}
+                  aria-pressed={option === themePreference}
+                  className={`flex h-8 cursor-pointer items-center justify-center gap-1 rounded-md text-xs font-medium transition-colors ${
+                    option === themePreference
+                      ? 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900'
+                      : 'text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t.menu.theme[option]}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
 
         {/* Language: four short labels in one row, each in its own language */}
         <fieldset className="m-0 border-0 px-3 pt-1 pb-1.5">

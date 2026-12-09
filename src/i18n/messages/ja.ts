@@ -67,8 +67,8 @@ export const ja: Messages = {
   },
 
   menu: {
-    lightMode: 'ライトモードに切替',
-    darkMode: 'ダークモードに切替',
+    appearance: '外観',
+    theme: { system: 'システム', light: 'ライト', dark: 'ダーク' },
     about: 'このサイトについて',
     learnAboutTrucks: '台湾のゴミ収集車ガイド',
     reportIssue: '問題を報告',
