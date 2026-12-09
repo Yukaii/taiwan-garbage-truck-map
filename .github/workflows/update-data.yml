@@ -24,8 +24,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # data.kcg.gov.tw (Kaohsiung) and, since Dec 2026, newdatacenter.taichung.gov.tw only answer
-  # Taiwan networks: GitHub-hosted runners (Azure) and Vercel (US and Hong Kong) can't even open a
+  # data.kcg.gov.tw (Kaohsiung), soa.tainan.gov.tw (Tainan) and, since Dec 2026,
+  # newdatacenter.taichung.gov.tw only answer Taiwan networks: GitHub-hosted runners (Azure) and Vercel (US and Hong Kong) can't even open a
   # connection. This job runs on a self-hosted runner in Taiwan (label `taiwan`) and only downloads
   # the raw files, one artifact each; parsing and validation stay on GitHub's runners. If that
   # runner is offline the job waits in the queue (up to 24h), then the other cities are still
@@ -49,6 +49,13 @@ jobs:
           curl -fsS --retry 3 --retry-all-errors --retry-delay 15 -m 300 \
             -o taichung.json 'https://newdatacenter.taichung.gov.tw/api/v1/no-auth/resource.download?rid=68d1a87f-7baa-4b50-8408-c36a3a7eda68'
           ls -l taichung.json
+      - name: Download from soa.tainan.gov.tw
+        id: tainan
+        continue-on-error: true
+        run: |
+          curl -fsS --retry 3 --retry-all-errors --retry-delay 15 -m 180 \
+            -o tainan.json https://soa.tainan.gov.tw/Api/Service/Get/84df8cd6-8741-41ed-919c-5105a28ecd6d
+          ls -l tainan.json
       - uses: actions/upload-artifact@v7
         if: steps.kaohsiung.outcome == 'success'
         with:
@@ -60,6 +67,12 @@ jobs:
         with:
           name: taichung-upstream
           path: taichung.json
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        if: steps.tainan.outcome == 'success'
+        with:
+          name: tainan-upstream
+          path: tainan.json
           retention-days: 7
 
   fetch:
@@ -84,7 +97,7 @@ jobs:
         run: git fetch --depth=1 origin data:refs/remotes/origin/data
 
       - name: Get the city's file from the Taiwan runner
-        if: matrix.city == 'kaohsiung' || matrix.city == 'taichung'
+        if: matrix.city == 'kaohsiung' || matrix.city == 'taichung' || matrix.city == 'tainan'
         uses: actions/download-artifact@v8
         with:
           name: ${{ matrix.city }}-upstream
@@ -94,6 +107,7 @@ jobs:
         env:
           KAOHSIUNG_SOURCE_URL: ${{ matrix.city == 'kaohsiung' && format('file://{0}/upstream/kaohsiung.json', github.workspace) || '' }}
           TAICHUNG_SOURCE_URL: ${{ matrix.city == 'taichung' && format('file://{0}/upstream/taichung.json', github.workspace) || '' }}
+          TAINAN_SOURCE_URL: ${{ matrix.city == 'tainan' && format('file://{0}/upstream/tainan.json', github.workspace) || '' }}
         run: >-
           bun scripts/data/update.ts "${{ matrix.city }}" --out out --data-ref origin/data
           ${{ inputs.allow_shrink && '--allow-shrink' || '' }}
