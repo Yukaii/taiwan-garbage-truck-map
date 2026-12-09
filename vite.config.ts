@@ -118,6 +118,12 @@ export default defineConfig({
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any'
+          },
+          {
+            src: '/icons/icon-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable'
           }
         ]
       },
@@ -132,7 +138,7 @@ export default defineConfig({
           /^\/(?:taipei|new-taipei|keelung|taoyuan|hsinchu|taichung|kaohsiung|changhua|yunlin)(?:\/|$)/,
         ],
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
-        globIgnores: ['**/logo.png', '**/logo-160.svg'],
+        globIgnores: ['**/logo.svg'],
         // Legacy /welcome/?lang=xx links should still hit the precached /welcome/ page offline
         ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^lang$/],
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024, // 10 MB

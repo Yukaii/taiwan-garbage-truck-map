@@ -1,32 +1,20 @@
 import sharp from 'sharp';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 
-// Read the SVG file at 160x160 size for better quality
-const svgBuffer = readFileSync(resolve('./public/logo-160.svg'));
+// public/logo.svg is the hand-drawn source (full-bleed, maskable-safe); the favicon
+// (public/favicon.svg) is a separate, simpler mark that is served as SVG directly.
+const svg = Buffer.from(await Bun.file('./public/logo.svg').arrayBuffer());
 
-// Generate 192x192 icon
-await sharp(svgBuffer)
-  .resize(192, 192)
-  .png()
-  .toFile('./public/icons/icon-192.png');
+const sizes = {
+  'icon-192.png': 192,
+  'icon-512.png': 512,
+  'apple-touch-icon.png': 180,
+};
 
-console.log('Generated 192x192 icon');
-
-// Generate 512x512 icon
-await sharp(svgBuffer)
-  .resize(512, 512)
-  .png()
-  .toFile('./public/icons/icon-512.png');
-
-console.log('Generated 512x512 icon');
-
-// Generate apple-touch-icon (180x180 is standard)
-await sharp(svgBuffer)
-  .resize(180, 180)
-  .png()
-  .toFile('./public/icons/apple-touch-icon.png');
-
-console.log('Generated 180x180 apple-touch-icon');
-
-console.log('All icons generated successfully!');
+for (const [name, size] of Object.entries(sizes)) {
+  // Rasterise above the target size so curves stay sharp after downscaling.
+  await sharp(svg, { density: 300 })
+    .resize(size, size)
+    .png({ compressionLevel: 9, palette: true })
+    .toFile(`./public/icons/${name}`);
+  console.log(`Generated ${name} (${size}x${size})`);
+}
