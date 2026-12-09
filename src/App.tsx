@@ -15,6 +15,9 @@ import { cityRegistry } from './cities/cityRegistry';
 import { searchableStopText, useStopText } from './i18n/stopTranslations';
 import { normalizeSearchText, normalizeStopText, parseQuery, runSearch, type SearchEntry } from './search/query';
 import { SearchStatus } from './SearchStatus';
+import { buildSuggestions, soonestFirst, suggestionWords, type Suggestion } from './search/suggest';
+import type { SuggestionData } from './SearchSuggestions';
+import { track } from './utils/analytics';
 import type { UnifiedTrashCollectionPoint } from './types';
 import './App.css';
 import AdSense from './AdSense';
@@ -50,6 +53,10 @@ function App() {
   // Fit the map to the results once they're in: after Enter, "show on map", or a `?q=` link
   const [pendingFocus, setPendingFocus] = useState(() => searchTerm.trim() !== '');
   const [focusBounds, setFocusBounds] = useState<{ bounds: [[number, number], [number, number]]; id: number } | null>(null);
+  // The results list: opened by Enter, a picked suggestion, the pill's 顯示 or a `?q=` link; typing closes it
+  const [resultsOpen, setResultsOpen] = useState(() => searchTerm.trim() !== '');
+  // A stop picked from the suggestions: the map flies to it and opens its card
+  const [focusPoint, setFocusPoint] = useState<{ point: UnifiedTrashCollectionPoint; id: number } | null>(null);
   const [timeFilterMode, setTimeFilterMode] = useState<TimeFilterMode>('all');
   const [showStarredOnly, setShowStarredOnly] = useState(false);
   // Taiwan time and weekday; debug time (About dialog) overrides the minutes only
@@ -263,6 +270,34 @@ function App() {
     return filtered;
   }, [points, searchResult, showStarredOnly, starredPointIds]);
 
+  // While typing: the roads, villages, routes and districts among the matches, and the soonest stops
+  const suggestions = useMemo<SuggestionData | null>(() => {
+    if (!searchTerm.trim() || searchWaiting || !dataLoaded) return null;
+    const matches = searchResult.matches.map(index => points[index]!);
+    return {
+      groups: buildSuggestions(matches, suggestionWords(parsedQuery, searchResult.searched), searchTerm),
+      stops: soonestFirst(matches, clock).slice(0, 3).map(point => ({ point, status: getPointStatus(point, clock) })),
+      total: matches.length,
+    };
+  }, [searchTerm, searchWaiting, dataLoaded, searchResult, points, parsedQuery, clock]);
+
+  const showResults = () => {
+    setPendingFocus(true);
+    if (!resultsOpen) track('open_search_results');
+    setResultsOpen(true);
+  };
+  const changeSearch = (term: string) => {
+    setSearchTerm(term);
+    setResultsOpen(false);
+  };
+  const pickSuggestion = (suggestion: Suggestion) => {
+    setSearchTerm(suggestion.query);
+    showResults();
+  };
+  const pickStop = (point: UnifiedTrashCollectionPoint) => {
+    setFocusPoint(previous => ({ point, id: (previous?.id ?? 0) + 1 }));
+  };
+
   // Fit the map to the results once the cities they need have loaded
   useEffect(() => {
     if (!pendingFocus) return;
@@ -297,6 +332,17 @@ function App() {
     );
   }, [searchedPoints, timeFilterMode, clock]);
 
+  // The list shows once there's something in it; until then (loading, nothing found) the pill speaks
+  const resultsPanel =
+    resultsOpen && searchTerm.trim() && dataLoaded && !searchWaiting && searchedPoints.length > 0
+      ? {
+          title: searchResult.broadened ? searchResult.searched : searchTerm.trim(),
+          broadened: searchResult.broadened,
+          points: filteredPoints,
+          total: searchedPoints.length,
+        }
+      : null;
+
   // Active and upcoming counts for the time filter (stops not served today count as neither)
   const { activeCount, upcomingCount } = useMemo(() => {
     let active = 0;
@@ -322,9 +368,12 @@ function App() {
         selectedCity={selectedCity}
         onCityChange={setSelectedCity}
         searchTerm={searchTerm}
-        onSearchSubmit={() => setPendingFocus(true)}
+        onSearchSubmit={showResults}
+        suggestions={suggestions}
+        onPickSuggestion={pickSuggestion}
+        onPickStop={pickStop}
         searchSummary={searchTerm.trim() && !searchWaiting && dataLoaded ? { term: searchTerm.trim(), results: searchResult.matches.length, broadened: searchResult.broadened } : null}
-        onSearchChange={setSearchTerm}
+        onSearchChange={changeSearch}
         onMenuClick={() => setIsMenuOpen(!isMenuOpen)}
       />
       <FilterBar
@@ -387,6 +436,9 @@ function App() {
                   points={selectedRoute ? points : filteredPoints}
                   focusBounds={focusBounds}
                   searchActive={searchTerm.trim() !== '' && !selectedRoute}
+                  focusPoint={focusPoint}
+                  searchResults={resultsPanel}
+                  onCloseSearchResults={() => setResultsOpen(false)}
                   darkMode={darkMode}
                   onMapLoaded={handleMapLoaded}
                   selectedRoute={selectedRoute}
@@ -401,14 +453,14 @@ function App() {
                 />
               </Suspense>
               {/* What the search found (or why not); hidden in the route view, which shows every stop */}
-              {searchTerm.trim() && !selectedRoute && mapLoaded && (
+              {searchTerm.trim() && !selectedRoute && mapLoaded && !resultsPanel && (
                 <SearchStatus
                   term={searchTerm.trim()}
                   searching={!dataLoaded || searchWaiting}
                   total={searchedPoints.length}
                   visible={filteredPoints.length}
                   broadened={searchResult.broadened ? searchResult.searched : null}
-                  onShow={() => setPendingFocus(true)}
+                  onShow={showResults}
                   onClear={() => setSearchTerm('')}
                   belowBanner={failedCities.length > 0 && dataLoaded}
                 />
