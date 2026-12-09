@@ -7,6 +7,7 @@ import {
   getPointStatus,
   truckStop,
   groupPointsIntoRoutes,
+  routeKeyOf,
   compareRouteOrder,
   getCitiesInViewport,
   MIN_DATA_LOAD_ZOOM,
@@ -293,7 +294,7 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
   // Every route's ordered stops, so a stop can say where it sits and where the truck is
   const routesByKey = useMemo(() => groupPointsIntoRoutes([...pointsById.values()]), [pointsById]);
   const routeContext = (point: UnifiedTrashCollectionPoint) => {
-    const key = `${point.source}-${point.route}`;
+    const key = routeKeyOf(point);
     const stops = routesByKey.get(key) ?? [];
     return { key, stops, index: stops.findIndex(stop => stop.id === point.id), truck: truckStop(stops, currentTimeMinutes) };
   };
@@ -301,7 +302,7 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
   // Filter points based on selected route
   const filteredPoints = useMemo(() => {
     if (!selectedRoute) return points;
-    return points.filter(point => `${point.source}-${point.route}` === selectedRoute);
+    return points.filter(point => routeKeyOf(point) === selectedRoute);
   }, [points, selectedRoute]);
 
   // The selected route's stops in driving order, and where the truck is by the timetable
@@ -395,7 +396,7 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
   const hasLiveForPoint = (point: UnifiedTrashCollectionPoint): boolean => {
     const feed = liveFeedFor(point.source);
     if (!feed) return false;
-    const stops = routesByKey.get(`${point.source}-${point.route}`) ?? [point];
+    const stops = routesByKey.get(routeKeyOf(point)) ?? [point];
     return findRouteTruck(stops, feed.trucks, null) !== null;
   };
 
@@ -515,7 +516,7 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
     type: 'FeatureCollection' as const,
     features: filteredPoints.map((point) => {
       const timeStatus = getPointStatus(point, clock);
-      const isInSelectedRoute = !selectedRoute || `${point.source}-${point.route}` === selectedRoute;
+      const isInSelectedRoute = !selectedRoute || routeKeyOf(point) === selectedRoute;
       const isStarred = starredPointIds.includes(point.id);
       return {
         type: 'Feature' as const,

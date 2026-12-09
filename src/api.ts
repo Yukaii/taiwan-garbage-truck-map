@@ -182,12 +182,21 @@ export function compareRouteOrder(a: UnifiedTrashCollectionPoint, b: UnifiedTras
   return parseTimeToMinutes(a.arrivalTime) - parseTimeToMinutes(b.arrivalTime);
 }
 
+/**
+ * Which route a stop belongs to. Route names aren't unique everywhere: New Taipei reuses 路線1,
+ * 路線3下午 and so on in up to five districts, one truck each, so a stop's truck (`vehicleKey`)
+ * is part of the key when the city has one. Same rule as the MCP's `sameRoutePoints`.
+ */
+export function routeKeyOf(point: UnifiedTrashCollectionPoint): string {
+  return point.vehicleKey ? `${point.source}-${point.route}#${point.vehicleKey}` : `${point.source}-${point.route}`;
+}
+
 // Group points into routes and sort by sequence
 export function groupPointsIntoRoutes(points: UnifiedTrashCollectionPoint[]): Map<string, UnifiedTrashCollectionPoint[]> {
   const routeMap = new Map<string, UnifiedTrashCollectionPoint[]>();
 
   points.forEach(point => {
-    const routeKey = `${point.source}-${point.route}`;
+    const routeKey = routeKeyOf(point);
     if (!routeMap.has(routeKey)) {
       routeMap.set(routeKey, []);
     }

@@ -27,20 +27,22 @@ export function useRouteGeometry(routePoints: UnifiedTrashCollectionPoint[], ena
   // array: loading a neighbouring city replaces every point object and must not refetch.
   const first = routePoints[0];
   const carSeqs = [...new Set(routePoints.map(point => point.carSeq).filter((seq): seq is string => !!seq))].sort();
-  const routeKey = enabled && first ? JSON.stringify([first.source, first.route, carSeqs]) : null;
+  const routeKey = enabled && first ? JSON.stringify([first.source, first.route, carSeqs, first.vehicleKey ?? '']) : null;
 
   useEffect(() => {
     setGeometry(null);
     if (!routeKey) return;
-    const [source, route, seqs] = JSON.parse(routeKey) as [City, string, string[]];
+    const [source, route, seqs, vehicleKey] = JSON.parse(routeKey) as [City, string, string[], string];
 
     let cancelled = false;
     (async () => {
       const cityMetadata = (await loadRouteMetadata())?.[source];
       if (!cityMetadata) return;
 
+      // A truck's own line (`#<vehicleKey>`, New Taipei: its names repeat across districts),
+      // else the route's line per car (scripts/generate-route-metadata.js)
       const lines = seqs
-        .map(carSeq => ({ carSeq, id: cityMetadata[`${route}|${carSeq}`] }))
+        .map(carSeq => ({ carSeq, id: (vehicleKey && cityMetadata[`#${vehicleKey}`]) || cityMetadata[`${route}|${carSeq}`] }))
         .filter((line): line is { carSeq: string; id: string } => !!line.id);
       const geometries = await Promise.all(lines.map(line => fetchRouteGeometry(source, line.id)));
 
