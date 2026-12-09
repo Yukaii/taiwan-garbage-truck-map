@@ -70,6 +70,24 @@ else
   echo "📍 Hsinchu City... (not yet on data branch, skipping)"
 fi
 
+# Dump Tainan City data (optional until initial data refresh is published to data branch)
+if git cat-file -e data:tainan-trash-collection-points.json 2>/dev/null; then
+  echo "📍 Tainan City..."
+  git show data:tainan-trash-collection-points.json > public/tainan-trash-collection-points.json
+  echo "   ✓ $(jq 'length' public/tainan-trash-collection-points.json) records ($(du -h public/tainan-trash-collection-points.json | cut -f1))"
+else
+  echo "📍 Tainan City... (not yet on data branch, skipping)"
+fi
+
+# Dump Yilan County data (optional until initial data refresh is published to data branch)
+if git cat-file -e data:yilan-trash-collection-points.json 2>/dev/null; then
+  echo "📍 Yilan County..."
+  git show data:yilan-trash-collection-points.json > public/yilan-trash-collection-points.json
+  echo "   ✓ $(jq 'length' public/yilan-trash-collection-points.json) records ($(du -h public/yilan-trash-collection-points.json | cut -f1))"
+else
+  echo "📍 Yilan County... (not yet on data branch, skipping)"
+fi
+
 # Dump Taichung City data
 echo "📍 Taichung City..."
 git show data:taichung-trash-collection-points.json > public/taichung-trash-collection-points.json
@@ -154,7 +172,8 @@ else
                 "keelung:keelung-trash-collection-points.json" "taoyuan:taoyuan-trash-collection-points.json" \
                 "hsinchu:hsinchu-trash-collection-points.json" "taichung:taichung-trash-collection-points.json" \
                 "kaohsiung:kaohsiung-trash-collection-points.json" "changhua:changhua-trash-collection-points.json" \
-                "yunlin:yunlin-trash-collection-points.json"; do
+                "yunlin:yunlin-trash-collection-points.json" "tainan:tainan-trash-collection-points.json" \
+                "yilan:yilan-trash-collection-points.json"; do
       city="${pair%%:*}"; file="${pair#*:}"
       date=$(git log -1 --format=%cI data -- "$file")
       if [ -n "$date" ]; then printf '%s  "%s": { "updatedAt": "%s" }' "$sep" "$city" "$date"; sep=$',\n'; fi

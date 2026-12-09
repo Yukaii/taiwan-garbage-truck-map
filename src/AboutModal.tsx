@@ -34,7 +34,9 @@ const SOURCE_LINKS: { city: City; href: string }[] = [
   { city: 'taoyuan', href: 'https://route.tyoem.gov.tw/' },
   { city: 'hsinchu', href: 'https://7966.hccg.gov.tw/' },
   { city: 'taichung', href: 'https://data.gov.tw/dataset/84004' },
+  { city: 'tainan', href: 'https://data.tainan.gov.tw/DataSet/Detail/57aaa860-bb03-43c2-a797-73971d6cc73d' },
   { city: 'kaohsiung', href: 'https://data.kcg.gov.tw/' },
+  { city: 'yilan', href: 'https://data.gov.tw/dataset/128901' },
   { city: 'changhua', href: 'https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE' },
   { city: 'yunlin', href: 'https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE' },
 ];

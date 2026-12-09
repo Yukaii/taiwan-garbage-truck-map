@@ -2,7 +2,7 @@
 
 [garbage.yukai.dev](https://garbage.yukai.dev) · [MCP](https://mcp.garbage.yukai.dev) · [繁體中文](README.md)
 
-Map of garbage and recycling truck stops, routes, and arrival times in Taiwan. Covers Taipei, New Taipei, Keelung, Taoyuan, Hsinchu City, Taichung, Kaohsiung, Changhua, and Yunlin. Installable as a PWA with offline schedule support.
+Map of garbage and recycling truck stops, routes, and arrival times in Taiwan. Covers Taipei, New Taipei, Keelung, Taoyuan, Hsinchu City, Taichung, Tainan, Kaohsiung, Yilan, Changhua, and Yunlin. Installable as a PWA with offline schedule support.
 
 ![Map of garbage truck stops in central Taipei](docs/screenshot.png)
 
@@ -25,7 +25,9 @@ Map of garbage and recycling truck stops, routes, and arrival times in Taiwan. C
 | Taoyuan | [Taoyuan Route Query System](https://route.tyoem.gov.tw/) | Garbage / Recycling / Food scraps | - |
 | Hsinchu City | [Hsinchu City Environmental Protection Bureau](https://7966.hccg.gov.tw/) | Garbage / Recycling / Food scraps | - |
 | Taichung | [Taichung Open Data](https://data.gov.tw/dataset/84004) (TGOS geocoded) | Garbage / Recycling | Yes |
+| Tainan | [Tainan Open Data](https://data.tainan.gov.tw/DataSet/Detail/57aaa860-bb03-43c2-a797-73971d6cc73d) | Garbage / Recycling | - |
 | Kaohsiung | [Kaohsiung Open Data](https://data.kcg.gov.tw) (TGOS geocoded) | Off Wed & Sun | - |
+| Yilan | [Yilan EPB open data](https://data.gov.tw/dataset/128901) | Garbage / Recycling (same run) | - |
 | Changhua | [MOENV National Route Query](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE) (TGOS geocoded) | Garbage / Recycling / Food scraps | - |
 | Yunlin | [MOENV National Route Query](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE) (TGOS geocoded) | Garbage / Recycling / Food scraps | - |
 
