@@ -24,12 +24,14 @@ export class TaichungAdapter extends CityDataAdapter<TaichungTrashCollectionPoin
   readonly dataUrl = '/taichung-trash-collection-points.json';
   readonly dataType = 'static' as const;
 
-  // Taichung city boundaries (extracted from Taiwan TopoJSON)
+  // The whole municipality, coast (梧棲/清水/大安) and mountains (和平) included. The earlier box
+  // covered only the old city core and hid ~7,400 coastal visits from the map and MCP nearby search.
+  // scripts/data/update.ts rejects a refresh with stops outside these bounds.
   readonly bounds = {
-    north: 24.3647,
-    south: 24.0097,
-    east: 121.1427,
-    west: 120.5608,
+    north: 24.45,
+    south: 23.99,
+    east: 121.46,
+    west: 120.45,
   };
 
   async fetchRawData(): Promise<TaichungTrashCollectionPoint[]> {

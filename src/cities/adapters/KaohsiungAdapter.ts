@@ -52,11 +52,11 @@ export class KaohsiungAdapter extends CityDataAdapter<KaohsiungTrashCollectionPo
   readonly dataUrl = '/kaohsiung-trash-collection-points.json';
   readonly dataType = 'static' as const;
 
-  // Kaohsiung city boundaries (extracted from Taiwan TopoJSON)
-  // Source: Taiwan.TopoJSON - counties.json (高雄市)
+  // Kaohsiung city boundaries (from Taiwan.TopoJSON counties.json, 高雄市), with the south
+  // edge moved to 22.46 so 林園's coastal stops (down to 22.477) load on the map.
   readonly bounds = {
     north: 23.421571,
-    south: 22.490566,
+    south: 22.46,
     east: 120.731426,
     west: 120.136817,
   };

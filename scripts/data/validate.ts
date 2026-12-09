@@ -1,7 +1,11 @@
+import type { CityBounds } from '../../src/cities/adapters/BaseAdapter';
 import type { RecordView } from './sources';
 
 // Generous box around Taiwan's main island (Kinmen/Matsu are not served)
 const TAIWAN = { south: 21.8, north: 25.4, west: 119.9, east: 122.1 };
+
+const within = (r: RecordView, box: CityBounds) =>
+  r.lat >= box.south && r.lat <= box.north && r.lng >= box.west && r.lng <= box.east;
 
 export interface ValidationInput {
   records: RecordView[];
@@ -11,6 +15,11 @@ export interface ValidationInput {
   maxShrink?: number;
   /** Check that records carry an HHMM time (false for datasets without times). */
   checkTimes?: boolean;
+  /**
+   * The city's registered map bounds. The app and the MCP only load a city whose bounds meet the
+   * viewport or search circle, so a stop outside them never shows up there.
+   */
+  bounds?: CityBounds;
 }
 
 /**
@@ -18,7 +27,7 @@ export interface ValidationInput {
  * a truncated download, or a schema change all show up as one of these.
  * Returns a list of problems; empty means OK.
  */
-export function validateRecords({ records, minRecords, previousCount, maxShrink = 0.2, checkTimes = true }: ValidationInput): string[] {
+export function validateRecords({ records, minRecords, previousCount, maxShrink = 0.2, checkTimes = true, bounds }: ValidationInput): string[] {
   const problems: string[] = [];
   const n = records.length;
 
@@ -30,10 +39,17 @@ export function validateRecords({ records, minRecords, previousCount, maxShrink 
   if (n === 0) return problems;
 
   const share = (count: number) => count / n;
-  const badCoords = records.filter(
-    r => !(r.lat >= TAIWAN.south && r.lat <= TAIWAN.north && r.lng >= TAIWAN.west && r.lng <= TAIWAN.east),
-  ).length;
+  const badCoords = records.filter(r => !within(r, TAIWAN)).length;
   if (share(badCoords) > 0.02) problems.push(`${badCoords} records have missing or out-of-Taiwan coordinates`);
+
+  if (bounds) {
+    const inTaiwan = n - badCoords;
+    const outside = records.filter(r => within(r, TAIWAN) && !within(r, bounds)).length;
+    // A stray geocode or two is tolerated; a whole district outside means the bounds are wrong.
+    if (inTaiwan > 0 && outside / inTaiwan > 0.002) {
+      problems.push(`${outside} records lie outside the city's map bounds; widen \`bounds\` in its adapter`);
+    }
+  }
 
   const badTimes = checkTimes ? records.filter(r => !/^([01]?\d|2[0-4])[0-5]\d$/.test(r.time)).length : 0;
   if (share(badTimes) > 0.02) problems.push(`${badTimes} records have no valid HHMM time`);

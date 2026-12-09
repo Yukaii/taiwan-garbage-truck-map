@@ -17,6 +17,7 @@ import { $ } from 'bun';
 import { mkdir } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { SOURCES, type GeocodeLookup, type Source } from './sources';
+import { cityRegistry } from '../../src/cities/cityRegistry';
 import { validateRecords } from './validate';
 
 const { positionals, values } = parseArgs({
@@ -64,6 +65,7 @@ const problems = validateRecords({
   records: result.records,
   minRecords: source.minRecords,
   checkTimes: source.hasTimes !== false,
+  bounds: cityRegistry.getCityBounds(source.city === 'taipei-bins' ? 'taipei' : source.city),
   previousCount: values['allow-shrink'] ? undefined : previousCount,
 });
 

@@ -20,7 +20,11 @@ function generateRouteMetadata(city) {
     const data = JSON.parse(fs.readFileSync(`${routesDir}/${file}`, 'utf8'));
     const props = data.features[0].properties;
     
-    const key = `${props.route_name}|${props.car_seq}`;
+    // New Taipei's inputs are per truck (lineid) and its route names repeat across districts,
+    // so they are keyed by the truck: `#<lineid>`, matching the stop's vehicleKey
+    // (src/hooks/useRouteGeometry.ts). Other cities: `<route>|<car>`.
+    const key = props.lineid ? `#${props.lineid}` : `${props.route_name}|${props.car_seq}`;
+    if (key.includes('undefined')) throw new Error(`${file}: no route_name/car_seq or lineid`);
     metadata[key] = props.routeId;
   });
   

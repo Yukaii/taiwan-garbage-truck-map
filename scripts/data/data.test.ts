@@ -104,6 +104,15 @@ describe('validateRecords', () => {
     const records = good(100).map((r, i) => (i < 10 ? { ...r, lat: 0, time: 'xx' } : r));
     expect(validateRecords({ records, minRecords: 50 })).toHaveLength(2);
   });
+
+  test('rejects a refresh with stops outside the city map bounds', () => {
+    const bounds = { north: 25.2, south: 25.0, east: 121.6, west: 121.4 };
+    expect(validateRecords({ records: good(1000), minRecords: 50, bounds })).toEqual([]);
+    const stray = good(1000).map((r, i) => (i < 1 ? { ...r, lat: 24.5 } : r));
+    expect(validateRecords({ records: stray, minRecords: 50, bounds })).toEqual([]);
+    const district = good(1000).map((r, i) => (i < 50 ? { ...r, lat: 24.5 } : r));
+    expect(validateRecords({ records: district, minRecords: 50, bounds })[0]).toContain('50 records lie outside');
+  });
 });
 
 describe('hwms helpers', () => {

@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - "scripts/build-routes-valhalla.js"
+      - "scripts/generate-route-metadata.js"
       - ".github/workflows/build-routes-valhalla.yml"
       - "docs/valhalla-offline-routing.md"
 
