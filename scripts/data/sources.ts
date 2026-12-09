@@ -233,7 +233,10 @@ const hsinchu: Source = {
 
 // The dataset moved off datacenter.taichung.gov.tw (that host no longer resolves).
 // Listing: https://data.gov.tw/dataset/84004
-const TAICHUNG_API = 'https://newdatacenter.taichung.gov.tw/api/v1/no-auth/resource.download?rid=68d1a87f-7baa-4b50-8408-c36a3a7eda68';
+export const TAICHUNG_API = 'https://newdatacenter.taichung.gov.tw/api/v1/no-auth/resource.download?rid=68d1a87f-7baa-4b50-8408-c36a3a7eda68';
+// Since Dec 2026 newdatacenter.taichung.gov.tw also only answers Taiwan networks (like Kaohsiung's
+// portal), so CI downloads it on the Taiwan runner and points this at the file (file://...).
+const taichungUrl = () => process.env.TAICHUNG_SOURCE_URL || TAICHUNG_API;
 
 type TaichungRecord = Record<string, string | undefined> & {
   area: string;
@@ -304,7 +307,7 @@ const taichung: Source = {
   file: 'taichung-trash-collection-points.json',
   minRecords: 50_000,
   async fetch({ loadGeocodes }) {
-    const records = await fetchJson<TaichungRecord[]>(TAICHUNG_API);
+    const records = await fetchJson<TaichungRecord[]>(taichungUrl());
     if (!Array.isArray(records)) throw new Error('Taichung response is not an array');
     const geocodes = await loadGeocodes('taichung');
     const { rows, missing } = expandTaichung(records, geocodes);
