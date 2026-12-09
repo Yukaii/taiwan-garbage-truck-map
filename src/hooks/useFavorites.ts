@@ -2,27 +2,33 @@ import { useState, useEffect, useCallback } from 'react';
 
 const STORAGE_KEY = 'starredPoints';
 
+function readStarredPoints(): string[] {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    return stored ? JSON.parse(stored) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeStarredPoints(ids: string[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+  } catch (error) {
+    console.error('Failed to save starred points to localStorage:', error);
+  }
+}
+
 /**
  * Custom hook to manage starred/favorite points in localStorage
  * Provides persistent storage across browser sessions
  */
 export function useFavorites() {
-  const [starredPointIds, setStarredPointIds] = useState<string[]>(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      return stored ? JSON.parse(stored) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [starredPointIds, setStarredPointIds] = useState<string[]>(readStarredPoints);
 
   // Sync to localStorage whenever starredPointIds changes
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(starredPointIds));
-    } catch (error) {
-      console.error('Failed to save starred points to localStorage:', error);
-    }
+    writeStarredPoints(starredPointIds);
   }, [starredPointIds]);
 
   const toggleStar = useCallback((pointId: string) => {

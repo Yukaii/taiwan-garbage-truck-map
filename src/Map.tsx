@@ -42,7 +42,7 @@ import { TOAST_EVENT, type ToastDetail } from './utils/toast';
 import { canAddToCalendar } from './utils/calendar';
 import { AddToCalendarButton, AddToCalendarPanel } from './AddToCalendar';
 import { track } from './utils/analytics';
-import { setWorkerUrl } from 'maplibre-gl';
+import { setWorkerUrl, type ExpressionSpecification } from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Tooltip } from './Tooltip';
@@ -91,6 +91,7 @@ interface MapComponentProps {
   isStarredListOpen?: boolean;
   onCloseStarredList?: () => void;
   allPoints?: UnifiedTrashCollectionPoint[]; // All points for starred list lookup
+  loadedCities?: City[];
 }
 
 type MapStyleType = 'street' | 'satellite';
@@ -111,11 +112,16 @@ const BIN_ICON_ZOOM = 15;
 // First-time visitors at street level in Taipei are offered the (off by default) bin layer
 const BIN_DISCOVERY_ZOOM = 14;
 
-export default function MapComponent({ points, focusBounds = null, searchActive = false, focusPoint = null, searchResults = null, onCloseSearchResults, darkMode, onMapLoaded, selectedRoute, onRouteSelect, onViewportChange, clock, starredPointIds = [], onToggleStar, isStarredListOpen = false, onCloseStarredList, allPoints = [] }: MapComponentProps) {
+export default function MapComponent({ points, focusBounds = null, searchActive = false, focusPoint = null, searchResults = null, onCloseSearchResults, darkMode, onMapLoaded, selectedRoute, onRouteSelect, onViewportChange, clock, starredPointIds = [], onToggleStar, isStarredListOpen = false, onCloseStarredList, allPoints = [], loadedCities }: MapComponentProps) {
   const isDesktop = useIsDesktop();
   const { t, locale } = useI18n();
+  // Full loaded dataset (independent of search/time/starred filters) for route index, ID lookup and live feeds
+  const sourcePoints = allPoints.length > 0 ? allPoints : points;
   // Stop data in the visitor's language: English (en/ko) or Japanese kanji forms (ja)
-  const stopCities = useMemo(() => [...new Set(points.map(point => point.source as City))], [points]);
+  const stopCities = useMemo(
+    () => (loadedCities && loadedCities.length > 0 ? loadedCities : [...new Set(sourcePoints.map(point => point.source as City))]),
+    [loadedCities, sourcePoints],
+  );
   const stopText = useStopText(stopCities, locale);
   // Live GPS for the loaded cities that publish it (New Taipei, Taichung); everywhere else, and
   // whenever a feed is down, trucks are placed by the timetable and labelled as estimates
@@ -305,10 +311,12 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
     }
   }, [shareToast]);
 
-  // Compute starred points for the list view
+  // Compute starred points and route index from the full loaded dataset (not filtered `points`)
+  // so toggling stars, time filters, or typing in search never rebuilds the 30k+ Map or route index.
+  const starredSet = useMemo(() => new Set(starredPointIds), [starredPointIds]);
   const pointsById = useMemo(
-    () => new Map((allPoints.length > 0 ? allPoints : points).map(point => [point.id, point])),
-    [allPoints, points],
+    () => new Map(sourcePoints.map(point => [point.id, point])),
+    [sourcePoints],
   );
   const starredPoints = useMemo(
     () => starredPointIds.map(id => pointsById.get(id)).filter((p): p is UnifiedTrashCollectionPoint => p !== undefined),
@@ -316,7 +324,7 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
   );
 
   // Every route's ordered stops, so a stop can say where it sits and where the truck is
-  const routesByKey = useMemo(() => groupPointsIntoRoutes([...pointsById.values()]), [pointsById]);
+  const routesByKey = useMemo(() => groupPointsIntoRoutes(sourcePoints), [sourcePoints]);
   const routeContext = (point: UnifiedTrashCollectionPoint) => {
     const key = routeKeyOf(point);
     const stops = routesByKey.get(key) ?? [];
@@ -536,36 +544,23 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
     });
   }, [focusBounds?.id, isMapReady]);
 
-  // Convert points to GeoJSON with time status (memoized to prevent unnecessary re-renders)
+  // Convert points to GeoJSON with only the properties MapLibre reads (`id` and `timeStatus`).
+  // Starred styling is applied via paint expressions on `unclustered-point`, so starring a stop
+  // never rebuilds GeoJSON, structured-clones tens of thousands of features, or re-clusters them.
   const geojson = useMemo(() => ({
     type: 'FeatureCollection' as const,
-    features: filteredPoints.map((point) => {
-      const timeStatus = getPointStatus(point, clock);
-      const isInSelectedRoute = !selectedRoute || routeKeyOf(point) === selectedRoute;
-      const isStarred = starredPointIds.includes(point.id);
-      return {
-        type: 'Feature' as const,
-        geometry: {
-          type: 'Point' as const,
-          coordinates: [parseFloat(point.longitude), parseFloat(point.latitude)],
-        },
-        properties: {
-          id: point.id,
-          district: point.district,
-          village: point.village,
-          location: point.location,
-          route: point.route,
-          arrivalTime: point.arrivalTime,
-          departureTime: point.departureTime,
-          arrivalTimeFormatted: formatTime(point.arrivalTime),
-          departureTimeFormatted: formatTime(point.departureTime),
-          timeStatus: timeStatus,
-          isInSelectedRoute: isInSelectedRoute,
-          isStarred: isStarred,
-        },
-      };
-    }),
-  }), [filteredPoints, clock, selectedRoute, starredPointIds]);
+    features: filteredPoints.map((point) => ({
+      type: 'Feature' as const,
+      geometry: {
+        type: 'Point' as const,
+        coordinates: [parseFloat(point.longitude), parseFloat(point.latitude)],
+      },
+      properties: {
+        id: point.id,
+        timeStatus: getPointStatus(point, clock),
+      },
+    })),
+  }), [filteredPoints, clock]);
 
   // Create route line GeoJSON for selected route
   // Use Valhalla geometry if available, otherwise fall back to straight-line connection
@@ -651,50 +646,62 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
     },
   }), []);
 
-  // Color-code unclustered points by time status (memoized to prevent re-renders)
-  // Starred points get a gold/yellow stroke
-  const unclusteredPointLayer: LayerProps = useMemo(() => ({
-    id: 'unclustered-point',
-    type: 'circle',
-    source: 'trash-points',
-    filter: ['!', ['has', 'point_count']],
-    paint: {
-      'circle-color': [
-        'match',
-        ['get', 'timeStatus'],
-        'active', '#22c55e',    // Green for active
-        'upcoming', '#eab308',  // Yellow for upcoming
-        'past', '#a3a3a3',      // Gray for past
-        'off', '#d4d4d4',       // Light gray: not collected today
-        '#1a1a1a'               // Default black
-      ],
-      'circle-radius': [
-        'case',
-        ['get', 'isStarred'],
-        ['match', ['get', 'timeStatus'], 'active', 14, 10], // Larger for starred
-        ['match', ['get', 'timeStatus'], 'active', 12, 8]   // Normal size
-      ],
-      'circle-stroke-width': [
-        'case',
-        ['get', 'isStarred'],
-        4,                      // Thicker stroke for starred
-        ['match', ['get', 'timeStatus'], 'active', 3, 2] // Normal stroke
-      ],
-      'circle-stroke-color': [
-        'case',
-        ['get', 'isStarred'],
-        '#f59e0b',              // Gold/amber stroke for starred
-        ['match', ['get', 'timeStatus'], 'active', '#22c55e', '#fff'] // Normal colors
-      ],
-      'circle-opacity': [
-        'match',
-        ['get', 'timeStatus'],
-        'active', 0.9,          // More visible for active
-        'off', 0.45,            // Fade stops not collected today
-        0.8                     // Normal opacity
-      ],
-    },
-  }), []);
+  // Color-code unclustered points by time status; starred points get a gold/amber stroke via
+  // a paint expression so starring/unstarring updates paint properties without calling setData().
+  const unclusteredPointLayer: LayerProps = useMemo(() => {
+    const isStarredExpr: ExpressionSpecification | null =
+      starredPointIds.length > 0
+        ? ['in', ['get', 'id'], ['literal', starredPointIds]]
+        : null;
+    return {
+      id: 'unclustered-point',
+      type: 'circle',
+      source: 'trash-points',
+      filter: ['!', ['has', 'point_count']],
+      paint: {
+        'circle-color': [
+          'match',
+          ['get', 'timeStatus'],
+          'active', '#22c55e',    // Green for active
+          'upcoming', '#eab308',  // Yellow for upcoming
+          'past', '#a3a3a3',      // Gray for past
+          'off', '#d4d4d4',       // Light gray: not collected today
+          '#1a1a1a'               // Default black
+        ],
+        'circle-radius': isStarredExpr
+          ? [
+              'case',
+              isStarredExpr,
+              ['match', ['get', 'timeStatus'], 'active', 14, 10], // Larger for starred
+              ['match', ['get', 'timeStatus'], 'active', 12, 8]   // Normal size
+            ]
+          : ['match', ['get', 'timeStatus'], 'active', 12, 8],
+        'circle-stroke-width': isStarredExpr
+          ? [
+              'case',
+              isStarredExpr,
+              4,                      // Thicker stroke for starred
+              ['match', ['get', 'timeStatus'], 'active', 3, 2] // Normal stroke
+            ]
+          : ['match', ['get', 'timeStatus'], 'active', 3, 2],
+        'circle-stroke-color': isStarredExpr
+          ? [
+              'case',
+              isStarredExpr,
+              '#f59e0b',              // Gold/amber stroke for starred
+              ['match', ['get', 'timeStatus'], 'active', '#22c55e', '#fff'] // Normal colors
+            ]
+          : ['match', ['get', 'timeStatus'], 'active', '#22c55e', '#fff'],
+        'circle-opacity': [
+          'match',
+          ['get', 'timeStatus'],
+          'active', 0.9,          // More visible for active
+          'off', 0.45,            // Fade stops not collected today
+          0.8                     // Normal opacity
+        ],
+      },
+    };
+  }, [starredPointIds]);
 
   const [cursor, setCursor] = useState<string>('auto');
 
@@ -771,7 +778,7 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
 
     // Handle point click
     if (feature.layer.id === 'unclustered-point') {
-      const point = filteredPoints.find((p) => p.id === feature.properties.id);
+      const point = pointsById.get(feature.properties.id);
       if (point) {
         trackSelectPoint(point);
         setPopupInfo(point);
@@ -930,6 +937,9 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
 
   // Debounce timer for URL updates
   const urlUpdateTimerRef = useRef<NodeJS.Timeout | null>(null);
+  useEffect(() => () => {
+    if (urlUpdateTimerRef.current) clearTimeout(urlUpdateTimerRef.current);
+  }, []);
 
   /** Zoom and bounds into this component's state; returns them for the caller to pass on. */
   const readViewport = () => {
@@ -1010,8 +1020,7 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
         onMouseLeave={onMouseLeave}
         cursor={cursor}
         onLoad={handleMapLoad}
-        onMove={updateViewport}
-        onZoomEnd={updateViewport}
+        onMoveEnd={updateViewport}
       >
       <Source
         id="trash-points"
@@ -1171,7 +1180,7 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
           const passed = (isRouteOffToday && !liveStop) || isStopPassed(index, shownTruck);
           const isTruckHere = shownTruck?.status === 'active' && shownTruck.atStop && shownTruck.index === index;
           const isNext = shownTruck?.status === 'active' && !shownTruck.atStop && shownTruck.index === index;
-          const isStarred = starredPointIds.includes(point.id);
+          const isStarred = starredSet.has(point.id);
           return (
             <Marker
               key={point.id}
@@ -1259,7 +1268,7 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
         const statusColor = STATUS_COLORS[timeStatus];
         const todaysTypes = typesOn(popupInfo.schedule, clock.weekday);
         const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${popupInfo.latitude},${popupInfo.longitude}`;
-        const isPointStarred = starredPointIds.includes(popupInfo.id);
+        const isPointStarred = starredSet.has(popupInfo.id);
         const arrival = formatTime(popupInfo.arrivalTime);
         const departure = formatTime(popupInfo.departureTime);
         const route = routeContext(popupInfo);

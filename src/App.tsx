@@ -269,29 +269,29 @@ function App() {
   );
   const parsedQuery = useMemo(() => parseQuery(searchTerm), [searchTerm]);
   const searchResult = useMemo(
-    () =>
-      searchEntries
-        ? runSearch(searchEntries, parsedQuery)
-        : { matches: points.map((_, index) => index), broadened: false, searched: '' },
-    [searchEntries, parsedQuery, points],
+    () => (searchEntries ? runSearch(searchEntries, parsedQuery) : null),
+    [searchEntries, parsedQuery],
   );
   // Still fetching a city the query names (results would be missing, not absent)
   const searchWaiting =
     parsedQuery.cities.length > 0 &&
     !parsedQuery.cities.some(city => loadedCities.includes(city) || failedCities.includes(city));
 
+  // Gate the starred-ID dependency on showStarredOnly so starring/unstarring a stop while
+  // viewing all stops doesn't allocate a new points array and cascade into the map.
+  const activeStarredIds = showStarredOnly ? starredPointIds : null;
   const searchedPoints = useMemo(() => {
-    let filtered = searchResult.matches.map(index => points[index]!);
-    if (showStarredOnly) {
-      const starred = new Set(starredPointIds);
+    let filtered = searchResult ? searchResult.matches.map(index => points[index]!) : points;
+    if (activeStarredIds) {
+      const starred = new Set(activeStarredIds);
       filtered = filtered.filter(point => starred.has(point.id));
     }
     return filtered;
-  }, [points, searchResult, showStarredOnly, starredPointIds]);
+  }, [points, searchResult, activeStarredIds]);
 
   // While typing: the roads, villages, routes and districts among the matches, and the soonest stops
   const suggestions = useMemo<SuggestionData | null>(() => {
-    if (!searchTerm.trim() || searchWaiting || !dataLoaded) return null;
+    if (!searchResult || !searchTerm.trim() || searchWaiting || !dataLoaded) return null;
     const matches = searchResult.matches.map(index => points[index]!);
     return {
       groups: buildSuggestions(matches, suggestionWords(parsedQuery, searchResult.searched), searchTerm),
@@ -353,7 +353,7 @@ function App() {
 
   // The list shows once there's something in it; until then (loading, nothing found) the pill speaks
   const resultsPanel =
-    resultsOpen && searchTerm.trim() && dataLoaded && !searchWaiting && searchedPoints.length > 0
+    resultsOpen && searchResult && searchTerm.trim() && dataLoaded && !searchWaiting && searchedPoints.length > 0
       ? {
           title: searchResult.broadened ? searchResult.searched : searchTerm.trim(),
           broadened: searchResult.broadened,
@@ -391,7 +391,7 @@ function App() {
         suggestions={suggestions}
         onPickSuggestion={pickSuggestion}
         onPickStop={pickStop}
-        searchSummary={searchTerm.trim() && !searchWaiting && dataLoaded ? { term: searchTerm.trim(), results: searchResult.matches.length, broadened: searchResult.broadened } : null}
+        searchSummary={searchResult && searchTerm.trim() && !searchWaiting && dataLoaded ? { term: searchTerm.trim(), results: searchResult.matches.length, broadened: searchResult.broadened } : null}
         onSearchChange={changeSearch}
         onMenuClick={() => setIsMenuOpen(!isMenuOpen)}
       />
@@ -469,6 +469,7 @@ function App() {
                   isStarredListOpen={isStarredListOpen}
                   onCloseStarredList={() => setIsStarredListOpen(false)}
                   allPoints={points}
+                  loadedCities={loadedCities}
                 />
               </Suspense>
               {/* What the search found (or why not); hidden in the route view, which shows every stop */}
@@ -478,7 +479,7 @@ function App() {
                   searching={!dataLoaded || searchWaiting}
                   total={searchedPoints.length}
                   visible={filteredPoints.length}
-                  broadened={searchResult.broadened ? searchResult.searched : null}
+                  broadened={searchResult?.broadened ? searchResult.searched : null}
                   onShow={showResults}
                   onClear={() => setSearchTerm('')}
                   belowBanner={failedCities.length > 0 && dataLoaded}
