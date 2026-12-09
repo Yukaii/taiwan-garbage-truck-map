@@ -1,6 +1,6 @@
 # Taipei Trash Collection Map
 
-Static React + Vite + MapLibre PWA showing garbage-truck collection points for all 22 Taiwan cities and counties and counties (see Cities below). Hosted on **GitHub Pages** at https://garbage.yukai.dev (see `.github/workflows/deploy.yml`). Data lives on the orphan `data` branch (city files, `meta.json`, `geocode/` caches, `migrations/` ID maps); `main` holds code only. `bun run dump-data` copies what the site needs into `public/` at build time.
+Static React + Vite + MapLibre PWA showing garbage-truck collection points for all 22 Taiwan cities and counties (see Cities below). Hosted on **GitHub Pages** at https://garbage.yukai.dev (see `.github/workflows/deploy.yml`). Data lives on the orphan `data` branch (city files, `meta.json`, `geocode/` caches, `migrations/` ID maps); `main` holds code only. `bun run dump-data` copies what the site needs into `public/` at build time.
 
 ## Commands
 
