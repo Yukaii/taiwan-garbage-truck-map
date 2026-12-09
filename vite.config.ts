@@ -135,7 +135,7 @@ export default defineConfig({
           /^\/live(?:\/|$)/,
           /^\/bins(?:\/|$)/,
           /^\/dropoff(?:\/|$)/,
-          /^\/(?:taipei|new-taipei|keelung|taoyuan|hsinchu|taichung|tainan|kaohsiung|yilan|changhua|yunlin)(?:\/|$)/,
+          /^\/(?:taipei|new-taipei|keelung|taoyuan|hsinchu|taichung|tainan|kaohsiung|yilan|changhua|yunlin|hsinchu-county|miaoli|nantou|chiayi-city|chiayi-county|pingtung|hualien|taitung|penghu|kinmen|lienchiang)(?:\/|$)/,
         ],
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
         globIgnores: ['**/logo.svg'],

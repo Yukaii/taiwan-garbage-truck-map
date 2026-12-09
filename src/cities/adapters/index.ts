@@ -14,3 +14,4 @@ export { KaohsiungAdapter } from './KaohsiungAdapter';
 export { YilanAdapter } from './YilanAdapter';
 export { ChanghuaAdapter } from './ChanghuaAdapter';
 export { YunlinAdapter } from './YunlinAdapter';
+export { HWMS_COUNTY_ADAPTERS } from './HwmsCountyAdapters';

@@ -2,10 +2,16 @@
  * Process TGOS batch geocoding results and generate final geocoded data
  *
  * Input: TGOS geocoded CSV file (with Response_X and Response_Y filled)
- * Output: data/taichung-geocoded.json
+ * Output: data/<city>-geocoded.json, merged into data/geocode/<city>.json
  *
- * Usage: bun scripts/geocoding/process-tgos-results.ts <tgos-results.csv>
+ * Usage: bun scripts/geocoding/process-tgos-results.ts [--city <city>] <tgos-results.csv>
  */
+
+import { type City, cityRegistry } from '../../src/cities/cityRegistry';
+import { HWMS_COUNTIES } from '../data/hwms';
+
+/** Cities geocoded with TGOS, longest first so 「chiayi-county」 isn't read as a shorter name. */
+const GEOCODED_CITIES = ['taichung', 'kaohsiung', ...Object.keys(HWMS_COUNTIES)].sort((a, b) => b.length - a.length);
 
 interface TGOSResult {
   id: string;
@@ -139,10 +145,12 @@ async function parseCSV(
  * Note: TWD97 and WGS84 are very close (< 1 meter difference in Taiwan),
  * so we treat TWD97 geodetic ≈ WGS84 geodetic
  */
-function convertTGOSToWGS84(x: number, y: number): { longitude: number; latitude: number } {
-  // Check if coordinates are already in WGS84 range
-  // WGS84 longitude: 120-122, latitude: 21-26 (Taiwan region)
-  if (x >= 120 && x <= 122 && y >= 21 && y <= 26) {
+/** Penghu, Kinmen and Matsu use TWD97's 119°E zone (EPSG:3825); Taiwan proper 121°E (EPSG:3826). */
+const ZONE_119_CITIES = new Set(['penghu', 'kinmen', 'lienchiang']);
+
+export function convertTGOSToWGS84(x: number, y: number, lon0 = 121.0): { longitude: number; latitude: number } {
+  // Already WGS84 degrees (longitude, latitude), including the outlying islands (Kinmen ~118.2°E, Matsu ~26.4°N)
+  if (x >= 117 && x <= 123 && y >= 21 && y <= 27) {
     // Already WGS84 (longitude, latitude) - no conversion needed
     return { longitude: x, latitude: y };
   }
@@ -165,7 +173,6 @@ function convertTGOSToWGS84(x: number, y: number): { longitude: number; latitude
   const e6 = e4 * e2;
 
   // TM2 projection parameters
-  const lon0 = 121.0; // Central meridian (121°E)
   const k0 = 0.9999; // Scale factor
   const dx = 250000; // False easting
   const dy = 0; // False northing
@@ -245,8 +252,13 @@ async function main() {
   const lower = inputPath.toLowerCase();
   const cityName =
     explicitCity ??
-    (['kaohsiung', 'changhua', 'yunlin', 'taichung'].find(c => lower.includes(c)) || 'taichung');
+    (GEOCODED_CITIES.find(c => lower.includes(c)) || 'taichung');
   console.log(`Detected city: ${cityName}`);
+  const registered = cityRegistry.getCityIds().includes(cityName as City) ? cityRegistry.getCityBounds(cityName as City) : null;
+  const PAD = 0.02;
+  const bounds = registered
+    ? { north: registered.north + PAD, south: registered.south - PAD, east: registered.east + PAD, west: registered.west - PAD }
+    : { north: 26.5, south: 21.8, east: 122.1, west: 118.1 };
 
   try {
     const tgosToFull = new Map<string, string>();
@@ -259,7 +271,7 @@ async function main() {
         }
       }
     }
-    const preserveIdeographicComma = cityName === 'changhua' || cityName === 'yunlin';
+    const preserveIdeographicComma = cityName in HWMS_COUNTIES;
 
     console.log(`Reading TGOS results from: ${inputPath}`);
     const results = await parseCSV(inputPath, tgosToFull, preserveIdeographicComma);
@@ -291,10 +303,10 @@ async function main() {
         continue;
       }
 
-      const { longitude, latitude } = convertTGOSToWGS84(x, y);
+      const { longitude, latitude } = convertTGOSToWGS84(x, y, ZONE_119_CITIES.has(cityName) ? 119.0 : 121.0);
 
-      // Validate coordinates are within reasonable Taiwan bounds
-      if (longitude < 119.9 || longitude > 122.1 || latitude < 21 || latitude > 26) {
+      // Within the city (a little padded): TGOS sometimes matches a same-named road in another county
+      if (longitude < bounds.west || longitude > bounds.east || latitude < bounds.south || latitude > bounds.north) {
         failed.push({
           id: result.id,
           address: result.Address,

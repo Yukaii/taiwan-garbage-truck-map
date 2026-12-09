@@ -88,6 +88,17 @@ else
   echo "📍 Yilan County... (not yet on data branch, skipping)"
 fi
 
+# Counties from the Ministry of Environment's route portal (hwms.moenv.gov.tw + TGOS), each
+# optional until its first refresh is published to the data branch
+for county in hsinchu-county miaoli nantou chiayi-city chiayi-county pingtung hualien taitung penghu kinmen lienchiang; do
+  if git cat-file -e "data:$county-trash-collection-points.json" 2>/dev/null; then
+    git show "data:$county-trash-collection-points.json" > "public/$county-trash-collection-points.json"
+    echo "📍 $county: $(jq 'length' "public/$county-trash-collection-points.json") records"
+  else
+    echo "📍 $county... (not yet on data branch, skipping)"
+  fi
+done
+
 # Dump Taichung City data
 echo "📍 Taichung City..."
 git show data:taichung-trash-collection-points.json > public/taichung-trash-collection-points.json
@@ -173,7 +184,8 @@ else
                 "hsinchu:hsinchu-trash-collection-points.json" "taichung:taichung-trash-collection-points.json" \
                 "kaohsiung:kaohsiung-trash-collection-points.json" "changhua:changhua-trash-collection-points.json" \
                 "yunlin:yunlin-trash-collection-points.json" "tainan:tainan-trash-collection-points.json" \
-                "yilan:yilan-trash-collection-points.json"; do
+                "yilan:yilan-trash-collection-points.json" \
+                "hsinchu-county:hsinchu-county-trash-collection-points.json" "miaoli:miaoli-trash-collection-points.json" "nantou:nantou-trash-collection-points.json" "chiayi-city:chiayi-city-trash-collection-points.json" "chiayi-county:chiayi-county-trash-collection-points.json" "pingtung:pingtung-trash-collection-points.json" "hualien:hualien-trash-collection-points.json" "taitung:taitung-trash-collection-points.json" "penghu:penghu-trash-collection-points.json" "kinmen:kinmen-trash-collection-points.json" "lienchiang:lienchiang-trash-collection-points.json"; do
       city="${pair%%:*}"; file="${pair#*:}"
       date=$(git log -1 --format=%cI data -- "$file")
       if [ -n "$date" ]; then printf '%s  "%s": { "updatedAt": "%s" }' "$sep" "$city" "$date"; sep=$',\n'; fi

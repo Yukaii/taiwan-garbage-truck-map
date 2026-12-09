@@ -167,4 +167,7 @@ test('viewport and share helpers include keelung, taoyuan, hsinchu, changhua and
   expect(getCitiesInViewport({ north: 24.12, south: 24.02, east: 120.6, west: 120.48 }, 8)).toEqual([]);
   expect(getCityFromPointId('changhua-abc123')).toBe('changhua');
   expect(getCityFromPointId('yunlin-xyz789')).toBe('yunlin');
+  expect(getCityFromPointId('hsinchu-county-sabc')).toBe('hsinchu-county');
+  expect(getCityFromPointId('chiayi-city-sabc')).toBe('chiayi-city');
+  expect(getCityFromPointId('new-taipei-sabc')).toBe('new-taipei');
 });

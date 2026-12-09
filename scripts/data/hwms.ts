@@ -7,17 +7,39 @@
  * normalization and geocode cache keys stay identical.
  */
 
-import type { HwmsTrashCollectionPoint } from '../../src/types';
+import type { HwmsCityId, HwmsTrashCollectionPoint } from '../../src/types';
 
 export const HWMS_ROUTE_URL = 'https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE';
 export const HWMS_DETAIL_BASE = 'https://hwms.moenv.gov.tw';
 
+/** County codes in hwms.moenv.gov.tw's search form; `name` is how addresses (and TGOS) write the county. */
 export const HWMS_COUNTIES = {
   changhua: { code: 'N', name: '彰化縣' },
   yunlin: { code: 'P', name: '雲林縣' },
-} as const;
+  'hsinchu-county': { code: 'J', name: '新竹縣' },
+  miaoli: { code: 'K', name: '苗栗縣' },
+  nantou: { code: 'M', name: '南投縣' },
+  'chiayi-city': { code: 'I', name: '嘉義市' },
+  'chiayi-county': { code: 'Q', name: '嘉義縣' },
+  pingtung: { code: 'T', name: '屏東縣' },
+  hualien: { code: 'U', name: '花蓮縣' },
+  taitung: { code: 'V', name: '臺東縣' },
+  penghu: { code: 'X', name: '澎湖縣' },
+  kinmen: { code: 'W', name: '金門縣' },
+  lienchiang: { code: 'Z', name: '連江縣' },
+} as const satisfies Record<HwmsCityId, { code: string; name: string }>;
 
 export type HwmsCity = keyof typeof HWMS_COUNTIES;
+
+/**
+ * The township a stop is in. Chiayi City has no townships and HWMS files every route under
+ * 「嘉義市環保局」: those stops get no district in the geocoding query and the city's name as district.
+ */
+export function hwmsDistrict(countyName: string, district: string): { query: string; display: string } {
+  const trimmed = district.trim();
+  if (!trimmed || /(?:環保局|清潔隊)$/.test(trimmed)) return { query: '', display: countyName.replace(/^臺/, '台') };
+  return { query: trimmed, display: trimmed };
+}
 
 export interface HwmsRawRoute {
   dbid: string;
@@ -144,17 +166,21 @@ export function buildHwmsGeocodeQuery(countyName: string, district: string, rawL
     cleaned = cleaned.replace(/[（(][^）)]*[）)]/g, '').trim();
   }
 
+  // 「台東縣…」 written for 「臺東縣」
+  const altCounty = countyName.replace(/^臺/, '台');
   cleaned = cleaned
     .replace(/^[\uff0c,\s]+|[\uff0c,\s]+$/g, '')
-    .replace(/^\d+\.\s*(?=彰化縣|雲林縣)/, '')
-    .replace(/^(?:\d{1,6}\s*)?(?:台灣|臺灣)\s*(?=彰化縣|雲林縣)/, '')
+    .replace(new RegExp(`^\\d+\\.\\s*(?=${countyName}|${altCounty})`), '')
+    .replace(new RegExp(`^(?:\\d{1,6}\\s*)?(?:台灣|臺灣)\\s*(?=${countyName}|${altCounty})`), '')
+    .replace(new RegExp(`^${altCounty}`), countyName)
     .trim();
   if (!cleaned) return '';
 
   // Avoid duplicating county/district if already embedded as a leading prefix or reverse-geocoded suffix
-  if (cleaned.startsWith(countyName) || cleaned.includes(`${district}${countyName}`)) {
-    return cleaned.replace(/^([彰化雲林]+[縣市][^\uff0c,\s]+)[\uff0c,]\s*/, '$1');
+  if (cleaned.startsWith(countyName) || (district && cleaned.includes(`${district}${countyName}`))) {
+    return cleaned.replace(new RegExp(`^(${countyName}[^\\uff0c,\\s]+)[\\uff0c,]\\s*`), '$1');
   }
+  if (!district) return `${countyName}${cleaned}`;
   if (cleaned.startsWith(district)) {
     return `${countyName}${cleaned.replace(new RegExp(`^(${district})[\uff0c,]\\s*`), '$1')}`;
   }
@@ -340,7 +366,8 @@ export function mergeHwmsStops(
     if (!arrivalTime) continue;
 
     const embedded = extractEmbeddedCoords(stop.location);
-    const query = buildHwmsGeocodeQuery(countyName, stop.district, stop.location);
+    const district = hwmsDistrict(countyName, stop.district);
+    const query = buildHwmsGeocodeQuery(countyName, district.query, stop.location);
     if (!query) continue;
 
     const cached = geocodes[query];
@@ -360,9 +387,9 @@ export function mergeHwmsStops(
     const foodscrapsDays = parseHwmsWeekdays(stop.foodscrapsDays);
 
     records.push({
-      district: stop.district,
+      district: district.display,
       routeSeq: stop.routeSeq || stop.dbid,
-      route: disambiguateRouteName(stop.district, stop.routeName),
+      route: district.query ? disambiguateRouteName(district.query, stop.routeName) : stop.routeName.trim() || district.display,
       seq: stop.seq,
       location: cleanLoc,
       arrivalTime,

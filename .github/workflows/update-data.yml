@@ -72,7 +72,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        city: [taipei, new-taipei, keelung, taoyuan, hsinchu, taichung, tainan, kaohsiung, yilan, changhua, yunlin, taipei-bins, taipei-dropoff]
+        city: [taipei, new-taipei, keelung, taoyuan, hsinchu, taichung, tainan, kaohsiung, yilan, changhua, yunlin, hsinchu-county, miaoli, nantou, chiayi-city, chiayi-county, pingtung, hualien, taitung, penghu, kinmen, lienchiang, taipei-bins, taipei-dropoff]
     steps:
       - uses: actions/checkout@v7
 

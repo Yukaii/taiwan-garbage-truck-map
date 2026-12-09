@@ -8,6 +8,7 @@
  *     tgos-results-batch1.csv \
  *     tgos-results-batch2.csv
  */
+import { HWMS_COUNTIES } from '../data/hwms';
 
 interface TGOSResult {
   id: string;
@@ -115,7 +116,7 @@ function detectCity(args: string[]): { cityName: string; files: string[] } {
   const first = (files[0] ?? '').toLowerCase();
   const cityName =
     explicitCity ??
-    (['kaohsiung', 'changhua', 'yunlin', 'taichung'].find(c => first.includes(c)) || 'taichung');
+    (['taichung', 'kaohsiung', ...Object.keys(HWMS_COUNTIES)].sort((a, b) => b.length - a.length).find(c => first.includes(c)) || 'taichung');
   return { cityName, files };
 }
 

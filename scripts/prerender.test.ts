@@ -220,10 +220,11 @@ test('homepage head names exactly the live-GPS cities as live', async () => {
   const [live, estimated] = description.split('即時 GPS');
   for (const cityId of ALL_CITIES) {
     const name = cityRegistry.getAdapter(cityId).displayName;
-    // Live cities come before "即時 GPS", every other city after it (labelled 班表預估)
+    // Live cities are named before "即時 GPS"; the rest are counted after it (labelled 班表預估)
     expect({ cityId, live: live.includes(name) }).toEqual({ cityId, live: isLiveCity(cityId) });
-    if (!isLiveCity(cityId)) expect({ cityId, estimated: estimated.includes(name) }).toEqual({ cityId, estimated: true });
   }
+  const estimatedCount = ALL_CITIES.filter(cityId => !isLiveCity(cityId)).length;
+  expect(estimated).toContain(`其他 ${estimatedCount} 個縣市依班表預估`);
   expect(html).toMatch(/<title>[^<]*即時動態[^<]*<\/title>/);
 });
 

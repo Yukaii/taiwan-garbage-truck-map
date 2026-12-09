@@ -4,7 +4,7 @@ import { registerTools } from './src/server';
 const mcp = createMcpHandler(registerTools, {
   serverInfo: { name: 'dev.yukai/taiwan-garbage-truck-map', version: '0.6.0' },
   instructions:
-    'Garbage-truck stops and schedules for 11 Taiwan cities (Taipei, New Taipei, Keelung, Taoyuan, Hsinchu City, Taichung, Tainan, Kaohsiung, Yilan, Changhua, Yunlin). ' +
+    'Garbage-truck stops and schedules for all 22 Taiwan cities and counties (Taipei, New Taipei, Taichung, Tainan, Kaohsiung and the rest, down to Penghu, Kinmen and Matsu; list_cities has the IDs). ' +
     'Use find_nearby_points with coordinates or search_points with a district/road name, then get_schedule for a route. ' +
     'Use get_live_trucks for real-time GPS (New Taipei, Taichung only) and find_street_bins for public trash cans (Taipei only). ' +
     'All times are Asia/Taipei.',

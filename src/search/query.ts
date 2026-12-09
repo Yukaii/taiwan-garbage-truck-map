@@ -33,6 +33,16 @@ const CITY_NAMES: [string, City][] = (
     ['宜蘭縣', 'yilan'], ['宜蘭', 'yilan'],
     ['彰化縣', 'changhua'], ['彰化', 'changhua'],
     ['雲林縣', 'yunlin'], ['雲林', 'yunlin'],
+    ['新竹縣', 'hsinchu-county'],
+    ['苗栗縣', 'miaoli'], ['苗栗', 'miaoli'],
+    ['南投縣', 'nantou'], ['南投', 'nantou'],
+    ['嘉義市', 'chiayi-city'], ['嘉義縣', 'chiayi-county'],
+    ['屏東縣', 'pingtung'], ['屏東', 'pingtung'],
+    ['花蓮縣', 'hualien'], ['花蓮', 'hualien'],
+    ['台東縣', 'taitung'], ['台東', 'taitung'],
+    ['澎湖縣', 'penghu'], ['澎湖', 'penghu'],
+    ['金門縣', 'kinmen'], ['金門', 'kinmen'],
+    ['連江縣', 'lienchiang'], ['馬祖', 'lienchiang'],
   ] satisfies [string, City][]
 ).sort((a, b) => b[0].length - a[0].length);
 
