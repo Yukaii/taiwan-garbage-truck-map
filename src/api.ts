@@ -7,15 +7,33 @@
 import type { UnifiedTrashCollectionPoint, RouteGeometry, RouteManifest } from './types';
 import { cityRegistry, type City } from './cities/cityRegistry';
 import { servesOn } from './cities/schedule';
-import { taipeiClock, type TaipeiClock } from './utils/taipeiTime';
+import { taipeiClock, taipeiIsoWeekday, type TaipeiClock } from './utils/taipeiTime';
+
+// Each city's stops, kept for the session. The set of cities in view changes as the map pans, and
+// re-parsing and re-mapping the ones that stay (New Taipei: ~27k stops) blocked the main thread
+// each time; keeping the same point objects also lets per-stop work (the search index) be reused.
+// Taichung's map data is today's stops only, so its entry is per Taiwan weekday (as App's loadKey).
+const cityCache = new Map<string, Promise<UnifiedTrashCollectionPoint[]>>();
 
 /**
  * Fetch data for a specific city
  * Uses the city registry to dispatch to the appropriate adapter
  */
-export async function fetchTrashCollectionPoints(city: City): Promise<UnifiedTrashCollectionPoint[]> {
-  const adapter = cityRegistry.getAdapter(city);
-  return adapter.fetchData();
+export function fetchTrashCollectionPoints(city: City): Promise<UnifiedTrashCollectionPoint[]> {
+  const key = city === 'taichung' ? `${city}:${taipeiIsoWeekday()}` : city;
+  let request = cityCache.get(key);
+  if (!request) {
+    request = cityRegistry.getAdapter(city).fetchData();
+    cityCache.set(key, request);
+    // A failed load is not kept, so the retry button and the next pan fetch it again
+    request.catch(() => cityCache.delete(key));
+  }
+  return request;
+}
+
+/** Forget the cached cities (tests). */
+export function clearCityCache(): void {
+  cityCache.clear();
 }
 
 export interface MultiCityResult {
