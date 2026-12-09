@@ -87,7 +87,7 @@ export function PromoteCard() {
           <X className="h-4 w-4" />
         </button>
         <div className="mb-3 flex items-start gap-3">
-          <div className="rounded-lg bg-rose-500 p-2.5 text-white shadow-sm">
+          <div className="rounded-lg bg-brand p-2.5 text-brand-ink shadow-sm">
             <Heart className="h-5 w-5" />
           </div>
           <div className="flex-1 pr-6">

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- App icon source for scripts/generate-icons.ts. Full-bleed so it also works as a
+       maskable icon: everything that matters sits inside the central 80% safe circle. -->
+  <rect width="512" height="512" fill="#FFC400"/>
+  <g transform="translate(0 14)" fill="#141414">
+    <!-- eighth note: the melody the trucks play -->
+    <ellipse cx="282" cy="168" rx="27" ry="20" transform="rotate(-22 282 168)"/>
+    <path d="M296 84h14c4 26 42 34 32 78-6-22-18-32-32-34v40h-14z"/>
+    <!-- compactor body and cab -->
+    <path d="M216 222a22 22 0 0 1 22-22h118l56 52v78a22 22 0 0 1-22 22H216z"/>
+    <path d="M130 246h78v106h-92a16 16 0 0 1-16-16v-50z"/>
+    <rect x="196" y="318" width="32" height="34"/>
+    <!-- seam of the rear tailgate, what makes it a garbage truck and not a van -->
+    <path d="M318 214l52 48v62" fill="none" stroke="#FFC400" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- wheels, ringed in the background colour so they read apart from the body -->
+    <g stroke="#FFC400" stroke-width="12">
+      <circle cx="158" cy="360" r="40"/>
+      <circle cx="352" cy="360" r="40"/>
+    </g>
+  </g>
+  <g transform="translate(0 14)" fill="#FAFAF7">
+    <path d="M139 266h43a6 6 0 0 1 6 6v28h-66v-12z"/>
+    <circle cx="158" cy="360" r="14"/>
+    <circle cx="352" cy="360" r="14"/>
+  </g>
+</svg>
