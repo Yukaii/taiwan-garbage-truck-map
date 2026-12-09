@@ -1,129 +1,151 @@
 /**
- * Platform detection utilities for PWA installation
+ * Platform detection for the install prompt (src/InstallPrompt.tsx). Detection takes the user agent
+ * (and touch points) as arguments so it can be tested with real UA strings.
  */
+
+export type Browser = 'chrome' | 'firefox' | 'safari' | 'edge' | 'samsung' | 'other';
+/** Apps whose built-in browser can't install a PWA (and often blocks location). */
+export type InAppBrowser = 'line' | 'facebook' | 'instagram' | 'threads' | 'messenger' | 'wechat' | 'other';
 
 export interface PlatformInfo {
   isAndroid: boolean;
   isIOS: boolean;
   isStandalone: boolean;
   canInstall: boolean;
-  browser: 'chrome' | 'firefox' | 'safari' | 'edge' | 'samsung' | 'other';
+  browser: Browser;
+  /** Set inside an app's built-in browser (LINE, Facebook, Instagram…), where installing isn't possible. */
+  inApp: InAppBrowser | null;
 }
 
-/**
- * Detects if the user is on an Android device
- */
-export function isAndroid(): boolean {
-  return /Android/i.test(navigator.userAgent);
+export function isAndroidUA(ua: string): boolean {
+  return /Android/i.test(ua);
 }
 
-/**
- * Detects if the user is on an iOS device
- */
-export function isIOS(): boolean {
-  return /iPhone|iPad|iPod/i.test(navigator.userAgent);
+/** iPhone/iPod, and iPads, which since iPadOS 13 present as a Mac but have a touch screen. */
+export function isIOSUA(ua: string, maxTouchPoints = 0): boolean {
+  if (/iPhone|iPad|iPod/i.test(ua)) return true;
+  return /Macintosh/i.test(ua) && maxTouchPoints > 1;
 }
 
-/**
- * Detects if the app is running in standalone mode (already installed)
- */
-export function isStandalone(): boolean {
-  // Check for PWA standalone mode
-  if (window.matchMedia('(display-mode: standalone)').matches) {
-    return true;
-  }
-
-  // Check for iOS standalone
-  if ('standalone' in navigator && (navigator as any).standalone === true) {
-    return true;
-  }
-
-  return false;
-}
-
-/**
- * Detects the browser being used
- */
-export function detectBrowser(): PlatformInfo['browser'] {
-  const ua = navigator.userAgent.toLowerCase();
-
-  if (ua.includes('samsungbrowser')) return 'samsung';
-  if (ua.includes('edg')) return 'edge';
-  if (ua.includes('chrome')) return 'chrome';
-  if (ua.includes('firefox')) return 'firefox';
-  if (ua.includes('safari')) return 'safari';
-
+/** iOS browsers name themselves CriOS/FxiOS/EdgiOS; all of them are Safari underneath. */
+export function detectBrowserUA(ua: string): Browser {
+  const lower = ua.toLowerCase();
+  if (lower.includes('samsungbrowser')) return 'samsung';
+  if (lower.includes('edg')) return 'edge'; // Edg/, EdgA/, EdgiOS/
+  if (lower.includes('crios') || lower.includes('chrome')) return 'chrome';
+  if (lower.includes('fxios') || lower.includes('firefox')) return 'firefox';
+  if (lower.includes('safari')) return 'safari';
   return 'other';
 }
 
+export function detectInAppUA(ua: string): InAppBrowser | null {
+  if (/\bLine\//i.test(ua)) return 'line';
+  if (/Barcelona/i.test(ua)) return 'threads';
+  if (/Instagram/i.test(ua)) return 'instagram';
+  if (/FB_IAB\/MESSENGER|Messenger/i.test(ua)) return 'messenger';
+  if (/FBAN|FBAV|FB_IAB/i.test(ua)) return 'facebook';
+  if (/MicroMessenger/i.test(ua)) return 'wechat';
+  // Android WebViews mark themselves with "; wv)"
+  if (/; wv\)/.test(ua)) return 'other';
+  return null;
+}
+
 /**
- * Checks if the device/browser supports PWA installation
+ * Where installing is possible: Android Chrome/Edge/Samsung (the browser's own prompt) and iOS
+ * Safari, Chrome and Edge (Share → Add to Home Screen; iOS 16.4+ for the non-Safari ones).
  */
-export function canInstallPWA(): boolean {
-  // Already installed
-  if (isStandalone()) {
-    return false;
-  }
-
-  // iOS Safari supports manual installation
-  if (isIOS()) {
-    return true;
-  }
-
-  // Android browsers that support beforeinstallprompt
-  if (isAndroid()) {
-    const browser = detectBrowser();
-    return ['chrome', 'edge', 'samsung'].includes(browser);
-  }
-
+export function canInstallOn(info: Omit<PlatformInfo, 'canInstall'>): boolean {
+  if (info.isStandalone || info.inApp) return false;
+  if (info.isIOS) return ['safari', 'chrome', 'edge'].includes(info.browser);
+  if (info.isAndroid) return ['chrome', 'edge', 'samsung'].includes(info.browser);
   return false;
 }
 
-/**
- * Gets comprehensive platform information
- */
+/** Running from the home screen (Android display-mode, iOS navigator.standalone). */
+export function isStandalone(): boolean {
+  if (window.matchMedia('(display-mode: standalone)').matches) return true;
+  return 'standalone' in navigator && (navigator as Navigator & { standalone?: boolean }).standalone === true;
+}
+
 export function getPlatformInfo(): PlatformInfo {
-  return {
-    isAndroid: isAndroid(),
-    isIOS: isIOS(),
+  const ua = navigator.userAgent;
+  const info = {
+    isAndroid: isAndroidUA(ua),
+    isIOS: isIOSUA(ua, navigator.maxTouchPoints),
     isStandalone: isStandalone(),
-    canInstall: canInstallPWA(),
-    browser: detectBrowser(),
+    browser: detectBrowserUA(ua),
+    inApp: detectInAppUA(ua),
   };
+  return { ...info, canInstall: canInstallOn(info) };
 }
 
-/**
- * Checks if the user has previously dismissed the install prompt
- */
+// localStorage helpers: plain functions (not in hooks) so React Compiler can still compile callers,
+// and wrapped so private mode or a full quota never breaks the page
+
+function read(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function write(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Not remembered; the prompt may show again
+  }
+}
+
+/** Dismissed within the last 7 days (then it may show again). */
 export function hasUserDismissedInstallPrompt(): boolean {
-  const dismissed = localStorage.getItem('pwa-install-dismissed');
+  const dismissed = read('pwa-install-dismissed');
   if (!dismissed) return false;
-
-  const dismissedDate = new Date(dismissed);
-  const now = new Date();
-  const daysSinceDismissal = (now.getTime() - dismissedDate.getTime()) / (1000 * 60 * 60 * 24);
-
-  // Show again after 7 days
-  return daysSinceDismissal < 7;
+  const days = (Date.now() - new Date(dismissed).getTime()) / (1000 * 60 * 60 * 24);
+  return days < 7;
 }
 
-/**
- * Marks that the user has dismissed the install prompt
- */
 export function markInstallPromptDismissed(): void {
-  localStorage.setItem('pwa-install-dismissed', new Date().toISOString());
+  write('pwa-install-dismissed', new Date().toISOString());
 }
 
-/**
- * Checks if the user has installed the PWA
- */
+/** Set on Android's `appinstalled`, or when an iOS visitor says they added it ("我已加入"). */
 export function markPWAInstalled(): void {
-  localStorage.setItem('pwa-installed', 'true');
+  write('pwa-installed', 'true');
+}
+
+export function wasPWAInstalled(): boolean {
+  return read('pwa-installed') === 'true';
+}
+
+/** Which install card fits: the browser's prompt (Android), Share → Add to Home Screen steps (iOS), or "open in your browser" (in-app). */
+export type InstallMode = 'android' | 'ios' | 'inapp';
+
+export function installMode(info: PlatformInfo): InstallMode | null {
+  if (info.isStandalone) return null;
+  if (info.inApp && (info.isIOS || info.isAndroid)) return 'inapp';
+  if (!info.canInstall) return null;
+  return info.isIOS ? 'ios' : 'android';
+}
+
+/** Whether an install card may show this visit (the share card waits until it can't). */
+export function installCardEligible(info: PlatformInfo): boolean {
+  const mode = installMode(info);
+  if (!mode || hasUserDismissedInstallPrompt()) return false;
+  return mode === 'inapp' || !wasPWAInstalled();
 }
 
 /**
- * Checks if the PWA was previously installed
+ * The current page, made to leave the app's built-in browser: LINE honours `openExternalBrowser=1`;
+ * Android's other apps open an intent:// link in Chrome. Null on iOS outside LINE (copy the link).
  */
-export function wasPWAInstalled(): boolean {
-  return localStorage.getItem('pwa-installed') === 'true';
+export function externalBrowserUrl(info: PlatformInfo, href: string): string | null {
+  const url = new URL(href);
+  if (info.inApp === 'line') {
+    url.searchParams.set('openExternalBrowser', '1');
+    return url.toString();
+  }
+  if (info.isAndroid) return `intent://${url.host}${url.pathname}${url.search}#Intent;scheme=https;package=com.android.chrome;end`;
+  return null;
 }

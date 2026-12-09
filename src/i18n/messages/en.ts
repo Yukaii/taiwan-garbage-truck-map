@@ -103,6 +103,7 @@ export const en: Messages = {
     reportIssue: 'Report a problem',
     buyCoffee: 'Buy me a coffee',
     language: 'Language',
+    shareSite: 'Share with friends',
   },
 
   filter: {
@@ -254,12 +255,23 @@ export const en: Messages = {
     text: (pointName: string) => `Garbage truck stop: ${pointName}`,
     shared: 'Shared',
     cancelled: 'Sharing canceled',
+    siteTitle: 'Garbage Truck Map',
+    siteText: 'Where is the garbage truck right now? Check nearby truck times and live positions:',
+    siteCopied: 'Site link copied',
   },
 
   reload: {
     offlineReady: 'Ready for offline use: you can view stops without a connection.',
     updateAvailable: 'A new version is available. Reload to update.',
     updateNow: 'Update now',
+    close: 'Close',
+  },
+
+  promote: {
+    title: 'Finding this useful?',
+    body: 'Share it with family and neighbours so everyone knows when the truck comes.',
+    share: 'Share',
+    later: 'Not now',
     close: 'Close',
   },
 
@@ -274,6 +286,18 @@ export const en: Messages = {
     install: 'Install',
     later: 'Not now',
     supported: 'Works in Chrome, Edge and Samsung Internet on Android',
+    iosTitle: 'Add Garbage Truck Map to your Home Screen',
+    iosSubtitle: 'Opens like an app and works offline',
+    iosShare: (browser: string) => (browser === 'safari' ? 'Tap Share in Safari (in the toolbar, or under the ⋯ menu)' : 'Tap Share next to the address bar'),
+    iosAdd: 'Scroll down and tap “Add to Home Screen”',
+    iosConfirm: 'Tap “Add” in the top-right corner',
+    added: "I've added it",
+    inAppTitle: (app: string | null) => (app ? `Pages opened in ${app} are limited` : 'This in-app browser is limited'),
+    inAppBody: 'Open it in your browser for reliable location, saved stops and Add to Home Screen.',
+    openInBrowser: 'Open in browser',
+    inAppHint: 'Or tap ⋯ in the top-right and choose “Open in browser”',
+    copyLink: 'Copy link',
+    linkCopied: 'Copied. Paste it into Safari or Chrome',
   },
 
   about: {

@@ -109,6 +109,7 @@ export const zhTW = {
     reportIssue: '回報問題',
     buyCoffee: '請我喝咖啡',
     language: '語言',
+    shareSite: '分享給親友',
   },
 
   filter: {
@@ -264,12 +265,24 @@ export const zhTW = {
     text: (pointName: string) => `查看垃圾車停靠點：${pointName}`,
     shared: '已分享',
     cancelled: '已取消分享',
+    siteTitle: '垃圾車地圖',
+    siteText: '垃圾車現在到哪了？查附近垃圾車的時間和即時位置：',
+    siteCopied: '已複製網站連結',
   },
 
   reload: {
     offlineReady: '已完成離線快取，沒網路也能查詢站點！',
     updateAvailable: '有新版本可用，重新載入即可更新。',
     updateNow: '立即更新',
+    close: '關閉',
+  },
+
+  /** One-time card for returning visitors: share the site (src/PromoteCard.tsx) */
+  promote: {
+    title: '覺得好用嗎？',
+    body: '分享給家人和鄰居，大家都知道垃圾車幾點到。',
+    share: '分享給朋友',
+    later: '不用了',
     close: '關閉',
   },
 
@@ -284,6 +297,18 @@ export const zhTW = {
     install: '立即安裝',
     later: '稍後',
     supported: '支援 Android 版 Chrome、Edge 與 Samsung 瀏覽器',
+    iosTitle: '把垃圾車地圖加到主畫面',
+    iosSubtitle: '像 App 一樣一鍵開啟，沒網路也能查',
+    iosShare: (browser: string): string => (browser === 'safari' ? '點 Safari 的「分享」按鈕（在下方工具列，或「⋯」選單裡）' : '點網址列旁的「分享」按鈕'),
+    iosAdd: '往下滑，點「加入主畫面」',
+    iosConfirm: '點右上角的「新增」',
+    added: '我已加入',
+    inAppTitle: (app: string | null): string => (app ? `在 ${app} 裡開啟的網頁功能有限` : '內建瀏覽器的功能有限'),
+    inAppBody: '用瀏覽器開啟，定位、收藏站點和加到主畫面都更穩定。',
+    openInBrowser: '用瀏覽器開啟',
+    inAppHint: '或點右上角「⋯」，選「在瀏覽器中開啟」',
+    copyLink: '複製網址',
+    linkCopied: '已複製，貼到 Safari 或 Chrome 開啟',
   },
 
   about: {

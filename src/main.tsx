@@ -2,6 +2,9 @@ import { lazy, StrictMode, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { InstallPrompt } from './InstallPrompt';
+import { PromoteCard } from './PromoteCard';
+import { getPlatformInfo } from './utils/platform';
+import { recordVisit } from './utils/visits';
 import { migrateLegacyPointIds } from './utils/legacyPointIds';
 import { I18nProvider } from './i18n';
 
@@ -43,12 +46,14 @@ const root = document.getElementById('root');
 if (!root) throw new Error('Root element not found');
 
 function render() {
+  recordVisit(getPlatformInfo());
   createRoot(root!).render(
     <StrictMode>
       <I18nProvider>
         <App />
         <DeferredReloadPrompt />
         <InstallPrompt />
+        <PromoteCard />
       </I18nProvider>
     </StrictMode>
   );

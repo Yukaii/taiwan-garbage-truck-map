@@ -1,4 +1,7 @@
-import { Moon, Sun, Monitor, Info, Coffee, Sparkles, Languages, SunMoon } from 'lucide-react';
+import { Moon, Sun, Monitor, Info, Coffee, Sparkles, Languages, SunMoon, Share2 } from 'lucide-react';
+import { track } from './utils/analytics';
+import { shareSite } from './utils/share';
+import { showToast } from './utils/toast';
 
 // lucide-react 1.0 removed brand icons; this is GitHub's mark from Octicons (MIT)
 function GitHubMark({ className }: { className?: string }) {
@@ -81,10 +84,24 @@ export function Menu({
           {t.menu.learnAboutTrucks}
         </a>
 
+        <button
+          type="button"
+          onClick={async () => {
+            onClose();
+            const result = await shareSite(t.share);
+            if (result.success) track('share', { method: result.method === 'share' ? 'web_share' : result.method, content_type: 'site', source: 'menu' });
+            if (result.method !== 'share') showToast(result.message, result.success ? 'success' : 'error');
+          }}
+          className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+        >
+          <Share2 className="h-4 w-4 text-neutral-500 dark:text-neutral-400" aria-hidden="true" />
+          {t.menu.shareSite}
+        </button>
+
         <div className="my-1.5 h-px bg-neutral-200/80 dark:bg-neutral-800" />
 
         <a
-          href="https://github.com/yukaii/garbage/issues"
+          href="https://github.com/Yukaii/taiwan-garbage-truck-map/issues"
           target="_blank"
           rel="noopener noreferrer"
           className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"

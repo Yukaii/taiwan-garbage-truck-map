@@ -101,6 +101,7 @@ export const ko: Messages = {
     reportIssue: '문제 신고',
     buyCoffee: '커피 한 잔 사 주기',
     language: '언어',
+    shareSite: '친구에게 공유',
   },
 
   filter: {
@@ -251,12 +252,23 @@ export const ko: Messages = {
     text: (pointName: string) => `쓰레기차 정류장: ${pointName}`,
     shared: '공유했어요',
     cancelled: '공유를 취소했어요',
+    siteTitle: '쓰레기차 지도',
+    siteText: '쓰레기차 지금 어디 있지? 근처 쓰레기차 시간과 실시간 위치 확인:',
+    siteCopied: '사이트 링크를 복사했어요',
   },
 
   reload: {
     offlineReady: '오프라인 준비 완료! 인터넷 없이도 정류장을 볼 수 있어요.',
     updateAvailable: '새 버전이 있어요. 새로고침하면 업데이트돼요.',
     updateNow: '지금 업데이트',
+    close: '닫기',
+  },
+
+  promote: {
+    title: '유용하셨나요?',
+    body: '가족과 이웃에게 공유하고 쓰레기차 시간을 함께 확인하세요.',
+    share: '공유하기',
+    later: '괜찮아요',
     close: '닫기',
   },
 
@@ -271,6 +283,18 @@ export const ko: Messages = {
     install: '설치하기',
     later: '나중에',
     supported: 'Android Chrome, Edge, 삼성 인터넷 지원',
+    iosTitle: '쓰레기차 지도를 홈 화면에 추가',
+    iosSubtitle: '앱처럼 바로 열리고 오프라인에서도 사용할 수 있어요',
+    iosShare: (browser: string) => (browser === 'safari' ? 'Safari의 「공유」 버튼을 누르세요 (하단 도구 막대 또는 「⋯」 메뉴 안)' : '주소창 옆 「공유」 버튼을 누르세요'),
+    iosAdd: '아래로 스크롤해 「홈 화면에 추가」를 누르세요',
+    iosConfirm: '오른쪽 위 「추가」를 누르세요',
+    added: '추가했어요',
+    inAppTitle: (app: string | null) => (app ? `${app}에서 연 페이지는 기능이 제한돼요` : '앱 내 브라우저는 기능이 제한돼요'),
+    inAppBody: '브라우저로 열면 위치 확인, 즐겨찾기, 홈 화면 추가를 안정적으로 쓸 수 있어요.',
+    openInBrowser: '브라우저로 열기',
+    inAppHint: '또는 오른쪽 위 「⋯」에서 「브라우저로 열기」를 선택하세요',
+    copyLink: '링크 복사',
+    linkCopied: '복사했어요. Safari나 Chrome에 붙여 넣어 여세요',
   },
 
   about: {
