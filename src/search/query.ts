@@ -43,8 +43,8 @@ const CHINESE_DIGITS: Record<string, string> = { 一: '1', 二: '2', 三: '3', �
  */
 export function normalizeSearchText(text: string): string {
   return text
-    .replace(/[！-～]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
-    .replace(/　/g, ' ')
+    .replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+    .replace(/\u3000/g, ' ')
     .replace(/臺/g, '台')
     .replace(/([一二三四五六七八九十])段/g, (_, n: string) => `${CHINESE_DIGITS[n]}段`)
     .toLowerCase()
@@ -116,7 +116,7 @@ function stripDistrict(text: string, city?: City): { rest: string; district?: st
 export function parseQuery(raw: string): ParsedQuery {
   const text = normalizeSearchText(raw);
   // A leading postal code ("108 台北市…", "11449台北市…")
-  let rest = text.replace(/^\d{3,6}\s*(?=[一-鿿])/, '');
+  let rest = text.replace(/^\d{3,6}\s*(?=[\u4e00-\u9fff])/, '');
   const { rest: afterCity, city } = stripCity(rest);
   rest = afterCity;
   const { rest: afterDistrict, district } = stripDistrict(rest, city);

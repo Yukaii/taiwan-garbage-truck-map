@@ -25,6 +25,7 @@ import { nextServiceDay, typesOn } from './cities/schedule';
 import { useI18n } from './i18n';
 import type { City } from './cities/cityRegistry';
 import { useStopText } from './i18n/stopTranslations';
+import { SearchResults } from './SearchResults';
 import { StopTextLine } from './StopTextLine';
 import { localizeMapLabels } from './utils/mapLabels';
 import { Navigation, Route, X, Star, Share2, ChevronRight, Trash2 } from 'lucide-react';
@@ -66,6 +67,11 @@ interface MapComponentProps {
   focusBounds?: { bounds: [[number, number], [number, number]]; id: number } | null;
   /** A search is showing its status pill: hold back the one-time street-bins offer, which would cover it */
   searchActive?: boolean;
+  /** A stop picked from the search suggestions: fly to it and open its card each time `id` changes */
+  focusPoint?: { point: UnifiedTrashCollectionPoint; id: number } | null;
+  /** The search results list, when it's open */
+  searchResults?: { title: string; broadened: boolean; points: UnifiedTrashCollectionPoint[]; total: number } | null;
+  onCloseSearchResults?: () => void;
   darkMode: boolean;
   onMapLoaded?: () => void;
   selectedRoute?: string | null; // routeKey to highlight
@@ -100,7 +106,7 @@ const BIN_ICON_ZOOM = 15;
 // First-time visitors at street level in Taipei are offered the (off by default) bin layer
 const BIN_DISCOVERY_ZOOM = 14;
 
-export default function MapComponent({ points, focusBounds = null, searchActive = false, darkMode, onMapLoaded, selectedRoute, onRouteSelect, onViewportChange, clock, starredPointIds = [], onToggleStar, isStarredListOpen = false, onCloseStarredList, allPoints = [] }: MapComponentProps) {
+export default function MapComponent({ points, focusBounds = null, searchActive = false, focusPoint = null, searchResults = null, onCloseSearchResults, darkMode, onMapLoaded, selectedRoute, onRouteSelect, onViewportChange, clock, starredPointIds = [], onToggleStar, isStarredListOpen = false, onCloseStarredList, allPoints = [] }: MapComponentProps) {
   const isDesktop = useIsDesktop();
   const { t, locale } = useI18n();
   // Stop data in the visitor's language: English (en/ko) or Japanese kanji forms (ja)
@@ -204,6 +210,8 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
     );
   }, []);
 
+  const searchPanelOpen = searchResults !== null && !selectedRoute;
+
   // Fly to a point, then open its popup once the camera has (mostly) arrived
   const flyToPoint = useCallback((point: UnifiedTrashCollectionPoint, duration = 800) => {
     mapRef.current?.flyTo({
@@ -211,13 +219,14 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
       zoom: isDesktop ? MIN_LABEL_ZOOM_DESKTOP : MIN_LABEL_ZOOM_MOBILE,
       duration,
       essential: true,
-      // Mobile route view: drop the stop lower so its card fits between the route header and the stop sheet
-      offset: selectedRoute && !isDesktop ? [0, 80] : [0, 0],
+      // Mobile route view and search results: drop the stop lower so its card fits above the sheet
+      offset: isDesktop ? [0, 0] : selectedRoute ? [0, 80] : searchPanelOpen ? [0, 60] : [0, 0],
     });
     setTimeout(() => setPopupInfo(point), duration + 100);
     // The starred list covers the map on mobile
     if (!isDesktop && onCloseStarredList) onCloseStarredList();
-  }, [isDesktop, onCloseStarredList, selectedRoute]);
+  }, [isDesktop, onCloseStarredList, selectedRoute, searchPanelOpen]);
+
 
   // Handle shared point from URL
   useEffect(() => {
@@ -394,6 +403,14 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
     track('select_point', { city: point.source, has_live: hasLiveForPoint(point) });
   };
 
+  // A stop picked from the search suggestions (after trackSelectPoint: the compiler needs declaration order)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only a new pick (id) flies the map
+  useEffect(() => {
+    if (!focusPoint || !isMapReady) return;
+    trackSelectPoint(focusPoint.point);
+    flyToPoint(focusPoint.point);
+  }, [focusPoint?.id, isMapReady]);
+
   const openRoute = (routeKey: string, entry: 'popup' | 'route_list' | 'truck_marker') => {
     if (routeKey !== selectedRoute) {
       const city = routesByKey.get(routeKey)?.[0]?.source;
@@ -482,8 +499,12 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new request (id) moves the map, not a resize
   useEffect(() => {
     if (!focusBounds || !isMapReady || !mapRef.current) return;
+    // Keep the results clear of the list: the panel on the left (desktop) or the sheet below (mobile,
+    // which may not have reported its height yet on the first fit)
     mapRef.current.fitBounds(focusBounds.bounds, {
-      padding: isDesktop ? { top: 80, bottom: 60, left: 80, right: 80 } : { top: 70, bottom: 60, left: 40, right: 40 },
+      padding: isDesktop
+        ? { top: 80, bottom: 60, left: searchPanelOpen ? 400 : 80, right: 80 }
+        : { top: 70, bottom: searchPanelOpen ? Math.max(sheetHeight, 280) + 20 : 60, left: 40, right: 40 },
       maxZoom: 17,
       duration: 800,
     });
@@ -1500,6 +1521,30 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
         starredPointIds={starredPointIds}
         isDesktop={isDesktop}
         onClose={() => onRouteSelect(null)}
+        onStopClick={point => {
+          trackSelectPoint(point);
+          flyToPoint(point);
+        }}
+        onSheetHeightChange={setSheetHeight}
+      />
+    )}
+
+    {/* Search results: the route view takes this place while a route is open */}
+    {searchResults && !selectedRoute && onCloseSearchResults && (
+      <SearchResults
+        title={searchResults.title}
+        broadened={searchResults.broadened}
+        points={searchResults.points}
+        total={searchResults.total}
+        clock={clock}
+        starredPointIds={starredPointIds}
+        isDesktop={isDesktop}
+        getOrigin={() => {
+          if (userLocation) return { ...userLocation, fromUser: true };
+          const center = mapRef.current?.getCenter();
+          return center ? { lng: center.lng, lat: center.lat, fromUser: false } : null;
+        }}
+        onClose={onCloseSearchResults}
         onStopClick={point => {
           trackSelectPoint(point);
           flyToPoint(point);

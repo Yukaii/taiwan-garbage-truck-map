@@ -12,8 +12,9 @@ export const STATUS_COLORS: Record<PointStatus, string> = {
   off: '#a3a3a3',
 };
 
-/** Coloured dot plus status label; the dot pulses while the truck is at the stop. */
-export function StatusLabel({ status }: { status: PointStatus }) {
+/** Coloured dot plus status label; the dot pulses while the truck is at the stop. `dotOnly` drops the
+ *  label where the status is spelled out next to it. */
+export function StatusLabel({ status, dotOnly = false }: { status: PointStatus; dotOnly?: boolean }) {
   const { t } = useI18n();
   const color = STATUS_COLORS[status];
   return (
@@ -27,7 +28,7 @@ export function StatusLabel({ status }: { status: PointStatus }) {
         )}
         <span className="relative inline-flex h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
       </span>
-      <span>{t.status[status]}</span>
+      {!dotOnly && <span>{t.status[status]}</span>}
     </span>
   );
 }

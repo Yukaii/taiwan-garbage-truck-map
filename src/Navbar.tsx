@@ -5,6 +5,9 @@ import type { City } from './api';
 import { useState, useEffect, useRef } from 'react';
 import { useI18n } from './i18n';
 import { createSearchTracker, track, type SearchTracker } from './utils/analytics';
+import { SearchSuggestions, SUGGESTIONS_ID, optionId, suggestionOptions, type SuggestionData, type SuggestionOption } from './SearchSuggestions';
+import type { Suggestion } from './search/suggest';
+import type { UnifiedTrashCollectionPoint } from './types';
 
 interface NavbarProps {
   selectedCity: City;
@@ -15,6 +18,10 @@ interface NavbarProps {
   onSearchSubmit?: () => void;
   /** Results for the current term, sent with the analytics event (null while they're loading) */
   searchSummary?: { term: string; results: number; broadened: boolean } | null;
+  /** What to offer under the box while typing (null while the needed city loads) */
+  suggestions?: SuggestionData | null;
+  onPickSuggestion?: (suggestion: Suggestion) => void;
+  onPickStop?: (point: UnifiedTrashCollectionPoint) => void;
   onMenuClick: () => void;
   className?: string;
 }
@@ -26,6 +33,9 @@ export function Navbar({
   onSearchChange,
   onSearchSubmit,
   searchSummary = null,
+  suggestions = null,
+  onPickSuggestion,
+  onPickStop,
   onMenuClick,
   className = '',
 }: NavbarProps) {
@@ -35,7 +45,28 @@ export function Navbar({
   const initialSearchRef = useRef(searchTerm);
   const searchTrackerRef = useRef<SearchTracker | null>(null);
   const searchSummaryRef = useRef(searchSummary);
+  const [isFocused, setIsFocused] = useState(false);
+  // -1: nothing highlighted, so Enter shows every result
+  const [activeIndex, setActiveIndex] = useState(-1);
   const { t } = useI18n();
+  const options = suggestions ? suggestionOptions(suggestions) : [];
+  const showSuggestions = isFocused && searchTerm.trim() !== '' && suggestions !== null && suggestions.total > 0;
+
+  const pick = (option: SuggestionOption) => {
+    searchTrackerRef.current?.commit(searchTerm);
+    track('select_search_suggestion', { kind: option.type === 'group' ? option.suggestion.kind : option.type });
+    if (option.type === 'group') {
+      searchTrackerRef.current?.onChange(option.suggestion.query);
+      onPickSuggestion?.(option.suggestion);
+    } else if (option.type === 'stop') {
+      onPickStop?.(option.point);
+    } else {
+      onSearchSubmit?.();
+    }
+    setActiveIndex(-1);
+    // Close the list (and the phone keyboard) so the map and results are in view
+    inputRef.current?.blur();
+  };
 
   useEffect(() => {
     searchSummaryRef.current = searchSummary;
@@ -96,9 +127,17 @@ export function Navbar({
               enterKeyHint="search"
               ref={inputRef}
               type="text"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={showSuggestions}
+              aria-controls={showSuggestions ? SUGGESTIONS_ID : undefined}
+              aria-activedescendant={showSuggestions && activeIndex >= 0 ? optionId(activeIndex) : undefined}
+              aria-label={t.navbar.search}
               value={searchTerm}
+              onFocus={() => setIsFocused(true)}
               onChange={(e) => {
                 const value = e.target.value;
+                setActiveIndex(-1);
                 onSearchChange(value);
                 searchTrackerRef.current?.onChange(value, isComposingRef.current);
               }}
@@ -110,12 +149,34 @@ export function Navbar({
                 searchTrackerRef.current?.onChange(e.currentTarget.value, false);
               }}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && !isComposingRef.current) {
+                if (isComposingRef.current) return;
+                if (showSuggestions && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+                  e.preventDefault();
+                  const step = e.key === 'ArrowDown' ? 1 : -1;
+                  // Cycle through the options and back to the box itself (-1)
+                  const slots = options.length + 1;
+                  setActiveIndex(index => ((index + 1 + step + slots) % slots) - 1);
+                  return;
+                }
+                if (e.key === 'Escape' && showSuggestions) {
+                  e.preventDefault();
+                  setIsFocused(false);
+                  return;
+                }
+                if (e.key === 'Enter') {
+                  const option = showSuggestions && activeIndex >= 0 ? options[activeIndex] : undefined;
+                  if (option) {
+                    pick(option);
+                    return;
+                  }
                   searchTrackerRef.current?.commit(e.currentTarget.value);
                   onSearchSubmit?.();
+                  setActiveIndex(-1);
+                  e.currentTarget.blur();
                 }
               }}
               onBlur={(e) => {
+                setIsFocused(false);
                 if (!isComposingRef.current) {
                   searchTrackerRef.current?.commit(e.currentTarget.value);
                 }
@@ -145,6 +206,9 @@ export function Navbar({
                   {t.navbar.cancel}
                 </button>
               )
+            )}
+            {showSuggestions && suggestions && (
+              <SearchSuggestions data={suggestions} activeIndex={activeIndex} onHover={setActiveIndex} onPick={pick} />
             )}
           </div>
         </div>
