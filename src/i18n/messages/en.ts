@@ -68,6 +68,16 @@ export const en: Messages = {
     openMenu: 'Open menu',
   },
 
+  search: {
+    searching: 'Searching…',
+    results: (count: number) => `${count} ${count === 1 ? 'stop' : 'stops'}`,
+    resultsFiltered: (visible: number, total: number) => `${visible} of ${total} stops (time filter)`,
+    noExactMatch: 'No exact match for that address',
+    searchedInstead: (searched: string) => `“${searched}”:`,
+    noResults: (term: string) => `No stops found for “${term}”`,
+    showOnMap: 'Show',
+  },
+
   menu: {
     appearance: 'Appearance',
     theme: { system: 'System', light: 'Light', dark: 'Dark' },

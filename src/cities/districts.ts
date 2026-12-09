@@ -1,6 +1,8 @@
-import type { City } from '../src/cities/cityRegistry';
+import type { City } from './cityRegistry';
 
-// Stable, city-scoped ASCII URLs. Add a mapping before publishing a new district.
+// Every district each city publishes, with a stable ASCII slug for its static schedule URL
+// (scripts/prerender.ts; a missing mapping fails the build). Search also uses the names to
+// recognise districts and the cities they belong to (src/search/query.ts).
 export const districtSlugs: Record<City, Record<string, string>> = {
   taipei: {
     中山區: 'zhongshan', 中正區: 'zhongzheng', 信義區: 'xinyi', 內湖區: 'neihu',

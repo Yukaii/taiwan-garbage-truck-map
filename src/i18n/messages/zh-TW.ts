@@ -74,6 +74,16 @@ export const zhTW = {
     openMenu: '開啟選單',
   },
 
+  search: {
+    searching: '搜尋中…',
+    results: (count: number) => `${count} 個停靠點`,
+    resultsFiltered: (visible: number, total: number) => `顯示 ${visible} / ${total} 個停靠點（時段篩選）`,
+    noExactMatch: '沒有完全符合的地址',
+    searchedInstead: (searched: string) => `「${searched}」`,
+    noResults: (term: string) => `找不到「${term}」的停靠點`,
+    showOnMap: '顯示',
+  },
+
   menu: {
     appearance: '外觀',
     theme: { system: '系統', light: '淺色', dark: '深色' },
