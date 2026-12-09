@@ -12,7 +12,7 @@ import {
 import { servesOn } from './cities/schedule';
 import { taipeiClock, type TaipeiClock } from './utils/taipeiTime';
 import { cityRegistry } from './cities/cityRegistry';
-import { searchableStopText, useStopText } from './i18n/stopTranslations';
+import { searchableStopText, useStopText, type StopTranslations } from './i18n/stopTranslations';
 import { normalizeSearchText, normalizeStopText, parseQuery, runSearch, type SearchEntry } from './search/query';
 import { SearchStatus } from './SearchStatus';
 import { buildSuggestions, soonestFirst, suggestionWords, type Suggestion } from './search/suggest';
@@ -36,6 +36,22 @@ import { formatList, useI18n } from './i18n';
 const TrashMap = lazy(() => import('./Map'));
 const AboutModal = lazy(() => import('./AboutModal'));
 const Menu = lazy(() => import('./Menu').then(module => ({ default: module.Menu })));
+
+// Each stop's search text, worked out on its first search and kept with the point object (api.ts
+// reuses them across city loads). Building it for every stop (Chinese, English and kanji forms,
+// normalized) cost ~80 ms on a desktop for New Taipei alone, on each load and before anyone typed.
+const searchEntryCache = new WeakMap<UnifiedTrashCollectionPoint, { translations: StopTranslations | undefined; entry: SearchEntry }>();
+function searchEntryFor(point: UnifiedTrashCollectionPoint, translations: StopTranslations | undefined): SearchEntry {
+  const cached = searchEntryCache.get(point);
+  if (cached && cached.translations === translations) return cached.entry;
+  const entry: SearchEntry = {
+    text: normalizeStopText(searchableStopText(point, translations)),
+    district: normalizeSearchText(point.district),
+    city: point.source as City,
+  };
+  searchEntryCache.set(point, { translations, entry });
+  return entry;
+}
 
 function App() {
   const { t, locale } = useI18n();
@@ -244,18 +260,21 @@ function App() {
     setReloadToken(token => token + 1);
   };
 
-  // Search and starred filters don't depend on the clock, so they aren't redone every minute
-  const searchEntries = useMemo<SearchEntry[]>(
-    () =>
-      points.map(point => ({
-        text: normalizeStopText(searchableStopText(point, stopText.translations[point.source as City])),
-        district: normalizeSearchText(point.district),
-        city: point.source as City,
-      })),
-    [points, stopText.translations],
+  // Search and starred filters don't depend on the clock, so they aren't redone every minute.
+  // The index is only needed (and only built) while there is something to search for.
+  const searching = searchTerm.trim() !== '';
+  const searchEntries = useMemo<SearchEntry[] | null>(
+    () => (searching ? points.map(point => searchEntryFor(point, stopText.translations[point.source as City])) : null),
+    [searching, points, stopText.translations],
   );
   const parsedQuery = useMemo(() => parseQuery(searchTerm), [searchTerm]);
-  const searchResult = useMemo(() => runSearch(searchEntries, parsedQuery), [searchEntries, parsedQuery]);
+  const searchResult = useMemo(
+    () =>
+      searchEntries
+        ? runSearch(searchEntries, parsedQuery)
+        : { matches: points.map((_, index) => index), broadened: false, searched: '' },
+    [searchEntries, parsedQuery, points],
+  );
   // Still fetching a city the query names (results would be missing, not absent)
   const searchWaiting =
     parsedQuery.cities.length > 0 &&

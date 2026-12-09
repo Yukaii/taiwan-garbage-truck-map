@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { MON_TUE_THU_FRI_SAT, nextServiceDay, servesOn, summarizeWeekdayCoverage, typesOn } from './schedule';
-import { compareRouteOrder, fetchMultipleCities, getCitiesInViewport, getPointStatus } from '../api';
+import { clearCityCache, compareRouteOrder, fetchMultipleCities, getCitiesInViewport, getPointStatus } from '../api';
 import { cityRegistry } from './cityRegistry';
 import { getCityFromPointId } from '../utils/share';
 import { taipeiClock, weekdayLabel } from '../utils/taipeiTime';
@@ -106,6 +106,31 @@ test('fetchMultipleCities keeps the cities that loaded', async () => {
     expect(result.failed).toEqual(['taichung']);
   } finally {
     globalThis.fetch = realFetch;
+    clearCityCache();
+  }
+});
+
+test('fetchMultipleCities reuses a loaded city and retries a failed one', async () => {
+  const realFetch = globalThis.fetch;
+  const requests: string[] = [];
+  let taichungUp = false;
+  globalThis.fetch = (async (url: string) => {
+    requests.push(String(url));
+    return String(url).includes('taichung') && !taichungUp ? new Response('oops', { status: 500 }) : new Response('[]');
+  }) as typeof fetch;
+  try {
+    const first = await fetchMultipleCities(['kaohsiung', 'taichung']);
+    expect(first.failed).toEqual(['taichung']);
+    taichungUp = true;
+    const second = await fetchMultipleCities(['kaohsiung', 'taichung', 'yunlin']);
+    expect(second.failed).toEqual([]);
+    // Kaohsiung once; Taichung again after failing; Yunlin when it first came into view
+    expect(requests.filter(url => url.includes('kaohsiung'))).toHaveLength(1);
+    expect(requests.filter(url => url.includes('taichung'))).toHaveLength(2);
+    expect(requests.filter(url => url.includes('yunlin'))).toHaveLength(1);
+  } finally {
+    globalThis.fetch = realFetch;
+    clearCityCache();
   }
 });
 
