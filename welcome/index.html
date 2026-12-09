@@ -45,8 +45,12 @@
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem('darkMode');
-          var dark = saved !== null ? saved === 'true' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          // Same rules as src/utils/theme.ts: `theme` = explicit choice, else the system theme.
+          // A legacy `darkMode` value is honoured until the page migrates it.
+          var t = localStorage.getItem('theme');
+          var d = localStorage.getItem('darkMode');
+          var sys = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var dark = t === 'dark' || (t !== 'light' && (d !== null ? d === 'true' : sys));
           document.documentElement.classList.toggle('dark', dark);
           document.documentElement.classList.toggle('light', !dark);
         } catch (e) {}

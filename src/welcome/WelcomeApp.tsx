@@ -26,6 +26,7 @@ import {
   WELCOME_CITIES,
   type Locale,
 } from './i18n';
+import { readThemePreference, systemPrefersDark, writeThemePreference } from '../utils/theme';
 import { HeroScene } from './HeroScene';
 import { ProductShowcase } from './ProductShowcase';
 
@@ -112,18 +113,9 @@ function CtaNightStreet() {
 }
 
 function getInitialTheme(): { dark: boolean; manual: boolean } {
-  try {
-    const saved = localStorage.getItem('darkMode');
-    if (saved === 'true' || saved === 'false') {
-      return { dark: saved === 'true', manual: true };
-    }
-  } catch {
-    // Ignore storage access errors in restricted contexts
-  }
-  return {
-    dark: window.matchMedia('(prefers-color-scheme: dark)').matches,
-    manual: false,
-  };
+  const preference = readThemePreference();
+  if (preference === 'system') return { dark: systemPrefersDark(), manual: false };
+  return { dark: preference === 'dark', manual: true };
 }
 
 /**
@@ -189,18 +181,17 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
     const root = document.documentElement;
     root.classList.toggle('dark', themeState.dark);
     root.classList.toggle('light', !themeState.dark);
-    // A manual override must win over the media-queried theme-color tags
-    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+    // A manual override must win over the media-queried theme-color tags; following the
+    // system again puts each tag's original media query back
+    for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+      if (meta.dataset.media === undefined) meta.dataset.media = meta.getAttribute('media') ?? '';
+      const media = meta.dataset.media;
       if (themeState.manual) {
         meta.removeAttribute('media');
         meta.setAttribute('content', themeState.dark ? THEME_COLOR.dark : THEME_COLOR.light);
-      }
-    }
-    if (themeState.manual) {
-      try {
-        localStorage.setItem('darkMode', String(themeState.dark));
-      } catch {
-        // Ignore storage write errors
+      } else if (media) {
+        meta.setAttribute('media', media);
+        meta.setAttribute('content', media.includes('dark') ? THEME_COLOR.dark : THEME_COLOR.light);
       }
     }
   }, [themeState]);
@@ -239,11 +230,13 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
     }
   };
 
+  // One button here (the map's menu has the full system/light/dark choice): flipping back to
+  // what the system shows drops the override, so the page follows the system again
   const handleToggleTheme = () => {
-    setThemeState((prev) => ({
-      dark: !(prev?.dark ?? document.documentElement.classList.contains('dark')),
-      manual: true,
-    }));
+    const dark = !(themeState?.dark ?? document.documentElement.classList.contains('dark'));
+    const manual = dark !== systemPrefersDark();
+    writeThemePreference(manual ? (dark ? 'dark' : 'light') : 'system');
+    setThemeState({ dark, manual });
   };
 
   return (

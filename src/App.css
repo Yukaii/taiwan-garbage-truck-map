@@ -168,13 +168,15 @@ html.ios-pwa-scroll-nudge #root {
   }
 }
 
-/* MapLibre popup customization */
+/* MapLibre popup customization.
+   Map.tsx is lazy-loaded, so maplibre-gl.css is injected after this file and wins
+   equal-specificity ties; overrides are scoped under .maplibregl-map to outrank it. */
 /* Above the route view's numbered stop markers */
 .maplibregl-popup {
   z-index: 10;
 }
 
-.maplibregl-popup-content {
+.maplibregl-map .maplibregl-popup-content {
   border-radius: 0.75rem;
   box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
   border: 1px solid rgb(229 229 229);
@@ -189,7 +191,7 @@ html.ios-pwa-scroll-nudge #root {
   box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.4), 0 8px 10px -6px rgb(0 0 0 / 0.3);
 }
 
-.maplibregl-popup-close-button {
+.maplibregl-map .maplibregl-popup-close-button {
   width: 26px;
   height: 26px;
   display: flex;
@@ -209,7 +211,7 @@ html.ios-pwa-scroll-nudge #root {
   color: rgb(163 163 163);
 }
 
-.maplibregl-popup-close-button:hover {
+.maplibregl-map .maplibregl-popup-close-button:hover {
   background: rgb(245 245 245);
   color: rgb(23 23 23);
 }
@@ -217,6 +219,11 @@ html.ios-pwa-scroll-nudge #root {
 :is(.dark .maplibregl-popup-close-button:hover) {
   background: rgb(38 38 38);
   color: rgb(250 250 250);
+}
+
+.maplibregl-map .maplibregl-popup-close-button:focus-visible {
+  outline: 2px solid rgb(14 165 233);
+  outline-offset: 0;
 }
 
 .maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
@@ -274,7 +281,7 @@ html.ios-pwa-scroll-nudge #root {
   background-color: rgb(245 245 245) !important;
 }
 
-.maplibregl-ctrl button:focus-visible {
+.maplibregl-map .maplibregl-ctrl button:focus-visible {
   outline: 2px solid rgb(14 165 233);
   outline-offset: -2px;
   box-shadow: none;
