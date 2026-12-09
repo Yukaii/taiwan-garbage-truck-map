@@ -66,7 +66,7 @@ export function SearchStatus({ term, searching, total, visible, broadened, onSho
         {broadened && <div className="font-medium text-amber-700 dark:text-amber-400">{t.search.noExactMatch}</div>}
         <div className="font-medium break-words text-neutral-700 tabular-nums dark:text-neutral-300">
           {broadened && <span className="text-neutral-900 dark:text-neutral-100">{t.search.searchedInstead(broadened)} </span>}
-          {visible < total ? t.search.resultsFiltered(visible, total) : t.search.results(total)}
+          <span className="whitespace-nowrap">{visible < total ? t.search.resultsFiltered(visible, total) : t.search.results(total)}</span>
         </div>
       </div>
       <button

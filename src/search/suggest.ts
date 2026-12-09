@@ -3,6 +3,7 @@
  * two orders the results panel lists them in. Pure, so it's tested without a map.
  */
 import { getPointStatus, parseTimeToMinutes, type PointStatus } from '../api';
+import type { City } from '../cities/cityRegistry';
 import type { UnifiedTrashCollectionPoint } from '../types';
 import type { TaipeiClock } from '../utils/taipeiTime';
 import { normalizeSearchText, normalizeStopText, type ParsedQuery } from './query';
@@ -11,6 +12,8 @@ export type SuggestionKind = 'district' | 'road' | 'village' | 'route';
 
 export interface Suggestion {
   kind: SuggestionKind;
+  /** The city the group is in, to show its names in the visitor's language */
+  city: City;
   /** Shown in the list, e.g. "建福路" */
   label: string;
   /** The district, shown after the label */
@@ -62,26 +65,26 @@ export function buildSuggestions(
     terms.length === 0 || terms.some(term => term.includes(name) || name.includes(term));
 
   const groups = new Map<string, Suggestion>();
-  const add = (kind: SuggestionKind, label: string, district: string, query: string) => {
-    const key = `${kind}|${district}|${label}`;
+  const add = (point: UnifiedTrashCollectionPoint, kind: SuggestionKind, label: string, query: string) => {
+    const key = `${kind}|${point.source}|${point.district}|${label}`;
     const group = groups.get(key);
     if (group) group.count++;
-    else groups.set(key, { kind, label, district, count: 1, query });
+    else groups.set(key, { kind, city: point.source as City, label, district: point.district, count: 1, query });
   };
 
   for (const point of matches) {
     const district = point.district;
-    if (terms.length > 0 && relevant(normalizeSearchText(district))) add('district', district, district, district);
+    if (terms.length > 0 && relevant(normalizeSearchText(district))) add(point, 'district', district, district);
     const road = roadOf(point.location);
     if (road && relevant(road.road)) {
-      add('road', road.road, district, `${district} ${road.road}`);
-      if (road.lane) add('road', road.lane, district, `${district} ${road.lane}`);
+      add(point, 'road', road.road, `${district} ${road.road}`);
+      if (road.lane) add(point, 'road', road.lane, `${district} ${road.lane}`);
     }
     if (terms.length > 0 && point.village && relevant(normalizeSearchText(point.village))) {
-      add('village', point.village, district, `${district} ${point.village}`);
+      add(point, 'village', point.village, `${district} ${point.village}`);
     }
     if (terms.length > 0 && point.route && relevant(normalizeSearchText(point.route))) {
-      add('route', point.route, district, point.route);
+      add(point, 'route', point.route, point.route);
     }
   }
 

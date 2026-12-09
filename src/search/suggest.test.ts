@@ -42,10 +42,10 @@ describe('buildSuggestions', () => {
 
   test('roads, villages and routes the words point at, biggest first', () => {
     expect(buildSuggestions(matches, ['建福'], '新莊區建福')).toEqual([
-      { kind: 'road', label: '建福路', district: '新莊區', count: 3, query: '新莊區 建福路' },
-      { kind: 'road', label: '建福路50巷', district: '新莊區', count: 1, query: '新莊區 建福路50巷' },
-      { kind: 'village', label: '建福里', district: '新莊區', count: 3, query: '新莊區 建福里' },
-      { kind: 'route', label: '建福-2', district: '新莊區', count: 3, query: '建福-2' },
+      { kind: 'road', city: 'new-taipei', label: '建福路', district: '新莊區', count: 3, query: '新莊區 建福路' },
+      { kind: 'road', city: 'new-taipei', label: '建福路50巷', district: '新莊區', count: 1, query: '新莊區 建福路50巷' },
+      { kind: 'village', city: 'new-taipei', label: '建福里', district: '新莊區', count: 3, query: '新莊區 建福里' },
+      { kind: 'route', city: 'new-taipei', label: '建福-2', district: '新莊區', count: 3, query: '建福-2' },
     ]);
   });
 
@@ -65,8 +65,8 @@ describe('buildSuggestions', () => {
       stop({ district: '淡水區', village: '北投里', location: '水源街', route: '' }),
     ];
     expect(buildSuggestions(beitou, ['北投'], '北投')).toEqual([
-      { kind: 'district', label: '北投區', district: '北投區', count: 2, query: '北投區' },
-      { kind: 'village', label: '北投里', district: '淡水區', count: 1, query: '淡水區 北投里' },
+      { kind: 'district', city: 'new-taipei', label: '北投區', district: '北投區', count: 2, query: '北投區' },
+      { kind: 'village', city: 'new-taipei', label: '北投里', district: '淡水區', count: 1, query: '淡水區 北投里' },
     ]);
     expect(buildSuggestions(beitou.slice(0, 2), ['北投'], '北投').map(s => s.kind)).not.toContain('district');
   });

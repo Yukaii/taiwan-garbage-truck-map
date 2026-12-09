@@ -35,7 +35,7 @@ interface SearchResultsProps {
 }
 
 /** "臺北市信義區永吉路37號" → "永吉路37號": the city and district repeat the search in every row */
-function withoutPlace(location: string, point: UnifiedTrashCollectionPoint): string {
+export function withoutPlace(location: string, point: UnifiedTrashCollectionPoint): string {
   let rest = location;
   for (const city of [point.city, point.city.replace('台', '臺'), point.city.replace('臺', '台')]) {
     if (city && rest.startsWith(city)) {

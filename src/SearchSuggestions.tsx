@@ -5,6 +5,7 @@ import { useI18n } from './i18n';
 import { useStopText } from './i18n/stopTranslations';
 import type { Suggestion, SuggestionKind } from './search/suggest';
 import { StatusLabel } from './StopStatus';
+import { withoutPlace } from './SearchResults';
 import type { UnifiedTrashCollectionPoint } from './types';
 
 export interface SuggestionData {
@@ -32,6 +33,9 @@ export const SUGGESTIONS_ID = 'search-suggestions';
 export const optionId = (index: number) => `${SUGGESTIONS_ID}-${index}`;
 
 const ICONS: Record<SuggestionKind, typeof Route> = { district: Building2, road: Signpost, village: Home, route: Route };
+// Which translation table names each kind: roads have none of their own, but the locations table
+// still gives the Japanese kanji forms
+const FIELDS = { district: 'districts', road: 'locations', village: 'villages', route: 'routes' } as const;
 
 interface SearchSuggestionsProps {
   data: SuggestionData;
@@ -47,7 +51,10 @@ interface SearchSuggestionsProps {
  */
 export function SearchSuggestions({ data, activeIndex, onHover, onPick }: SearchSuggestionsProps) {
   const { t, locale } = useI18n();
-  const stopText = useStopText([...new Set(data.stops.map(({ point }) => point.source as City))], locale);
+  const stopText = useStopText(
+    [...new Set([...data.stops.map(({ point }) => point.source as City), ...data.groups.map(group => group.city)])],
+    locale,
+  );
   const options = suggestionOptions(data);
 
   // Group headings go above the first entry of each kind
@@ -103,9 +110,9 @@ export function SearchSuggestions({ data, activeIndex, onHover, onPick }: Search
                     <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                   <span className="min-w-0 flex-1 truncate text-neutral-900 dark:text-neutral-100">
-                    {suggestion.label}
+                    {stopText.field({ source: suggestion.city }, FIELDS[suggestion.kind], suggestion.label).text}
                     {suggestion.kind !== 'district' && (
-                      <span className="ml-1.5 text-xs text-neutral-500 dark:text-neutral-400">{suggestion.district}</span>
+                      <span className="ml-1.5 text-xs text-neutral-500 dark:text-neutral-400">{stopText.field({ source: suggestion.city }, 'districts', suggestion.district).text}</span>
                     )}
                   </span>
                   <span className="shrink-0 text-xs text-neutral-500 tabular-nums dark:text-neutral-400">{t.search.stopCount(suggestion.count)}</span>
@@ -120,7 +127,7 @@ export function SearchSuggestions({ data, activeIndex, onHover, onPick }: Search
                     <StatusLabel status={status} dotOnly />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-neutral-900 dark:text-neutral-100">{stopText.field(option.point, 'locations', option.point.location).text}</span>
+                    <span className="block truncate text-neutral-900 dark:text-neutral-100">{withoutPlace(stopText.field(option.point, 'locations', option.point.location).text, option.point)}</span>
                     <span className="block truncate text-xs text-neutral-500 tabular-nums dark:text-neutral-400">
                       {t.status[status]} · {formatTime(option.point.arrivalTime)} · {stopText.field(option.point, 'routes', option.point.route).text}
                     </span>
