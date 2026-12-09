@@ -85,42 +85,38 @@ async function copyToClipboard(url: string, copy: ShareCopy): Promise<{ success:
   }
 }
 
-/**
- * Share a point - on desktop always copy to clipboard, on mobile use Web Share API
- * Returns true if sharing was successful, false otherwise
- */
-export async function sharePoint(
-  pointId: string,
-  pointName: string,
-  copy: ShareCopy,
-): Promise<{ success: boolean; method: 'share' | 'clipboard' | 'error'; message: string }> {
-  const shareUrl = generateShareUrl(pointId);
+type ShareResult = { success: boolean; method: 'share' | 'clipboard' | 'error'; message: string };
 
-  // On desktop, always copy to clipboard
-  if (isDesktop()) {
-    const result = await copyToClipboard(shareUrl, copy);
-    return { ...result, method: result.success ? 'clipboard' : 'error' };
-  }
-
-  // On mobile, try native Web Share API first
-  if (navigator.share) {
+/** Web Share sheet on phones, clipboard on desktop (and when the sheet fails). */
+async function shareLink(url: string, title: string, text: string, copiedMessage: string, copy: ShareCopy): Promise<ShareResult> {
+  if (!isDesktop() && navigator.share) {
     try {
-      await navigator.share({
-        title: copy.title,
-        text: copy.text(pointName),
-        url: shareUrl,
-      });
+      await navigator.share({ title, text, url });
       return { success: true, method: 'share', message: copy.shared };
     } catch (error) {
       // User cancelled share - not an error
-      if ((error as Error).name === 'AbortError') {
-        return { success: false, method: 'share', message: copy.cancelled };
-      }
+      if ((error as Error).name === 'AbortError') return { success: false, method: 'share', message: copy.cancelled };
       // Fall through to clipboard
     }
   }
-
-  // Fallback to clipboard on mobile if Web Share fails
-  const result = await copyToClipboard(shareUrl, copy);
+  const result = await copyToClipboard(url, { ...copy, copied: copiedMessage });
   return { ...result, method: result.success ? 'clipboard' : 'error' };
+}
+
+/** Share a point: a link that opens the map on it. */
+export function sharePoint(pointId: string, pointName: string, copy: ShareCopy): Promise<ShareResult> {
+  return shareLink(generateShareUrl(pointId), copy.title, copy.text(pointName), copy.copied, copy);
+}
+
+/**
+ * The site's home page, tagged so visits from shared links show up in GA as utm_source=share
+ * (people sharing the app is the growth loop worth measuring).
+ */
+export function siteShareUrl(origin = window.location.origin): string {
+  return `${origin}/?utm_source=share&utm_medium=${isDesktop() ? 'copy' : 'web_share'}`;
+}
+
+/** Share the site itself (menu, the returning-visitor card). */
+export function shareSite(copy: ShareCopy): Promise<ShareResult> {
+  return shareLink(siteShareUrl(), copy.siteTitle, copy.siteText, copy.siteCopied, copy);
 }

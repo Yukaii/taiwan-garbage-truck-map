@@ -101,6 +101,7 @@ export const ja: Messages = {
     reportIssue: '問題を報告',
     buyCoffee: 'コーヒーをおごる',
     language: '言語',
+    shareSite: '友だちに共有',
   },
 
   filter: {
@@ -251,12 +252,23 @@ export const ja: Messages = {
     text: (pointName: string) => `ゴミ収集車の停留所：${pointName}`,
     shared: '共有しました',
     cancelled: '共有をキャンセルしました',
+    siteTitle: 'ゴミ収集車マップ',
+    siteText: 'ゴミ収集車は今どこ？近くの収集時間と現在地をチェック：',
+    siteCopied: 'サイトのリンクをコピーしました',
   },
 
   reload: {
     offlineReady: 'オフライン準備完了！通信がなくても停留所を確認できます。',
     updateAvailable: '新しいバージョンがあります。再読み込みで更新されます。',
     updateNow: '今すぐ更新',
+    close: '閉じる',
+  },
+
+  promote: {
+    title: '役に立っていますか？',
+    body: '家族やご近所に共有して、みんなで収集車の時間をチェック。',
+    share: '共有する',
+    later: '今はしない',
     close: '閉じる',
   },
 
@@ -271,6 +283,18 @@ export const ja: Messages = {
     install: 'インストール',
     later: 'あとで',
     supported: 'Android の Chrome・Edge・Samsung Internet に対応',
+    iosTitle: 'ゴミ収集車マップをホーム画面に追加',
+    iosSubtitle: 'アプリのようにすぐ開けて、オフラインでも使えます',
+    iosShare: (browser: string) => (browser === 'safari' ? 'Safari の「共有」ボタンをタップ（下のツールバー、または「⋯」メニュー内）' : 'アドレスバー横の「共有」ボタンをタップ'),
+    iosAdd: '下にスクロールして「ホーム画面に追加」をタップ',
+    iosConfirm: '右上の「追加」をタップ',
+    added: '追加しました',
+    inAppTitle: (app: string | null) => (app ? `${app} 内で開いたページは機能が制限されます` : 'アプリ内ブラウザでは機能が制限されます'),
+    inAppBody: 'ブラウザで開くと、位置情報・お気に入り・ホーム画面への追加が安定して使えます。',
+    openInBrowser: 'ブラウザで開く',
+    inAppHint: 'または右上の「⋯」から「ブラウザで開く」を選択',
+    copyLink: 'リンクをコピー',
+    linkCopied: 'コピーしました。Safari や Chrome に貼り付けて開いてください',
   },
 
   about: {

@@ -38,6 +38,7 @@ import { applyMapPalette, MAP_PALETTE } from './utils/mapPalette';
 import RouteTimeline, { isStopPassed, truckSummary } from './RouteTimeline';
 import { STATUS_COLORS, StatusLabel, StopHeadline } from './StopStatus';
 import { sharePoint, getPointIdFromUrl, clearPointFromUrl } from './utils/share';
+import { TOAST_EVENT, type ToastDetail } from './utils/toast';
 import { canAddToCalendar } from './utils/calendar';
 import { AddToCalendarButton, AddToCalendarPanel } from './AddToCalendar';
 import { track } from './utils/analytics';
@@ -130,6 +131,12 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
   const [isLocating, setIsLocating] = useState(false);
   const [userLocation, setUserLocation] = useState<{ lng: number; lat: number } | null>(null);
   const [shareToast, setShareToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+  // Toasts from outside the map: the menu's and the share card's "link copied"
+  useEffect(() => {
+    const onToast = (event: Event) => setShareToast((event as CustomEvent<ToastDetail>).detail);
+    window.addEventListener(TOAST_EVENT, onToast);
+    return () => window.removeEventListener(TOAST_EVENT, onToast);
+  }, []);
   // Calendar options on the stop card; closed again whenever another stop opens
   const [calendarOpen, setCalendarOpen] = useState(false);
   const popupId = popupInfo?.id;
@@ -701,6 +708,7 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
     if (result.success) {
       track('share', {
         method: result.method === 'share' ? 'web_share' : result.method,
+        content_type: 'stop',
         city: point.source,
       });
     }
