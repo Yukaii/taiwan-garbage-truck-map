@@ -5,6 +5,7 @@ import type { City } from './api';
 import { useState, useEffect, useRef } from 'react';
 import { useI18n } from './i18n';
 import { createSearchTracker, track, type SearchTracker } from './utils/analytics';
+import { searchEventParams } from './search/searchEvent';
 import { SearchSuggestions, SUGGESTIONS_ID, optionId, suggestionOptions, type SuggestionData, type SuggestionOption } from './SearchSuggestions';
 import type { Suggestion } from './search/suggest';
 import type { UnifiedTrashCollectionPoint } from './types';
@@ -74,14 +75,9 @@ export function Navbar({
   }, [searchSummary]);
 
   useEffect(() => {
-    // How many stops each search found, and whether it had to be broadened: the measure of search quality
-    const send = (term: string) => {
-      const summary = searchSummaryRef.current;
-      track('search', {
-        search_term: term,
-        ...(summary?.term === term && { search_results: summary.results, search_broadened: summary.broadened ? 1 : 0 }),
-      });
-    };
+    // How many stops each search found and whether it had to be broadened, never the text itself
+    // (people search for their own address): see search/searchEvent.ts
+    const send = (term: string) => track('search', searchEventParams(term, searchSummaryRef.current));
     const tracker = createSearchTracker(send, { initialTerm: initialSearchRef.current });
     searchTrackerRef.current = tracker;
     return () => {
