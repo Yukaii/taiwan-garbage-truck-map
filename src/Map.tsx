@@ -43,7 +43,7 @@ import { TOAST_EVENT, type ToastDetail } from './utils/toast';
 import { canAddToCalendar } from './utils/calendar';
 import { AddToCalendarButton, AddToCalendarPanel } from './AddToCalendar';
 import { track, untrackedLink } from './utils/analytics';
-import { setWorkerUrl, type ExpressionSpecification } from 'maplibre-gl';
+import { LngLatBounds, setWorkerUrl, type ExpressionSpecification, type GeoJSONSource } from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Tooltip } from './Tooltip';
@@ -110,6 +110,9 @@ const MIN_LABEL_ZOOM_MOBILE = 17;
 const TRUCK_MIN_ZOOM = 12;
 // Street bins: dots from the data-load zoom, the bin glyph once there's room for it
 const BIN_ICON_ZOOM = 15;
+// Cluster clicks land one level past where the cluster splits, but never closer than street level
+const CLUSTER_EXTRA_ZOOM = 1;
+const CLUSTER_MAX_TARGET_ZOOM = 16;
 // First-time visitors at street level in Taipei are offered the (off by default) bin layer
 const BIN_DISCOVERY_ZOOM = 14;
 
@@ -763,17 +766,8 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
 
     // Handle cluster click
     if (feature.layer.id === 'clusters') {
-      const clusterId = feature.properties.cluster_id;
-      const source: any = mapRef.current?.getMap().getSource('trash-points');
-
-      source.getClusterExpansionZoom(clusterId, (err: any, zoom: number) => {
-        if (err) return;
-        mapRef.current?.flyTo({
-          center: feature.geometry.coordinates,
-          zoom: zoom,
-          duration: 500,
-        });
-      });
+      void zoomIntoCluster(feature.properties.cluster_id, feature.geometry.coordinates);
+      return;
     }
 
     // Handle point click
@@ -783,6 +777,34 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
         trackSelectPoint(point);
         setPopupInfo(point);
       }
+    }
+  };
+
+  // A cluster click frames the stops inside it, and always zooms at least one level past the point where
+  // the cluster splits, so a single click gets close enough to read the dots instead of opening another cluster.
+  // (MapLibre 4+ returns promises here; the old callback form never fired.)
+  const zoomIntoCluster = async (clusterId: number, center: [number, number]) => {
+    const map = mapRef.current?.getMap();
+    const source = map?.getSource<GeoJSONSource>('trash-points');
+    if (!map || !source) return;
+    try {
+      const [expansionZoom, leaves] = await Promise.all([
+        source.getClusterExpansionZoom(clusterId),
+        source.getClusterLeaves(clusterId, Infinity, 0),
+      ]);
+      const minZoom = Math.min(expansionZoom + CLUSTER_EXTRA_ZOOM, CLUSTER_MAX_TARGET_ZOOM);
+      const bounds = new LngLatBounds();
+      for (const leaf of leaves) {
+        if (leaf.geometry.type === 'Point') bounds.extend(leaf.geometry.coordinates as [number, number]);
+      }
+      const fit = bounds.isEmpty() ? undefined : map.cameraForBounds(bounds, { padding: 60 });
+      const zoom = Math.min(Math.max(fit?.zoom ?? minZoom, minZoom), CLUSTER_MAX_TARGET_ZOOM);
+      // Centre on the stops when the fit kept the zoom; otherwise on the cluster (it's tighter than the frame)
+      const target = fit?.center && fit.zoom !== undefined && fit.zoom >= minZoom ? fit.center : center;
+      map.easeTo({ center: target, zoom, duration: 600 });
+    } catch {
+      // The cluster vanished under a data reload mid-click; zoom in on the spot anyway
+      map.easeTo({ center, zoom: map.getZoom() + 2, duration: 600 });
     }
   };
 
