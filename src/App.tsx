@@ -32,6 +32,7 @@ import { initialSearch, saveSearch, sharedPointId } from './utils/pageState';
 import { MENU_POPOVER_ID, Navbar } from './Navbar';
 import { FilterBar } from './FilterBar';
 import { formatList, useI18n } from './i18n';
+import { privacyPath } from './i18n/locales';
 
 // Split MapLibre (~1 MB + CSS) and on-demand dialogs out of the initial bundle so the
 // app shell paints and becomes interactive without waiting for the map engine to parse.
@@ -631,6 +632,12 @@ function App() {
               className="font-medium text-sky-600 underline-offset-4 hover:underline dark:text-sky-400"
             >
               {t.app.reportIssue}
+            </a>
+            <a
+              href={privacyPath(locale)}
+              className="underline-offset-4 hover:text-neutral-700 hover:underline dark:hover:text-neutral-200"
+            >
+              {t.menu.privacy}
             </a>
           </div>
         </div>

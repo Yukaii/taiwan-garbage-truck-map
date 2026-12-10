@@ -104,6 +104,7 @@ export const ko: Messages = {
     buyCoffee: '커피 한 잔 사 주기',
     language: '언어',
     shareSite: '친구에게 공유',
+    privacy: '개인정보처리방침',
   },
 
   filter: {

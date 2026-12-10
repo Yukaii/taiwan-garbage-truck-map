@@ -106,6 +106,7 @@ export const en: Messages = {
     buyCoffee: 'Buy me a coffee',
     language: 'Language',
     shareSite: 'Share with friends',
+    privacy: 'Privacy policy',
   },
 
   filter: {
