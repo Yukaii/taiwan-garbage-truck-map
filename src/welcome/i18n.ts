@@ -299,6 +299,7 @@ export interface WelcomeCopy {
     llms: string;
     mcp: string;
     github: string;
+    privacy: string;
     disclaimer: string;
   };
 }
@@ -423,6 +424,7 @@ export const COPY: Record<Locale, WelcomeCopy> = {
       llms: 'AI 網站指南（llms.txt）',
       mcp: 'MCP 伺服器',
       github: 'GitHub 原始碼',
+      privacy: '隱私權政策',
       disclaimer:
         '站點與時刻資料整理自各縣市政府與環境部公開資料；收運車位置依官方時刻表推估，並非即時 GPS。實際清運請以當地清潔隊公告為準。',
     },
@@ -547,6 +549,7 @@ export const COPY: Record<Locale, WelcomeCopy> = {
       llms: 'AI guide (llms.txt)',
       mcp: 'MCP server',
       github: 'GitHub',
+      privacy: 'Privacy policy',
       disclaimer:
         'Schedules come from city government and Ministry of Environment open data. Truck positions are estimated from the timetable, not live GPS. Actual arrival times may vary with traffic.',
     },
@@ -671,6 +674,7 @@ export const COPY: Record<Locale, WelcomeCopy> = {
       llms: 'AI向けガイド（llms.txt）',
       mcp: 'MCPサーバー',
       github: 'GitHub',
+      privacy: 'プライバシーポリシー',
       disclaimer:
         '時刻・停留所データは各自治体および台湾環境部のオープンデータに基づいています。収集車の位置は時刻表からの推定で、リアルタイムGPSではありません。道路状況等により実際の到着時刻は前後する場合があります。',
     },
@@ -795,6 +799,7 @@ export const COPY: Record<Locale, WelcomeCopy> = {
       llms: 'AI 가이드 (llms.txt)',
       mcp: 'MCP 서버',
       github: 'GitHub',
+      privacy: '개인정보처리방침',
       disclaimer:
         '정류장 및 시간 정보는 대만 각 지자체 및 환경부 공공데이터를 바탕으로 정리했어요. 쓰레기차 위치는 시간표 기반 추정치이며 실시간 GPS가 아니에요. 실제 도착 시간은 교통 상황에 따라 달라질 수 있어요.',
     },

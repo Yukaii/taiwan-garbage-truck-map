@@ -11,6 +11,7 @@ import WelcomeApp from '../src/welcome/WelcomeApp';
 import { parseStreetBins, type StreetBin } from '../src/utils/streetBins';
 import { renderRecyclingSection, renderTodaySection, toPlaces, type SourceLink } from './collectionDays';
 import { DROPOFF_URL, formatOpeningHours, parseDropoffSites, type DropoffItem, type DropoffSite } from '../src/utils/dropoff';
+import { PRIVACY_PATH, renderPrivacyPage } from './privacy';
 
 const origin = 'https://garbage.yukai.dev';
 const buildDate = new Date().toISOString().slice(0, 10);
@@ -165,7 +166,7 @@ function renderDocument(
   ga = '',
 ): string {
   const head = `<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><link rel="canonical" href="${origin}${path}"><link rel="alternate" type="text/plain" href="/llms.txt" title="AI 網站指南"><style>body{font:1rem/1.7 system-ui,sans-serif;color:#17212b;background:#fff;max-width:76rem;margin:auto;padding:1.25rem}a{color:#0756a0}h1{line-height:1.3}nav ul{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;padding-left:1.25rem}.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}caption{text-align:left;font-weight:bold;padding:.75rem 0}th,td{border:1px solid #cbd5e1;padding:.4rem .6rem;text-align:left;vertical-align:top}th{background:#edf2f7}td:nth-child(4){white-space:nowrap}footer{margin-top:2rem}</style><script type="application/ld+json">${safeJson(jsonLd)}</script>${ga}</head>`;
-  return `<!doctype html><html lang="zh-TW">${head}<body><header><nav aria-label="麵包屑">${crumbs.map(crumb => `<a href="${crumb.path}">${escapeHtml(crumb.name)}</a>`).join(' › ')}</nav></header><main>${mainHtml}</main><footer><a href="/">互動垃圾車地圖</a> · <a href="/live/">各縣市即時動態</a> · <a href="/bins/">公共垃圾桶位置</a> · <a href="/llms.txt">AI 網站指南（llms.txt）</a> · <a href="https://mcp.garbage.yukai.dev/mcp">唯讀 MCP 伺服器</a></footer></body></html>`;
+  return `<!doctype html><html lang="zh-TW">${head}<body><header><nav aria-label="麵包屑">${crumbs.map(crumb => `<a href="${crumb.path}">${escapeHtml(crumb.name)}</a>`).join(' › ')}</nav></header><main>${mainHtml}</main><footer><a href="/">互動垃圾車地圖</a> · <a href="/live/">各縣市即時動態</a> · <a href="/bins/">公共垃圾桶位置</a> · <a href="/llms.txt">AI 網站指南（llms.txt）</a> · <a href="https://mcp.garbage.yukai.dev/mcp">唯讀 MCP 伺服器</a> · <a href="${PRIVACY_PATH}">隱私權政策</a></footer></body></html>`;
 }
 
 function cityStatusSection(cityId: City, city: string): string {
@@ -668,6 +669,10 @@ export function scheduleLead(
     + renderRecyclingSection(place, adapter.displayName, stops, options, SCHEDULE_SOURCES[adapter.cityId as City]);
 }
 
+export function sitemapXml(paths: string[], date = buildDate): string {
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(path => `<url><loc>${origin}${path}</loc><lastmod>${date}</lastmod></url>`).join('\n')}\n</urlset>\n`;
+}
+
 export async function prerender(): Promise<void> {
   if (!await Bun.file('dist/index.html').exists()) throw new Error('Run vite build before prerendering.');
   const urls = ['/', '/welcome/'];
@@ -773,7 +778,8 @@ export async function prerender(): Promise<void> {
     await writePage('/dropoff/taipei/', renderDropoffCityPage('taipei', dropoffSites));
     console.log(`dropoff taipei: ${dropoffSites.length} sites`);
   }
-  await Bun.write('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(path => `<url><loc>${origin}${path}</loc><lastmod>${buildDate}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+  await writePage(PRIVACY_PATH, renderPrivacyPage());
+  await Bun.write('dist/sitemap.xml', sitemapXml(urls));
   console.log(`Prerendered ${prerenderedPages} pages (${(totalBytes / 1024 / 1024).toFixed(2)} MiB HTML); sitemap contains ${urls.length} URLs.`);
 }
 

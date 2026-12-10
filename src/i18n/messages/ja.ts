@@ -104,6 +104,7 @@ export const ja: Messages = {
     buyCoffee: 'コーヒーをおごる',
     language: '言語',
     shareSite: '友だちに共有',
+    privacy: 'プライバシーポリシー',
   },
 
   filter: {

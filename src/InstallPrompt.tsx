@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { type MouseEvent, useEffect, useState, type ReactNode } from 'react';
 import { Copy, Download, ExternalLink, Share, Smartphone, SquarePlus, X } from 'lucide-react';
 import {
   externalBrowserUrl,
@@ -10,9 +10,10 @@ import {
   type InAppBrowser,
 } from './utils/platform';
 import { withoutUtm } from './utils/utm';
+import { withIncomingLink } from './utils/pageState';
 import { platformLabel } from './utils/visits';
 import { useI18n } from './i18n';
-import { track } from './utils/analytics';
+import { track, untrackedLink } from './utils/analytics';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -149,7 +150,7 @@ export function InstallPrompt() {
   };
 
   const handleCopyLink = async () => {
-    const ok = await navigator.clipboard.writeText(withoutUtm(window.location.href)).then(
+    const ok = await navigator.clipboard.writeText(withoutUtm(withIncomingLink(window.location.href))).then(
       () => true,
       () => false,
     );
@@ -226,11 +227,22 @@ export function InstallPrompt() {
     title = t.install.inAppTitle(APP_NAMES[platform.inApp ?? 'other']);
     subtitle = t.install.inAppBody;
     const external = externalBrowserUrl(platform, window.location.href);
+    const withSharedLink = (event: { currentTarget: HTMLAnchorElement }) => {
+      event.currentTarget.href = externalBrowserUrl(platform, withIncomingLink(window.location.href)) ?? event.currentTarget.href;
+    };
     body = <p className="m-0 mb-3 text-xs text-neutral-500 dark:text-neutral-400">{copied ? t.install.linkCopied : t.install.inAppHint}</p>;
     actions = external ? (
       <a
         href={external}
-        onClick={() => track('pwa_install_prompt', { outcome: 'inapp_open_browser', platform: platformName, mode: mode ?? undefined, in_app: platform.inApp ?? undefined })}
+        // The link someone shared with them (stop, search) goes along. It's put on the link only when
+        // the visitor reaches for it (pointer down, so a long-press "copy link" gets it too, keyboard
+        // focus, click), not left on the page
+        onPointerDown={withSharedLink}
+        onFocus={withSharedLink}
+        {...untrackedLink<MouseEvent<HTMLAnchorElement>>(event => {
+          withSharedLink(event);
+          track('pwa_install_prompt', { outcome: 'inapp_open_browser', platform: platformName, mode: mode ?? undefined, in_app: platform.inApp ?? undefined });
+        })}
         className={primaryButton}
       >
         <ExternalLink className="h-3.5 w-3.5" />

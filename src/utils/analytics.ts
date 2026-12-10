@@ -70,10 +70,11 @@ export interface SearchTracker {
 const MAX_SEARCH_TERM_LENGTH = 100;
 
 /**
- * Tracks committed searches without firing on every keystroke, IME composition, or URL rewrite.
+ * Decides when a search counts as done, without firing on every keystroke or IME composition.
+ * The term is handed to `send` to describe; it must not be sent as is (see search/searchEvent.ts).
  */
 export function createSearchTracker(
-  send: (searchTerm: string) => void = searchTerm => track('search', { search_term: searchTerm }),
+  send: (searchTerm: string) => void,
   { initialTerm = '', delayMs = 1000 }: { initialTerm?: string; delayMs?: number } = {},
 ): SearchTracker {
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -113,4 +114,26 @@ export function createSearchTracker(
   };
 
   return { onChange, commit, cancel };
+}
+
+interface PropagationEvent {
+  stopPropagation: () => void;
+}
+
+/**
+ * Handlers for a link whose URL names a stop or place (directions, Google Calendar, the page
+ * handed to another browser). gtag.js listens for clicks on `document` and reports links to other
+ * sites as `click` events with the full `link_url`, coordinates and addresses included. Stopping the
+ * click at React's root keeps it from that listener; the link itself works as before, and `onClick`
+ * can still send the app's own event (which names only the city).
+ */
+export function untrackedLink<E extends PropagationEvent>(onClick?: (event: E) => void) {
+  return {
+    onClick: (event: E) => {
+      event.stopPropagation();
+      onClick?.(event);
+    },
+    // Middle-click opens a new tab without a `click`; gtag.js listens for this too
+    onAuxClick: (event: E) => event.stopPropagation(),
+  };
 }

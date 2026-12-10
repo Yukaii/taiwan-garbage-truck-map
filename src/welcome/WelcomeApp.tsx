@@ -27,6 +27,7 @@ import {
   type Locale,
 } from './i18n';
 import { readThemePreference, systemPrefersDark, writeThemePreference } from '../utils/theme';
+import { privacyPath } from '../i18n/locales';
 import { HeroScene } from './HeroScene';
 import { ProductShowcase } from './ProductShowcase';
 
@@ -603,6 +604,12 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
                 className="hover:text-[var(--w-ink)] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500"
               >
                 {copy.footer.github}
+              </a>
+              <a
+                href={privacyPath(locale)}
+                className="hover:text-[var(--w-ink)] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500"
+              >
+                {copy.footer.privacy}
               </a>
             </nav>
           </div>

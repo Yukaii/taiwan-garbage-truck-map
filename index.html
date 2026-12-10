@@ -3,6 +3,42 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1, user-scalable=no" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <script id="incoming-link">
+      // Runs before anything from Google (gtag.js, AdSense) can read the address: a shared or
+      // bookmarked link's map position, search text and stop (`lat`, `lng`, `zoom`, `q`, `point`)
+      // are handed to the app in `window.__incomingLink` and removed from the URL. Everything else,
+      // campaign tags and click IDs included, stays exactly as written. See src/utils/pageState.ts.
+      (function () {
+        var keys = ['lat', 'lng', 'zoom', 'q', 'point'];
+        var found = {};
+        var decode = function (raw) {
+          try {
+            return decodeURIComponent(raw.replace(/\+/g, ' '));
+          } catch (e) {
+            return raw;
+          }
+        };
+        try {
+          var search = window.location.search.slice(1);
+          var pairs = search ? search.split('&') : [];
+          var kept = [];
+          for (var i = 0; i < pairs.length; i++) {
+            var eq = pairs[i].indexOf('=');
+            var key = decode(eq < 0 ? pairs[i] : pairs[i].slice(0, eq));
+            if (keys.indexOf(key) < 0) kept.push(pairs[i]);
+            else if (!Object.prototype.hasOwnProperty.call(found, key)) found[key] = eq < 0 ? '' : decode(pairs[i].slice(eq + 1));
+          }
+          if (kept.length !== pairs.length) {
+            var loc = window.location;
+            window.history.replaceState(window.history.state, '', loc.pathname + (kept.length ? '?' + kept.join('&') : '') + loc.hash);
+          }
+          window.__incomingLink = found;
+        } catch (e) {
+          // Analytics stays off (see below) unless the address is known to be clean
+        }
+      })();
+    </script>
     <meta name="description" content="看垃圾車現在到哪裡：新北市、台中市顯示官方即時 GPS 位置（每 30 秒更新），台北市、基隆市、桃園市、新竹市、台南市、高雄市、宜蘭縣、彰化縣與雲林縣依班表預估。依地址查詢垃圾車與資源回收車停靠點、到站時間與路線，可收藏常用站點、加入行事曆提醒。" />
     <meta name="keywords" content="垃圾車地圖, 垃圾車動態, 垃圾車即時動態, 台北市垃圾車, 新北市垃圾車, 基隆市垃圾車, 桃園市垃圾車, 新竹市垃圾車, 台中市垃圾車, 高雄市垃圾車, 彰化縣垃圾車, 雲林縣垃圾車, 垃圾車時間, 垃圾車時刻表, 資源回收車, Taiwan garbage truck map, Taipei trash schedule" />
     <meta name="author" content="Yukai Huang" />
@@ -48,7 +84,8 @@
     </script>
     <script>
       (function () {
-        var gaId = '%%VITE_GA_ID%%';
+        // No analytics if the script above couldn't clean the address
+        var gaId = window.__incomingLink ? '%%VITE_GA_ID%%' : '';
         if (gaId) {
           window.dataLayer = window.dataLayer || [];
           window.gtag = function () { window.dataLayer.push(arguments); };
@@ -198,6 +235,7 @@
           <li><a href="/yilan/">宜蘭縣垃圾車時間表</a></li>
           <li><a href="/changhua/">彰化縣垃圾車時間表</a></li>
           <li><a href="/yunlin/">雲林縣垃圾車時間表</a></li>
+          <li><a href="/privacy/">隱私權政策 · Privacy policy</a></li>
         </ul>
       </nav>
       <p>Interactive map of garbage and recycling truck stops and arrival times for Taipei, New Taipei, Keelung, Taoyuan, Hsinchu City, Taichung, Tainan, Kaohsiung, Yilan, Changhua, and Yunlin. JavaScript is required to view the map. For AI agents and programmatic access, see <a href="/llms.txt">/llms.txt</a> or the <a href="https://mcp.garbage.yukai.dev/mcp/server-card">MCP server</a>.</p>
