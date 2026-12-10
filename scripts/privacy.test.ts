@@ -6,7 +6,7 @@ import { privacyPath, SUPPORTED_LOCALES } from '../src/i18n/locales';
 import { MESSAGES } from '../src/i18n';
 import { COPY } from '../src/welcome/i18n';
 import { localizeWelcome, renderSchedulePage, sitemapXml } from './prerender';
-import { PRIVACY_CONTACT_URL, PRIVACY_LINKS, PRIVACY_PATH, PRIVACY_UPDATED, renderPrivacyPage } from './privacy';
+import { PRIVACY_EMAIL, PRIVACY_ISSUES_URL, PRIVACY_LINKS, PRIVACY_PATH, PRIVACY_UPDATED, renderPrivacyPage } from './privacy';
 
 const page = renderPrivacyPage();
 const scripts = [...page.matchAll(/<script\b[^>]*>/g)].map(match => match[0]);
@@ -33,8 +33,18 @@ test('privacy page works without JavaScript and loads no analytics or ads', () =
 test('privacy page gives the opt-out links and contact in both languages', () => {
   for (const id of ['zh', 'en']) {
     const article = page.slice(page.indexOf(`<article id="${id}"`), page.indexOf('</article>', page.indexOf(`<article id="${id}"`)));
-    for (const url of [...Object.values(PRIVACY_LINKS), PRIVACY_CONTACT_URL]) expect(article).toContain(`href="${url}"`);
+    for (const url of [...Object.values(PRIVACY_LINKS), `mailto:${PRIVACY_EMAIL}`, PRIVACY_ISSUES_URL]) expect(article).toContain(`href="${url}"`);
+    // The email is the route for privacy and deletion requests; Issues come second, with the public warning
+    expect(article.indexOf(`mailto:${PRIVACY_EMAIL}`)).toBeLessThan(article.indexOf(PRIVACY_ISSUES_URL));
   }
+  expect(page).toContain('Issues 是公開的');
+  expect(page).toContain('Issues are public');
+});
+
+test('privacy page publishes no email address besides the privacy contact', () => {
+  expect(PRIVACY_EMAIL).toBe('privacy@yukai.dev');
+  const emails = new Set(page.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g));
+  expect([...emails]).toEqual([PRIVACY_EMAIL]);
 });
 
 test('privacy page discloses what reaches Google Analytics in the page address', () => {

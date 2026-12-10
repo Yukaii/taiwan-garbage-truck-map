@@ -12,7 +12,10 @@ export const PRIVACY_PATH = '/privacy/';
 export const PRIVACY_UPDATED = '2026-12-10';
 
 const REPO = 'https://github.com/Yukaii/taiwan-garbage-truck-map';
-export const PRIVACY_CONTACT_URL = `${REPO}/issues`;
+/** Privacy questions and deletion requests (the owner approved publishing this address). */
+export const PRIVACY_EMAIL = 'privacy@yukai.dev';
+/** Public, for general questions only. */
+export const PRIVACY_ISSUES_URL = `${REPO}/issues`;
 
 /** Links Google asks sites using Analytics and AdSense to give their visitors. */
 export const PRIVACY_LINKS = {
@@ -110,7 +113,8 @@ const zh = `
 <section aria-labelledby="zh-changes">
 <h2 id="zh-changes">變更與聯絡方式</h2>
 <p>內容有變更時會更新上方的日期，每次修改都可以在 ${a(`${REPO}/commits/main/scripts/privacy.ts`, 'GitHub 的修改紀錄')}查看。</p>
-<p>有問題，或需要協助刪除資料，請到 ${a(PRIVACY_CONTACT_URL, 'GitHub Issues')} 留言。Issues 是公開的，請不要在裡面留下地址、電話等個人資料。</p>
+<p>隱私權相關問題或刪除資料的請求，請寄信到 ${a(`mailto:${PRIVACY_EMAIL}`, PRIVACY_EMAIL)}。</p>
+<p>與個人資料無關的一般問題，也可以到 ${a(PRIVACY_ISSUES_URL, 'GitHub Issues')} 留言。Issues 是公開的，請不要在裡面留下地址、電話等個人資料。</p>
 </section>
 </article>`;
 
@@ -199,7 +203,8 @@ const en = `
 <section aria-labelledby="en-changes">
 <h2 id="en-changes">Changes and contact</h2>
 <p>When this policy changes, the date above is updated. Every change can be seen in ${a(`${REPO}/commits/main/scripts/privacy.ts`, 'the history on GitHub')}.</p>
-<p>For questions, or help deleting data, open an issue on ${a(PRIVACY_CONTACT_URL, 'GitHub Issues')}. Issues are public, so please don't include your address, phone number or other personal details.</p>
+<p>For privacy questions or requests to delete data, email ${a(`mailto:${PRIVACY_EMAIL}`, PRIVACY_EMAIL)}.</p>
+<p>General questions that don't involve personal data can also go to ${a(PRIVACY_ISSUES_URL, 'GitHub Issues')}. Issues are public, so please don't include your address, phone number or other personal details.</p>
 </section>
 </article>`;
 
