@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { createSearchTracker, track } from './analytics';
+import { createSearchTracker, track, untrackedLink } from './analytics';
 
 const originalWindow = globalThis.window;
 
@@ -166,5 +166,17 @@ describe('createSearchTracker', () => {
     await Bun.sleep(40);
 
     expect(sent).toEqual([]);
+  });
+});
+
+describe('untrackedLink', () => {
+  test('keeps a link click from reaching document listeners (gtag.js outbound clicks) and still runs onClick', () => {
+    const stopped: string[] = [];
+    let clicked = 0;
+    const handlers = untrackedLink(() => clicked++);
+    handlers.onClick({ stopPropagation: () => stopped.push('click') });
+    handlers.onAuxClick({ stopPropagation: () => stopped.push('auxclick') });
+    expect(stopped).toEqual(['click', 'auxclick']);
+    expect(clicked).toBe(1);
   });
 });

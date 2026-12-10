@@ -27,7 +27,8 @@ import { useFavorites } from './hooks/useFavorites';
 import { useDataMeta, oldestUpdate } from './hooks/useDataMeta';
 import { useIosPwaBlurWorkaround } from './hooks/useIosPwaBlurWorkaround';
 import { useVisibleViewportHeight } from './hooks/useVisibleViewportHeight';
-import { getPointIdFromUrl, getCityFromPointId } from './utils/share';
+import { getCityFromPointId } from './utils/share';
+import { initialSearch, saveSearch, sharedPointId } from './utils/pageState';
 import { MENU_POPOVER_ID, Navbar } from './Navbar';
 import { FilterBar } from './FilterBar';
 import { formatList, useI18n } from './i18n';
@@ -63,8 +64,8 @@ function App() {
   const [initialLoadComplete, setInitialLoadComplete] = useState(false);
   // Whether the first load failed outright; the message is rendered in the current language
   const [error, setError] = useState(false);
-  // `?q=` makes searches linkable (and is the target of the site's SearchAction structured data)
-  const [searchTerm, setSearchTerm] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '');
+  // A `?q=` link's search (the target of the site's SearchAction structured data), or the one before a reload
+  const [searchTerm, setSearchTerm] = useState(initialSearch);
   // The term once typing pauses: decides which extra cities to load, so "中山" on the way to
   // "中山北路" doesn't download Keelung
   const [settledTerm, setSettledTerm] = useState(searchTerm);
@@ -130,12 +131,9 @@ function App() {
   // Data updating state: show subtle indicator instead of blocking UI
   const isUpdatingData = !dataLoaded;
 
-  // Keep the search term in the URL so a search can be shared or deep-linked
+  // Kept on the device for a reload, not in the URL: analytics reads the URL (see utils/pageState.ts)
   useEffect(() => {
-    const url = new URL(window.location.href);
-    if (searchTerm) url.searchParams.set('q', searchTerm);
-    else url.searchParams.delete('q');
-    if (url.href !== window.location.href) window.history.replaceState(null, '', url);
+    saveSearch(searchTerm);
   }, [searchTerm]);
 
   // Initialize theme color on mount
@@ -203,10 +201,10 @@ function App() {
       result = [...result, ...searchCities];
     }
     
-    // Check if there's a shared point in URL and include its city
-    const sharedPointId = getPointIdFromUrl();
-    if (sharedPointId) {
-      const sharedPointCity = getCityFromPointId(sharedPointId);
+    // A shared stop still to open: load its city
+    const sharedId = sharedPointId();
+    if (sharedId) {
+      const sharedPointCity = getCityFromPointId(sharedId);
       if (sharedPointCity && cityRegistry.hasCity(sharedPointCity) && !result.includes(sharedPointCity as City)) {
         result = [...result, sharedPointCity as City];
       }

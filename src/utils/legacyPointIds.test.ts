@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { migrateLegacyPointIds } from './legacyPointIds';
+import { resetPageStateForTests, setSharedPointId, sharedPointId } from './pageState';
 
 const MAPS: Record<string, Record<string, string>> = {
   taipei: { '1': 'snew1' },
@@ -8,13 +9,16 @@ const MAPS: Record<string, Record<string, string>> = {
 };
 
 let store: Record<string, string>;
+let session: Record<string, string>;
 let href: string;
 let fetched: string[];
 const realFetch = globalThis.fetch;
 
 beforeEach(() => {
   store = {};
+  session = {};
   fetched = [];
+  resetPageStateForTests();
   href = 'https://garbage.yukai.dev/';
   Object.assign(globalThis, {
     localStorage: {
@@ -26,6 +30,15 @@ beforeEach(() => {
     window: {
       get location() {
         return { href };
+      },
+      sessionStorage: {
+        getItem: (k: string) => session[k] ?? null,
+        setItem: (k: string, v: string) => {
+          session[k] = v;
+        },
+        removeItem: (k: string) => {
+          delete session[k];
+        },
       },
       history: {
         state: null,
@@ -57,19 +70,26 @@ test('upgrades starred legacy IDs and keeps current ones', async () => {
   expect(JSON.parse(store.starredPoints!)).toEqual(['taipei-snew1', 'taichung-snew2', 'kaohsiung-snew3', 'taipei-salreadynew']);
 });
 
-test('rewrites a legacy shared link', async () => {
-  href = 'https://garbage.yukai.dev/?point=taipei-1&q=x';
+/** A page opened from a link: the inline script in index.html has taken its parameters already */
+function openLink(link: Record<string, string>) {
+  (globalThis as unknown as { window: Record<string, unknown> }).window.__incomingLink = link;
+}
+
+test('upgrades a legacy shared stop, which stays out of the address', async () => {
+  openLink({ point: 'taipei-1', q: 'x' });
   await migrateLegacyPointIds();
-  expect(new URL(href).searchParams.get('point')).toBe('taipei-snew1');
-  expect(new URL(href).searchParams.get('q')).toBe('x');
+  expect(sharedPointId()).toBe('taipei-snew1');
+  expect(href).toBe('https://garbage.yukai.dev/');
+  // Kept for a reload until the map has opened it
+  expect(session['page.sharedPoint']).toBe('taipei-snew1');
 });
 
-test('keeps URL changes made while the maps load', async () => {
-  href = 'https://garbage.yukai.dev/?point=taipei-1&utm_source=mcp';
+test('leaves the shared stop alone if the map opened it while the maps loaded', async () => {
+  openLink({ point: 'taipei-1' });
   const migration = migrateLegacyPointIds();
-  href = 'https://garbage.yukai.dev/?point=taipei-1';
+  setSharedPointId(null);
   await migration;
-  expect(href).toBe('https://garbage.yukai.dev/?point=taipei-snew1');
+  expect(sharedPointId()).toBeNull();
 });
 
 test('fetches nothing when there is nothing to migrate', async () => {

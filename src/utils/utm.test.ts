@@ -53,9 +53,12 @@ describe('withoutUtm', () => {
 });
 
 describe('links made from the current page', () => {
-  test('a shared stop keeps the view but not the visitor\'s campaign', () => {
-    openPage(`${SITE}?lat=25.04&lng=121.5&${TAGS}`);
-    expect(generateShareUrl('taipei-abc')).toBe(`${SITE}?lat=25.04&lng=121.5&point=taipei-abc`);
+  test('a shared stop carries the stop, not the visitor\'s campaign, position or search', () => {
+    openPage(`${SITE}?lang=en&${TAGS}`);
+    expect(generateShareUrl('taipei-abc')).toBe(`${SITE}?lang=en&point=taipei-abc`);
+    // The address no longer holds these, but a share link must never pick them up
+    openPage(`${SITE}?lat=25.04&lng=121.5&zoom=16&q=x&point=taipei-old&${TAGS}`);
+    expect(generateShareUrl('taipei-abc')).toBe(`${SITE}?point=taipei-abc`);
   });
 
   test('the site-share link keeps its own tag', () => {
