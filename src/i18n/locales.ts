@@ -10,6 +10,11 @@ export const LOCALE_LABELS: Record<Locale, { short: string; native: string }> = 
   ko: { short: '한국어', native: '한국어' },
 };
 
+/** The privacy policy (scripts/privacy.ts) is in Chinese and English; other languages get the English part. */
+export function privacyPath(locale: Locale): string {
+  return locale === 'zh-TW' ? '/privacy/' : '/privacy/#en';
+}
+
 /** BCP-47 tag for `<html lang>`. */
 export const LOCALE_HTML_LANG: Record<Locale, string> = { 'zh-TW': 'zh-Hant-TW', en: 'en', ja: 'ja', ko: 'ko' };
 

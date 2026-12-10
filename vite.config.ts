@@ -135,6 +135,7 @@ export default defineConfig({
           /^\/live(?:\/|$)/,
           /^\/bins(?:\/|$)/,
           /^\/dropoff(?:\/|$)/,
+          /^\/privacy(?:\/|$)/,
           /^\/(?:taipei|new-taipei|keelung|taoyuan|hsinchu|taichung|tainan|kaohsiung|yilan|changhua|yunlin)(?:\/|$)/,
         ],
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],

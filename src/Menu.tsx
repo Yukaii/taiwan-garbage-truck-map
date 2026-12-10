@@ -12,7 +12,7 @@ function GitHubMark({ className }: { className?: string }) {
   );
 }
 import { useI18n } from './i18n';
-import { LOCALE_HTML_LANG, LOCALE_LABELS, SUPPORTED_LOCALES } from './i18n/locales';
+import { LOCALE_HTML_LANG, LOCALE_LABELS, privacyPath, SUPPORTED_LOCALES } from './i18n/locales';
 import { THEME_PREFERENCES, type ThemePreference } from './utils/theme';
 import { Tooltip } from './Tooltip';
 
@@ -163,6 +163,17 @@ export function Menu({
             ))}
           </div>
         </fieldset>
+
+        {/* Kept small: required to be findable, not a main action */}
+        <div className="border-t border-neutral-200/80 px-3 pt-0.5 dark:border-neutral-800">
+          <a
+            href={privacyPath(locale)}
+            onClick={onClose}
+            className="block py-2 text-xs text-neutral-500 underline-offset-4 hover:text-neutral-800 hover:underline dark:text-neutral-400 dark:hover:text-neutral-200"
+          >
+            {t.menu.privacy}
+          </a>
+        </div>
       </div>
     </div>
   );

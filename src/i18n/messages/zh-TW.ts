@@ -112,6 +112,7 @@ export const zhTW = {
     buyCoffee: '請我喝咖啡',
     language: '語言',
     shareSite: '分享給親友',
+    privacy: '隱私權政策',
   },
 
   filter: {
