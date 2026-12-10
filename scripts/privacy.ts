@@ -40,7 +40,7 @@ const zh = `
 <li>不用註冊，也沒有帳號。本站沒有自己的資料庫，不會在伺服器上保存你的收藏或設定。</li>
 <li>收藏的站點、語言、外觀等設定只存在你的瀏覽器裡。</li>
 <li>本站用 Google Analytics 統計使用情形，地圖頁用 Google AdSense 顯示廣告。兩者由 Google 處理，會使用 Cookie。</li>
-<li><strong>請注意：</strong>你在搜尋框輸入的文字（例如地址），以及地圖中心的座標，目前會隨網址傳給 Google Analytics。說明在下方。</li>
+<li>你的所在位置、地圖位置、搜尋文字和選取的站點，不會放進網址，也不會傳給 Google Analytics 或 AdSense。</li>
 </ul>
 </section>
 
@@ -49,18 +49,19 @@ const zh = `
 <p>用來了解有多少人使用、哪些功能有用、搜尋是否找得到結果，以改善網站。互動地圖，以及各縣市時間表、即時動態、垃圾桶與自行送交地點的說明頁會載入 Google Analytics；介紹頁（/welcome/）和這一頁不會。</p>
 <p>Google Analytics 會設定 Cookie（例如 <code>_ga</code>），並收到：</p>
 <ul>
-<li>你開啟的網頁網址、從哪個網頁連過來、裝置、瀏覽器、螢幕大小與語言，以及 Google 依網路連線推估的大致地區。</li>
-<li>你使用的功能，例如點選站點、收藏、加到行事曆、分享、切換語言或圖層。這些紀錄只附帶縣市、行政區、功能類型等，不含站點編號。</li>
-<li><strong>搜尋文字：</strong>你在搜尋框輸入的內容（最多 100 字）會被記錄成一次搜尋，也會出現在網址的 <code>?q=</code> 裡。如果你輸入自家地址，Google Analytics 就會收到這個地址。</li>
-<li><strong>地圖位置：</strong>地圖會把目前中心點的經緯度（到小數第 6 位）和縮放寫進網址（<code>?lat=…&amp;lng=…</code>），網址每次改變，Google Analytics 都會記錄新的網址。如果你允許定位，地圖一開始會移到你所在的位置，這時記錄到的就是你當時的位置。分享的站點連結（<code>?point=</code>）也會這樣被記錄。</li>
-<li>你點的外部連結網址，例如 Google 地圖導航或 Google 日曆。</li>
+<li>你開啟的網頁網址和標題（從廣告或活動連結進來時，包含網址上的活動標記）、從哪個網頁連過來、裝置、瀏覽器、螢幕大小與語言，以及 Google 依網路連線推估的大致地區。</li>
+<li>瀏覽、捲動和停留時間等自動記錄的事件。</li>
+<li>你使用的功能，例如點選站點、收藏、加到行事曆、分享、切換語言或圖層。這些紀錄只附帶縣市、行政區、類型和數量等，不含站點編號。</li>
+<li><strong>搜尋：</strong>只記錄搜尋的類型、結果筆數的大致範圍、是否放寬了條件、搜尋裡的縣市，以及整個搜尋只是一個行政區名稱時的那個行政區。不會記錄你輸入的文字。</li>
+<li>你點的一般外部連結。「導航」和「加到 Google 日曆」的連結不會被記錄。</li>
 </ul>
+<p>本站在網頁載入時，會先把網址裡的地圖位置、搜尋文字和站點移除，再載入 Google 的程式，之後也不會再寫進網址。<strong>在上方的更新日期之前</strong>，含有地圖座標和搜尋文字的網址曾經被傳給 Google Analytics；這些資料依下面的保留期限保存，除非另行刪除。</p>
 <p>本站的 Google Analytics 設定為：逐筆的事件資料保留 2 個月（彙總後的統計報表不受此限），未開啟 Google 信號（跨裝置的使用者辨識）。Google 如何使用這些資料，請見${a(L.googlePartnerSites, '「Google 如何使用合作夥伴網站或應用程式的資訊」')}。</p>
 </section>
 
 <section aria-labelledby="zh-ads">
 <h2 id="zh-ads">Google AdSense（廣告）</h2>
-<p>互動地圖頁會載入 Google AdSense 顯示廣告，收入用來支付網站維運；其他頁面沒有廣告。</p>
+<p>互動地圖頁會載入 Google AdSense 顯示廣告，收入用來支付網站維運；其他頁面沒有廣告。AdSense 看到的是同樣的網址，不含上面說的位置、搜尋和站點。</p>
 <ul>
 <li>Google 等第三方廣告供應商會使用 Cookie，依據你過去造訪本站或其他網站的紀錄放送廣告。</li>
 <li>Google 使用廣告 Cookie，讓 Google 和它的合作夥伴可以依據你造訪本站和（或）網路上其他網站的紀錄，向你放送廣告。</li>
@@ -73,23 +74,25 @@ const zh = `
 <p>瀏覽器向下列服務下載內容時，對方會收到你的 IP 位址和瀏覽器資訊，這是網路運作的一般方式。本站不會另外把你的資料傳給它們。</p>
 <ul>
 <li><strong>GitHub Pages</strong>：託管本站的網頁和資料檔。GitHub 表示會為了安全記錄造訪者的 IP 位址。</li>
-<li><strong>CARTO</strong>：提供底圖和地圖文字字型。下載的地圖圖塊會反映你正在看的區域。</li>
-<li><strong>Esri（ArcGIS）與 MapLibre 示範伺服器</strong>：只在切換成衛星圖時使用，分別提供衛星影像和字型。</li>
+<li><strong>CARTO</strong>：提供底圖和地圖文字字型。和任何網路地圖一樣，瀏覽器會向它下載畫面上那一區的地圖圖塊。</li>
+<li><strong>Esri（ArcGIS）與 MapLibre 示範伺服器</strong>：只在切換成衛星圖時使用，分別提供畫面上那一區的衛星影像和字型。</li>
 <li><strong>即時車輛位置（mcp.garbage.yukai.dev，架設在 Vercel）</strong>：地圖顯示新北市或台中市時，每 30 秒向它取得官方的垃圾車 GPS 位置。請求只包含縣市，不含你的位置，本站程式也不保存這些請求。</li>
 <li><strong>Buy Me a Coffee</strong>：「關於本站」視窗裡的贊助按鈕圖片從它的網站載入。</li>
 <li><strong>Google 地圖、Google 日曆</strong>：只在你點「導航」或「加到 Google 日曆」時開啟，連結裡是站點的位置和時間，不是你的位置。</li>
+<li><strong>你分享的連結</strong>：分享或複製站點時，連結裡會有站點編號，收到連結的人和你用來傳送的 App 都看得到。</li>
 </ul>
 </section>
 
 <section aria-labelledby="zh-local">
 <h2 id="zh-local">只存在你裝置上的資料</h2>
-<p>下列資料存在瀏覽器的本機儲存空間和離線快取，不會傳到本站的伺服器：</p>
+<p>下列資料存在瀏覽器的儲存空間和離線快取，不會傳到本站的伺服器：</p>
 <ul>
 <li>收藏的站點（站點編號）。</li>
 <li>語言、外觀（淺色或深色）、上次選的縣市、垃圾桶和送交地點圖層的開關。</li>
 <li>造訪次數，以及安裝提示、分享提示是否已關閉。</li>
+<li>目前分頁的地圖位置、搜尋文字和別人分享給你的站點，存在只屬於這個分頁的 <code>sessionStorage</code>，讓重新整理後能回到原處；關閉分頁或重新開啟網站時就會清除。</li>
 <li>離線快取：網站程式、各縣市站點資料、路線和翻譯檔，讓你沒有網路時也能查詢。</li>
-<li>定位：只有你允許時才讀取，用來移動地圖、標出你的位置和依距離排序。座標不會另外送出，但會像上面說的出現在網址裡。</li>
+<li>定位：只有你允許時才讀取，只在瀏覽器裡用來移動地圖、標出你的位置和計算距離，本站不會把座標傳到任何地方。</li>
 <li>行事曆提醒（.ics 檔）在你的裝置上產生後下載。</li>
 </ul>
 </section>
@@ -100,7 +103,6 @@ const zh = `
 <li><strong>刪除本機資料：</strong>在瀏覽器設定裡清除 garbage.yukai.dev 的 Cookie 和網站資料。這也會刪除你的收藏。若已加到主畫面，移除這個 App 即可。</li>
 <li><strong>停止定位：</strong>拒絕定位權限，或之後在瀏覽器設定裡撤銷。</li>
 <li><strong>不讓 Google Analytics 收集：</strong>安裝 ${a(L.gaOptOut, 'Google Analytics 停用外掛程式')}，或使用會封鎖追蹤的瀏覽器或外掛。封鎖後本站仍可正常使用。</li>
-<li><strong>減少送出的內容：</strong>搜尋時只輸入路名或行政區，不輸入門牌號碼。</li>
 <li><strong>個人化廣告：</strong>請見上方的 Google 廣告設定和 www.aboutads.info。</li>
 </ul>
 </section>
@@ -130,7 +132,7 @@ const en = `
 <li>No sign-up and no accounts. The site has no database of its own and keeps none of your stops or settings on a server.</li>
 <li>Starred stops and settings such as language and theme stay in your browser.</li>
 <li>The site uses Google Analytics to count usage, and Google AdSense to show ads on the map page. Both are run by Google and use cookies.</li>
-<li><strong>Please note:</strong> what you type in the search box (an address, for example) and the coordinates of the map's centre are currently sent to Google Analytics as part of the page address. Details below.</li>
+<li>Your location, the map's position, what you search for and the stop you select are not put in the page address and are not sent to Google Analytics or AdSense.</li>
 </ul>
 </section>
 
@@ -139,18 +141,19 @@ const en = `
 <p>Used to learn how many people use the site, which features help, and whether searches find anything, so the site can be improved. The interactive map and the city schedule, live-status, trash-bin and drop-off pages load Google Analytics; the introduction page (/welcome/) and this page don't.</p>
 <p>Google Analytics sets cookies (such as <code>_ga</code>) and receives:</p>
 <ul>
-<li>The address of the page you open, the page that linked to it, your device, browser, screen size and language, and an approximate region Google infers from your connection.</li>
-<li>The features you use, such as selecting a stop, starring it, adding it to a calendar, sharing, or switching language or map layers. These carry the city, district or kind of feature, not stop IDs.</li>
-<li><strong>Search text:</strong> what you type in the search box (up to 100 characters) is recorded as a search and also appears in the page address as <code>?q=</code>. If you type your home address, Google Analytics receives that address.</li>
-<li><strong>Map position:</strong> the map writes the latitude and longitude of its centre (to 6 decimal places) and its zoom into the page address (<code>?lat=…&amp;lng=…</code>), and Google Analytics records the new address each time it changes. If you allow location access, the map first moves to where you are, so the position recorded then is your own. Shared stop links (<code>?point=</code>) are recorded the same way.</li>
-<li>The addresses of external links you click, such as Google Maps directions or Google Calendar.</li>
+<li>The address and title of the page you open (including campaign tags if you arrived from an ad or campaign link), the page that linked to it, your device, browser, screen size and language, and an approximate region Google infers from your connection.</li>
+<li>Automatic page view, scroll and engagement events.</li>
+<li>The features you use, such as selecting a stop, starring it, adding it to a calendar, sharing, or switching language or map layers. These carry city or district names, categories and counts, not stop IDs.</li>
+<li><strong>Searches:</strong> only the kind of search, a range for the number of results, whether the search had to be broadened, the city it names, and the district only when the whole search is a district name. Never the text you typed.</li>
+<li>General external links you click. Directions and "add to Google Calendar" links are not recorded.</li>
 </ul>
+<p>When a page loads, the site removes any map position, search text and stop from its address before Google's code loads, and never writes them back. <strong>Before the update date above</strong>, page addresses containing map coordinates and search text were sent to Google Analytics; that data is kept under the retention period below unless deleted.</p>
 <p>This site's Google Analytics keeps event-level data for 2 months (aggregated reports are not affected) and has Google signals (cross-device user identification) turned off. For how Google uses this data, see ${a(L.googlePartnerSites, 'How Google uses information from sites or apps that use our services')}.</p>
 </section>
 
 <section aria-labelledby="en-ads">
 <h2 id="en-ads">Google AdSense (ads)</h2>
-<p>The interactive map page loads Google AdSense to show ads, which help pay for running the site. Other pages have no ads.</p>
+<p>The interactive map page loads Google AdSense to show ads, which help pay for running the site. Other pages have no ads. AdSense sees the same page address, without the location, search and stop details described above.</p>
 <ul>
 <li>Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites.</li>
 <li>Google's use of advertising cookies enables it and its partners to serve ads to you based on your visit to this site and/or other sites on the Internet.</li>
@@ -163,23 +166,25 @@ const en = `
 <p>When your browser downloads something from these services, they receive your IP address and browser details, as with any website. The site sends them nothing else about you.</p>
 <ul>
 <li><strong>GitHub Pages</strong> hosts the site's pages and data files. GitHub says it logs visitors' IP addresses for security purposes.</li>
-<li><strong>CARTO</strong> provides the base map and its fonts. The map tiles downloaded reflect the area you are looking at.</li>
-<li><strong>Esri (ArcGIS) and the MapLibre demo server</strong> provide satellite imagery and fonts, only when you switch to the satellite view.</li>
+<li><strong>CARTO</strong> provides the base map and its fonts. As with any web map, your browser requests the tiles for the area on screen.</li>
+<li><strong>Esri (ArcGIS) and the MapLibre demo server</strong> provide satellite imagery of the area on screen and fonts, only when you switch to the satellite view.</li>
 <li><strong>Live truck positions (mcp.garbage.yukai.dev, hosted on Vercel):</strong> while the map shows New Taipei or Taichung, it fetches the official truck GPS positions from here every 30 seconds. The request names only the city, not your location, and the site's code does not store these requests.</li>
 <li><strong>Buy Me a Coffee</strong>: the support button image in the About dialog is loaded from its site.</li>
 <li><strong>Google Maps and Google Calendar</strong> open only when you tap directions or "add to Google Calendar". The link holds the stop's location and time, not yours.</li>
+<li><strong>Links you share:</strong> when you share or copy a stop, the link contains its stop ID, which the recipient and the app you send it with can see.</li>
 </ul>
 </section>
 
 <section aria-labelledby="en-local">
 <h2 id="en-local">What stays on your device</h2>
-<p>These are kept in your browser's local storage and offline cache and are not sent to the site's servers:</p>
+<p>These are kept in your browser's storage and offline cache and are not sent to the site's servers:</p>
 <ul>
 <li>Starred stops (their stop IDs).</li>
 <li>Language, theme (light or dark), the last city you chose, and whether the trash-bin and drop-off layers are on.</li>
 <li>How many times you have visited, and whether you closed the install and share prompts.</li>
+<li>The current tab's map view, search text and any stop someone shared with you, in <code>sessionStorage</code> for that tab only, so a reload returns you to the same place. It is cleared when the tab closes or you open the site afresh.</li>
 <li>The offline cache: the app, each city's stop data, routes and translations, so you can look things up without a connection.</li>
-<li>Your location, read only if you allow it, to move the map, show where you are and sort by distance. It isn't sent separately, but it does end up in the page address as described above.</li>
+<li>Your location, read only if you allow it and used only in your browser, to move the map, show where you are and measure distances. The site doesn't send the coordinates anywhere.</li>
 <li>Calendar reminders (.ics files) are created on your device and downloaded.</li>
 </ul>
 </section>
@@ -190,7 +195,6 @@ const en = `
 <li><strong>Delete local data:</strong> clear cookies and site data for garbage.yukai.dev in your browser settings. This also deletes your starred stops. If you added the site to your home screen, remove the app.</li>
 <li><strong>Stop location access:</strong> deny the permission, or revoke it later in your browser settings.</li>
 <li><strong>Stop Google Analytics:</strong> install the ${a(L.gaOptOut, 'Google Analytics opt-out browser add-on')}, or use a browser or extension that blocks trackers. The site still works when it is blocked.</li>
-<li><strong>Send less:</strong> search by road or district without a house number.</li>
 <li><strong>Personalised ads:</strong> see Google Ads Settings and www.aboutads.info above.</li>
 </ul>
 </section>

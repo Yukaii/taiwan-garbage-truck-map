@@ -47,11 +47,25 @@ test('privacy page publishes no email address besides the privacy contact', () =
   expect([...emails]).toEqual([PRIVACY_EMAIL]);
 });
 
-test('privacy page discloses what reaches Google Analytics in the page address', () => {
-  // Search text (?q=) and the map centre (?lat=/&lng=) are in GA page views; the policy must say so
-  for (const marker of ['?q=', '?lat=', '?point=']) expect(page.split(marker).length - 1).toBe(2);
-  expect(page).toContain('Google Analytics receives that address');
-  expect(page).toContain('Google Analytics 就會收到這個地址');
+test('privacy page describes analytics after the location/search fix (#83)', () => {
+  const article = (id: string) => page.slice(page.indexOf(`<article id="${id}"`), page.indexOf('</article>', page.indexOf(`<article id="${id}"`)));
+  const zh = article('zh');
+  const en = article('en');
+  // No longer claims that search text or coordinates reach GA through the address
+  for (const marker of ['?q=', '?lat=', '?point=', 'Please note', '請注意', 'house number', '門牌']) expect(page).not.toContain(marker);
+  // Says plainly that they are kept out of GA and AdSense, and that the text of a search is never sent
+  expect(en).toContain('are not put in the page address and are not sent to Google Analytics or AdSense');
+  expect(zh).toContain('不會放進網址，也不會傳給 Google Analytics 或 AdSense');
+  expect(en).toContain('Never the text you typed');
+  expect(zh).toContain('不會記錄你輸入的文字');
+  // Directions and calendar links are not recorded as outbound clicks
+  expect(en).toContain('Directions and "add to Google Calendar" links are not recorded');
+  expect(zh).toContain('「導航」和「加到 Google 日曆」的連結不會被記錄');
+  // Tab-only sessionStorage is listed among what stays on the device
+  for (const text of [zh, en]) expect(text).toContain('<code>sessionStorage</code>');
+  // And it is honest about what was sent before the update
+  expect(en).toContain('<strong>Before the update date above</strong>, page addresses containing map coordinates and search text were sent to Google Analytics');
+  expect(zh).toContain('含有地圖座標和搜尋文字的網址曾經被傳給 Google Analytics');
 });
 
 test('privacy page has a dark theme that follows the system or the saved choice', () => {
