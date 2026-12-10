@@ -1,8 +1,11 @@
 import { createMcpHandler } from 'mcp-handler';
 import { registerTools } from './src/server';
+import { withUsage } from './src/usage';
+
+const SERVER_VERSION = '0.7.0';
 
 const mcp = createMcpHandler(registerTools, {
-  serverInfo: { name: 'dev.yukai/taiwan-garbage-truck-map', version: '0.6.0' },
+  serverInfo: { name: 'dev.yukai/taiwan-garbage-truck-map', version: SERVER_VERSION },
   instructions:
     'Garbage-truck stops and schedules for 11 Taiwan cities (Taipei, New Taipei, Keelung, Taoyuan, Hsinchu City, Taichung, Tainan, Kaohsiung, Yilan, Changhua, Yunlin). ' +
     'Use find_nearby_points with coordinates or search_points with a district/road name, then get_schedule for a route. ' +
@@ -30,7 +33,7 @@ async function handler(request: Request): Promise<Response> {
   const cors: Record<string, string> = origin ? { ...CORS_HEADERS, 'Access-Control-Allow-Origin': origin } : {};
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
 
-  const response = await mcp(request);
+  const response = await withUsage(request, SERVER_VERSION, mcp);
   for (const [k, v] of Object.entries(cors)) response.headers.set(k, v);
   return response;
 }

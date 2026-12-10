@@ -5,6 +5,7 @@ import { InstallPrompt } from './InstallPrompt';
 import { PromoteCard } from './PromoteCard';
 import { getPlatformInfo } from './utils/platform';
 import { recordVisit } from './utils/visits';
+import { cleanUtmAfterAnalytics } from './utils/utm';
 import { migrateLegacyPointIds } from './utils/legacyPointIds';
 import { I18nProvider } from './i18n';
 
@@ -58,6 +59,8 @@ function render() {
     </StrictMode>
   );
 }
+
+cleanUtmAfterAnalytics(import.meta.env.VITE_GA_ID);
 
 // Upgrade saved stars / shared links before App reads them; resolves immediately for most visitors
 migrateLegacyPointIds().catch(error => console.warn('Point ID migration failed:', error)).finally(render);

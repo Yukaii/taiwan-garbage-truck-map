@@ -64,6 +64,14 @@ test('rewrites a legacy shared link', async () => {
   expect(new URL(href).searchParams.get('q')).toBe('x');
 });
 
+test('keeps URL changes made while the maps load', async () => {
+  href = 'https://garbage.yukai.dev/?point=taipei-1&utm_source=mcp';
+  const migration = migrateLegacyPointIds();
+  href = 'https://garbage.yukai.dev/?point=taipei-1';
+  await migration;
+  expect(href).toBe('https://garbage.yukai.dev/?point=taipei-snew1');
+});
+
 test('fetches nothing when there is nothing to migrate', async () => {
   store.starredPoints = JSON.stringify(['taipei-sabc']);
   await migrateLegacyPointIds();

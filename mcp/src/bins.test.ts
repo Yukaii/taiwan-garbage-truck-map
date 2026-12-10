@@ -17,7 +17,7 @@ describe('findNearbyBins', () => {
       ['公園路台大醫院公車站旁', 11],
       ['中山南路20號（國家圖書館）', 523],
     ]);
-    expect(found[0]!.mapUrl).toBe('https://garbage.yukai.dev/?lat=25.041300&lng=121.516800&zoom=18&bins=1');
+    expect(found[0]!.mapUrl).toBe('https://garbage.yukai.dev/?lat=25.041300&lng=121.516800&zoom=18&bins=1&utm_source=mcp&utm_medium=referral&utm_campaign=find_street_bins');
   });
 
   test('venues carry their bin count; kind filters', () => {
