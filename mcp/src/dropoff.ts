@@ -1,10 +1,10 @@
 import { DROPOFF_URL, dropoffStatus, formatOpeningHours, parseDropoffSites, type DropoffItem, type DropoffKind, type DropoffSite } from '../../src/utils/dropoff';
 import { taipeiClock, type TaipeiClock } from '../../src/utils/taipeiTime';
 import { BIN_COVERAGE } from './bins';
+import { mapLink } from './links';
 import { circleIntersectsBounds, haversineMeters } from './query';
 
 const DATA_BASE_URL = process.env.DATA_BASE_URL ?? 'https://garbage.yukai.dev';
-const SITE = 'https://garbage.yukai.dev';
 const CACHE_TTL_MS = 60 * 60 * 1000;
 
 let cache: { expires: number; sites: Promise<DropoffSite[]> } | undefined;
@@ -86,6 +86,6 @@ export function findNearbyDropoff(
       ...(status?.open ? { closesAt: hhmm(status.closesAt) } : {}),
       ...(status && !status.open && status.opensAt ? { opensAt: { weekday: status.opensAt.weekday, time: hhmm(status.opensAt.minutes) } } : {}),
       note: site.note,
-      mapUrl: `${SITE}/?lat=${site.lat.toFixed(6)}&lng=${site.lng.toFixed(6)}&zoom=17&dropoff=1`,
+      mapUrl: mapLink('find_dropoff_sites', { lat: site.lat.toFixed(6), lng: site.lng.toFixed(6), zoom: '17', dropoff: '1' }),
     }));
 }

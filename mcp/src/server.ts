@@ -11,6 +11,7 @@ import {
   type RouteStopDto,
 } from './query';
 import { cityOfPointId, loadCity } from './data';
+import { stopLink } from './links';
 import { cachedLiveForMcp } from '../live';
 import { LIVE_CITIES, LIVE_SOURCES } from '../../src/live/feeds';
 import { findNearbyBins, inBinCoverage, loadStreetBins, type StreetBinDto } from './bins';
@@ -201,6 +202,7 @@ export function registerTools(server: McpServer): void {
       }),
       outputSchema: z.object({
         point: pointSchema,
+        mapUrl: z.string().describe('Map link for `point`'),
         totalStops: z.number().int(),
         offset: z.number().int(),
         hasMore: z.boolean(),
@@ -216,12 +218,13 @@ export function registerTools(server: McpServer): void {
         const point = all.find(p => p.id === pointId);
         if (!point) return fail(`No collection point with id "${pointId}".`);
         const data = routeScheduleWindow(all, point, limit, offset);
+        const mapUrl = stopLink('get_schedule', data.point);
         const start = data.offset + 1;
         const end = data.offset + data.routeStops.length;
         const range = data.routeStops.length < data.totalStops ? ` (showing ${start}–${end} of ${data.totalStops})` : '';
         const header = `Route ${data.point.route} (${data.point.city}${data.point.district}${data.point.vehicleKey ? `, key:${data.point.vehicleKey}` : ''}) has ${data.totalStops} stop(s)${range}.`;
         const lines = data.routeStops.map((s, i) => formatRouteStopLine(s, data.offset + i + 1));
-        return ok(data as unknown as Record<string, unknown>, `${header}\nTarget: ${formatPointLine(data.point)}\n${lines.join('\n')}`);
+        return ok({ ...data, mapUrl }, `${header}\nTarget: ${formatPointLine(data.point)}\nMap: ${mapUrl}\n${lines.join('\n')}`);
       } catch (error) {
         return fail(`Could not load collection data: ${error instanceof Error ? error.message : String(error)}`);
       }

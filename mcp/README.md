@@ -11,7 +11,7 @@ The server reuses the web app's city adapters (`../src/cities`), keeping field m
 | `list_cities` | List supported cities, their IDs, and geographic bounding boxes |
 | `find_nearby_points` | Find stops within 50–2,000 m of a coordinate, sorted nearest first |
 | `search_points` | Search stops in a city by district, village, road, or route keyword (`台`/`臺` normalized) |
-| `get_schedule` | Retrieve a stop along with stops on its route in order (paginated via `limit`/`offset`, centered on the target stop by default) |
+| `get_schedule` | Retrieve a stop along with stops on its route in order (paginated via `limit`/`offset`, centered on the target stop by default), with a map link for the stop |
 | `get_live_trucks` | Live truck positions for New Taipei or Taichung, optionally nearest a coordinate |
 | `find_dropoff_sites` | Taipei sanitation-team sites where residents bring their own household waste (限時收受點, Wed/Sun food-scrap points): weekly hours, open now, what each takes |
 | `find_street_bins` | Public trash cans (Taipei's pedestrian street bins and MRT/park venues) within 50–2,000 m of a coordinate, nearest first |
@@ -51,10 +51,55 @@ To deploy from the **repository root** (`.vercelignore` keeps the upload minimal
 1. Import the repository in Vercel and set **Root Directory** to `mcp`.
 2. Leave **Include source files outside of the Root Directory** enabled (default) so the build can import `../src/cities`.
 3. Add the custom domain (`vercel api /v10/projects/<id>/domains -X POST -F name=mcp.garbage.yukai.dev`) and configure the `CNAME` and `_vercel` `TXT` records at your DNS provider.
-4. Optional environment variables: `DATA_BASE_URL`, `MCP_ALLOWED_ORIGINS` (comma-separated allowlist for browser clients).
+4. Optional environment variables: `DATA_BASE_URL`, `MCP_ALLOWED_ORIGINS` (comma-separated allowlist for browser clients), `GA_MCP_MEASUREMENT_ID` and `GA_MCP_API_SECRET` (usage statistics, see below).
 5. Rate limiting is enforced via a Vercel Firewall rule (`mcp-rate-limit`: 60 requests/min per IP on `/api/mcp` and `/mcp`).
 
 Production endpoint: **https://mcp.garbage.yukai.dev/mcp** (also accessible at `/api/mcp`; fallback `https://taipei-trash-mcp.vercel.app`). For stdio-only clients, use `npx mcp-remote https://mcp.garbage.yukai.dev/mcp`.
+
+## Usage statistics
+
+The server records how it is used: one anonymous event per `tools/call` and per `initialize`, in a GA4 property used for nothing else. `src/usage.ts` watches requests from around the MCP handler, because the SDK answers unknown tools and invalid arguments without calling a tool's code. Sending happens after the response (`waitUntil`, 2 s timeout), and failures are dropped.
+
+| Field | In | Values |
+|---|---|---|
+| `tool` | calls | one of the seven tool names, or `unknown` |
+| `city` | calls | a city ID, or `unknown` (e.g. a nearby search with no results or outside coverage) |
+| `outcome` | calls | `ok`, `empty` (no results) or `error` (invalid arguments, unknown tool, upstream failure) |
+| `result_count` | calls | rows returned |
+| `duration_ms` | calls | time until the response was complete |
+| `client` | both | `claude`, `chatgpt`, `gemini`, `copilot`, `perplexity`, `cursor`, `vscode`, `windsurf`, `inspector`, `scanner`, `mcp-remote`, `library` (bare HTTP client), `browser`, or `unknown` |
+| `client_name` | both | the name the client gives itself (`clientInfo`, else the User-Agent's product name), lowercased, without numbers or IDs, at most 40 characters |
+| `client_version` | both | `x.y.z` from `clientInfo`, when sent |
+| `server_version` | both | this server's version |
+
+**Never collected**: coordinates, search text, point IDs, IP addresses, full User-Agents, error messages, or anything that identifies or links callers. Every event shares one fixed client ID, so this property's user and session counts mean nothing: count events. Fields are checked against the allowlist in `FIELDS`; tests cover it.
+
+Clients identify themselves, so `client` is a claim, not proof. Most tool calls carry only a User-Agent, since the transport is stateless and `clientInfo` is sent with `initialize`. New clients show up as `client = unknown` with their `client_name`; add a pattern to `NAMED_CLIENTS` once you know what they send.
+
+Recording is off unless both variables are set, and always off on Vercel previews:
+
+- `GA_MCP_MEASUREMENT_ID`: the `G-…` ID of the MCP property's web stream. **Don't use the website's**: these events would add to its user counts.
+- `GA_MCP_API_SECRET`: a Measurement Protocol API secret of that stream (Sensitive in Vercel).
+
+Register the fields once in the property (Admin → Custom definitions, event scope) **before** turning recording on, since GA doesn't backfill them: `tool`, `city`, `outcome`, `client`, `client_name`, `client_version`, `server_version` as dimensions; `result_count` (standard) and `duration_ms` (milliseconds) as metrics.
+
+Calls, results and average response time per tool and outcome, for the last 7 days (`$TOKEN` needs the `analytics.readonly` scope):
+
+```bash
+curl -s "https://analyticsdata.googleapis.com/v1beta/properties/$MCP_PROPERTY_ID:runReport" \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{
+    "dateRanges": [{"startDate": "7daysAgo", "endDate": "yesterday"}],
+    "dimensions": [{"name": "customEvent:tool"}, {"name": "customEvent:outcome"}],
+    "metrics": [{"name": "eventCount"}, {"name": "customEvent:result_count"}, {"name": "averageCustomEvent:duration_ms"}],
+    "dimensionFilter": {"filter": {"fieldName": "eventName", "stringFilter": {"value": "mcp_tool_call"}}}
+  }'
+```
+
+Swap the dimensions for `date`, `customEvent:city` or `customEvent:client` + `customEvent:client_name` as needed. Today's numbers can lag by a day or two.
+
+### Links to the map
+
+Links to the site carry `utm_source=mcp&utm_medium=referral&utm_campaign=<tool>` (`src/links.ts`), so visits from an agent's answer appear in the **website's** GA property under session source `mcp`. `find_street_bins` and `find_dropoff_sites` link each row; `get_schedule` links its target stop only, and the stop lists have no links, to keep responses small.
 
 ## Discovery Endpoints
 

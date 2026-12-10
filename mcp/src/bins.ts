@@ -1,8 +1,8 @@
 import { parseStreetBins, STREET_BINS_URL, type StreetBin } from '../../src/utils/streetBins';
+import { mapLink } from './links';
 import { circleIntersectsBounds, haversineMeters } from './query';
 
 const DATA_BASE_URL = process.env.DATA_BASE_URL ?? 'https://garbage.yukai.dev';
-const SITE = 'https://garbage.yukai.dev';
 const CACHE_TTL_MS = 60 * 60 * 1000;
 
 /** Taipei City's land area, generously: bins are only published for Taipei so far. */
@@ -65,6 +65,6 @@ export function findNearbyBins(bins: StreetBin[], lat: number, lng: number, radi
       longitude: bin.lng,
       distanceMeters: Math.round(d),
       ...(bin.count === undefined ? {} : { binCount: bin.count }),
-      mapUrl: `${SITE}/?lat=${bin.lat.toFixed(6)}&lng=${bin.lng.toFixed(6)}&zoom=18&bins=1`,
+      mapUrl: mapLink('find_street_bins', { lat: bin.lat.toFixed(6), lng: bin.lng.toFixed(6), zoom: '18', bins: '1' }),
     }));
 }

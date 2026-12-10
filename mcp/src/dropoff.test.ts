@@ -16,7 +16,7 @@ test('nearest first, with open-now status at the given Taipei time', () => {
   expect(found.map(s => s.name)).toEqual(['建南停車場', '景美', '文德分隊']);
   expect(found[0]).toMatchObject({ openNow: true, closesAt: '23:00', accepts: ['garbage'], hours: '每天 06:00–23:00', phone: '(02)27000962' });
   expect(found[1]).toMatchObject({ openNow: false, opensAt: { weekday: 4, time: '06:00' } });
-  expect(found[0]!.mapUrl).toBe('https://garbage.yukai.dev/?lat=25.028820&lng=121.537850&zoom=17&dropoff=1');
+  expect(found[0]!.mapUrl).toBe('https://garbage.yukai.dev/?lat=25.028820&lng=121.537850&zoom=17&dropoff=1&utm_source=mcp&utm_medium=referral&utm_campaign=find_dropoff_sites');
 });
 
 test('openNow and accepts filter', () => {
