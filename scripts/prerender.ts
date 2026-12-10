@@ -640,6 +640,18 @@ export function localizeWelcome(html: string, locale: WelcomeLocale): string {
 // data can't answer (e.g. Kaohsiung doesn't separate recycling). A city without an entry gets
 // "當地清潔隊公告" instead of a link.
 export const SCHEDULE_SOURCES: Partial<Record<City, SourceLink>> = {
+  // The EPB's recycling page ("每周1.2.4.5.6交由清潔隊回收車"); the route dataset has no weekdays
+  taipei: { name: '臺北市環保局資源回收說明', url: 'https://dep-recycle.gov.taipei/page/recycle/index.aspx?page=51' },
+  'new-taipei': { name: '新北市垃圾車路線', url: 'https://data.gov.tw/dataset/125664' },
+  keelung: { name: '基隆市垃圾清運查詢', url: 'https://green-cycle.klcg.gov.tw/' },
+  taoyuan: { name: '桃園市垃圾車路線查詢', url: 'https://route.tyoem.gov.tw/' },
+  hsinchu: { name: '新竹市垃圾清運路線總表', url: 'https://data.gov.tw/dataset/67582' },
+  taichung: { name: '臺中市定時定點垃圾收運地點', url: 'https://data.gov.tw/dataset/84004' },
+  tainan: { name: '臺南市垃圾清運點資料', url: 'https://data.tainan.gov.tw/DataSet/Detail/57aaa860-bb03-43c2-a797-73971d6cc73d' },
+  kaohsiung: { name: '高雄市垃圾車到點時間預估', url: 'https://data.gov.tw/dataset/117726' },
+  yilan: { name: '宜蘭垃圾車APP清運點', url: 'https://data.gov.tw/dataset/128901' },
+  changhua: { name: '全國垃圾車清運路線查詢網', url: 'https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE' },
+  yunlin: { name: '全國垃圾車清運路線查詢網', url: 'https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE' },
 };
 
 /** The "今天有垃圾車嗎" and "資源回收車時間" sections for a city or district page. */

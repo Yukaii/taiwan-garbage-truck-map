@@ -92,7 +92,7 @@ describe('citywide rule (Taipei, Kaohsiung)', () => {
   test('Kaohsiung: the data has no recycling, so the page says so and links the source', () => {
     const html = renderRecyclingSection('高雄市大社區', '高雄市', kaohsiung, rule, { name: '高雄市環保局', url: 'https://example.gov.tw/' });
     expect(html).toContain('沒有分開標示資源回收車，所以本站無法列出高雄市大社區資源回收車是星期幾、幾點來');
-    expect(html).toContain('<a href="https://example.gov.tw/">高雄市環保局</a>');
+    expect(html).toContain('請以官方「<a href="https://example.gov.tw/">高雄市環保局</a>」或當地清潔隊公告為準');
     expect(html).not.toContain('收運日為');
     expect(kindColumns(weekProfile(kaohsiung))).toEqual([{ label: '垃圾車', kind: 'garbage' }]);
   });

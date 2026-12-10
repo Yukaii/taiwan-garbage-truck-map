@@ -251,7 +251,7 @@ export function renderRecyclingSection(place: string, city: string, stops: Stop[
   const places = toPlaces(visits);
   const recycling = places.filter(p => typeDays(p, 'recycling').length);
   const food = places.filter(p => typeDays(p, 'foodscraps').length);
-  const official = source ? `<a href="${esc(source.url)}">${esc(source.name)}</a>或當地清潔隊公告` : '當地清潔隊公告';
+  const official = source ? `官方「<a href="${esc(source.url)}">${esc(source.name)}</a>」或當地清潔隊公告` : '當地清潔隊公告';
   const parts: string[] = [];
 
   if (!visits.length) {
