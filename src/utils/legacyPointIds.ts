@@ -62,8 +62,7 @@ function readStarred(): string[] {
 
 export async function migrateLegacyPointIds(): Promise<void> {
   const starred = readStarred();
-  const url = new URL(window.location.href);
-  const sharedId = url.searchParams.get('point');
+  const sharedId = new URL(window.location.href).searchParams.get('point');
 
   const legacy = [...starred, ...(sharedId ? [sharedId] : [])].filter(id => legacyIdCity(id) !== null);
   if (legacy.length === 0) return;
@@ -84,6 +83,8 @@ export async function migrateLegacyPointIds(): Promise<void> {
   }
 
   if (sharedId && resolved.has(sharedId)) {
+    // Read again: the URL may have changed while the maps loaded
+    const url = new URL(window.location.href);
     url.searchParams.set('point', resolved.get(sharedId)!);
     window.history.replaceState(window.history.state, '', url);
   }

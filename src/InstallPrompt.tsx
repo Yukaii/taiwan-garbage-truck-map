@@ -9,6 +9,7 @@ import {
   markPWAInstalled,
   type InAppBrowser,
 } from './utils/platform';
+import { withoutUtm } from './utils/utm';
 import { platformLabel } from './utils/visits';
 import { useI18n } from './i18n';
 import { track } from './utils/analytics';
@@ -148,7 +149,7 @@ export function InstallPrompt() {
   };
 
   const handleCopyLink = async () => {
-    const ok = await navigator.clipboard.writeText(window.location.href).then(
+    const ok = await navigator.clipboard.writeText(withoutUtm(window.location.href)).then(
       () => true,
       () => false,
     );

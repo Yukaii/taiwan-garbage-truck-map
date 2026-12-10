@@ -1,4 +1,5 @@
 import type { Messages } from '../i18n';
+import { withoutUtm } from './utm';
 
 /** Toast and share-sheet text, in the visitor's language. */
 type ShareCopy = Messages['share'];
@@ -16,10 +17,10 @@ function isDesktop(): boolean {
 
 /**
  * Generate a shareable URL for a specific point
- * Preserves existing URL parameters (lat, lng, zoom) and adds point parameter
+ * Preserves existing URL parameters (lat, lng, zoom) except campaign tags, and adds point parameter
  */
 export function generateShareUrl(pointId: string): string {
-  const url = new URL(window.location.href);
+  const url = new URL(withoutUtm(window.location.href));
   url.searchParams.set('point', pointId);
   return url.toString();
 }

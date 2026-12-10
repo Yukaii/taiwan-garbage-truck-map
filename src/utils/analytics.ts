@@ -1,11 +1,10 @@
 export type AnalyticsParamValue = string | number | boolean;
 export type AnalyticsParams = Record<string, AnalyticsParamValue | undefined>;
 
-type GtagFn = (
-  command: 'js' | 'config' | 'event',
-  targetOrEvent: Date | string,
-  params?: Record<string, AnalyticsParamValue>,
-) => void;
+interface GtagFn {
+  (command: 'js' | 'config' | 'event', targetOrEvent: Date | string, params?: Record<string, AnalyticsParamValue>): void;
+  (command: 'get', target: string, field: string, callback: (value: unknown) => void): void;
+}
 
 declare global {
   interface Window {
