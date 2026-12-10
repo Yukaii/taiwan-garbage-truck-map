@@ -56,6 +56,13 @@ export abstract class CityDataAdapter<TSource = any> {
   abstract readonly dataType: 'static' | 'realtime';
 
   /**
+   * True when the source has no per-stop weekdays and `schedule` is filled in from a
+   * citywide rule (Taipei, Kaohsiung: no collection on Wednesday and Sunday). Static
+   * pages then describe the days as that rule, not as each stop's published schedule.
+   */
+  readonly citywideSchedule: boolean = false;
+
+  /**
    * Fetch raw data from the source
    * Override this to handle different API structures
    */
