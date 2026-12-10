@@ -14,6 +14,7 @@ import {
   renderDropoffCityPage,
   renderLivePage,
   renderSchedulePage,
+  scheduleLead,
 } from './prerender';
 import type { StreetBin } from '../src/utils/streetBins';
 import { MON_TUE_THU_FRI_SAT, summarizeWeekdayCoverage } from '../src/cities/schedule';
@@ -97,7 +98,7 @@ test('describeWeekdayCoverage formats uniform and mixed schedules from data', ()
     ...Array.from({ length: 19 }, () => ({ schedule: { garbage: [1, 2, 4, 5, 6] } })),
     { schedule: { garbage: [1, 2, 3, 4, 5, 6] } },
   ]);
-  expect(describeWeekdayCoverage('台中市', mixed)).toContain('週日停收，週三（僅 1 筆）多數路線停收');
+  expect(describeWeekdayCoverage('台中市', mixed)).toContain('週日停收，週三（僅 1 處）多數路線停收');
 
   expect(describeWeekdayCoverage('測試市', summarizeWeekdayCoverage([{}]))).toBe('');
 });
@@ -239,4 +240,19 @@ test('drop-off page lists sites with hours, links to the map with the layer on',
   expect(html).toContain('&amp;dropoff=1');
   expect(html).toContain('"@type":"FAQPage"');
   expect(html).toContain('週三、週日廚餘專用收受點（1 處）');
+});
+
+test('today and recycling sections sit under the map link and leave title and description alone', () => {
+  const adapter = cityRegistry.getAdapter('taichung');
+  const lead = scheduleLead(adapter, '台中市大安區', [stop, { ...stop, location: '中山南路二號', schedule: { recycling: [2] } }]);
+  const without = renderSchedulePage('taichung', '大安區', '<p>stops</p>', undefined, '');
+  const html = renderSchedulePage('taichung', '大安區', '<p>stops</p>', undefined, '', lead);
+  const head = (page: string) => page.slice(0, page.indexOf('</head>'));
+  expect(head(html)).toBe(head(without));
+  expect(html.indexOf('data-open-map>')).toBeLessThan(html.indexOf('<h2>台中市大安區今天有垃圾車嗎？</h2>'));
+  expect(html.indexOf('<h2>台中市大安區資源回收車時間</h2>')).toBeLessThan(html.indexOf('頁面建置日期'));
+  expect(html).toContain('只有部分地點收運（2 個停靠地點中 1 個）');
+  // Taichung's adapter is per-stop data, Taipei's is the citywide rule
+  expect(lead).not.toContain('全市規則');
+  expect(scheduleLead(cityRegistry.getAdapter('taipei'), '台北市', [{ ...stop, schedule: { garbage: MON_TUE_THU_FRI_SAT } }])).toContain('依全市規則推算');
 });
