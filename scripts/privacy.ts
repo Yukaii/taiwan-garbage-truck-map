@@ -9,7 +9,7 @@
 
 export const PRIVACY_PATH = '/privacy/';
 /** Change only when the wording changes (not on every build). */
-export const PRIVACY_UPDATED = '2026-12-10';
+export const PRIVACY_UPDATED = '2026-12-11';
 
 const REPO = 'https://github.com/Yukaii/taiwan-garbage-truck-map';
 /** Privacy questions and deletion requests (the owner approved publishing this address). */
@@ -31,7 +31,7 @@ const a = (href: string, text: string) => `<a href="${href}">${text}</a>`;
 const zh = `
 <article id="zh" lang="zh-Hant-TW">
 <h1>隱私權政策</h1>
-<p class="meta">最後更新：<time datetime="${PRIVACY_UPDATED}">2026 年 12 月 10 日</time> · <a href="#en" lang="en">English</a></p>
+<p class="meta">最後更新：<time datetime="${PRIVACY_UPDATED}">2026 年 12 月 11 日</time> · <a href="#en" lang="en">English</a></p>
 <p>垃圾車地圖（garbage.yukai.dev）是個人維護的${a(REPO, '開源專案')}。這一頁說明使用本站時有哪些資料被收集、誰會收到、用來做什麼，以及你可以怎麼拒絕或刪除。</p>
 
 <section class="summary" aria-labelledby="zh-summary">
@@ -109,7 +109,7 @@ const zh = `
 
 <section aria-labelledby="zh-mcp">
 <h2 id="zh-mcp">給 AI 助理用的 MCP 伺服器</h2>
-<p>${a('https://mcp.garbage.yukai.dev/mcp', 'mcp.garbage.yukai.dev')} 另外提供 AI 助理查詢垃圾車資料（MCP）。它會把匿名的使用統計送到另一個 Google Analytics 資源：用了哪個工具、縣市、結果筆數、回應時間，以及 AI 用戶端自稱的名稱和版本。不記錄座標、搜尋文字、站點編號、IP 位址或錯誤訊息，伺服器程式也不保存查詢內容。</p>
+<p>${a('https://mcp.garbage.yukai.dev/mcp', 'mcp.garbage.yukai.dev')} 另外提供 AI 助理查詢垃圾車資料（MCP）。它會把匿名的使用統計送到另一個 Google Analytics 資源：用了哪個工具、縣市、結果筆數、回應時間，以及 AI 用戶端自稱的名稱和版本。為了估算每天有多少不同的使用者，每筆統計會附上一個當天的代號：用只存在伺服器上的密鑰，把日期、IP 位址和 User-Agent 一起雜湊後截短而成。它每天更換，無法還原成 IP 位址（每個代號對應數千個位址），也無法用來跨日追蹤。不記錄座標、搜尋文字、站點編號、IP 位址或錯誤訊息，伺服器程式也不保存查詢內容。</p>
 </section>
 
 <section aria-labelledby="zh-changes">
@@ -123,7 +123,7 @@ const zh = `
 const en = `
 <article id="en" lang="en">
 <h1>Privacy policy</h1>
-<p class="meta">Last updated: <time datetime="${PRIVACY_UPDATED}">10 December 2026</time> · <a href="#zh" lang="zh-Hant-TW">中文版</a></p>
+<p class="meta">Last updated: <time datetime="${PRIVACY_UPDATED}">11 December 2026</time> · <a href="#zh" lang="zh-Hant-TW">中文版</a></p>
 <p>Taiwan Garbage Truck Map (garbage.yukai.dev) is an ${a(REPO, 'open-source project')} run by one person. This page explains what data is collected when you use it, who receives it and why, and how to refuse or delete it. If the two versions differ, the Chinese version above applies.</p>
 
 <section class="summary" aria-labelledby="en-summary">
@@ -201,7 +201,7 @@ const en = `
 
 <section aria-labelledby="en-mcp">
 <h2 id="en-mcp">The MCP server for AI assistants</h2>
-<p>${a('https://mcp.garbage.yukai.dev/mcp', 'mcp.garbage.yukai.dev')} also lets AI assistants look up the collection data (MCP). It sends anonymous usage statistics to a separate Google Analytics property: which tool was used, the city, how many results, how long it took, and the name and version the AI client reports. It doesn't record coordinates, search text, stop IDs, IP addresses or error messages, and the server's code doesn't store queries.</p>
+<p>${a('https://mcp.garbage.yukai.dev/mcp', 'mcp.garbage.yukai.dev')} also lets AI assistants look up the collection data (MCP). It sends anonymous usage statistics to a separate Google Analytics property: which tool was used, the city, how many results, how long it took, and the name and version the AI client reports. To estimate how many different callers there are each day, each event carries a code for that day: a hash of the date, IP address and User-Agent made with a key that stays on the server, then shortened. It changes every day, can't be turned back into the IP address (each code matches thousands of addresses) and can't be used to follow anyone across days. It doesn't record coordinates, search text, stop IDs, IP addresses or error messages, and the server's code doesn't store queries.</p>
 </section>
 
 <section aria-labelledby="en-changes">

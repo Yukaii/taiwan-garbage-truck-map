@@ -3,7 +3,7 @@ import { stablePointId } from '../../src/cities/pointId';
 import { POST } from '../handler';
 import { resetBinCacheForTests } from './bins';
 import { resetCacheForTests } from './data';
-import { classifyClient, clientLabel, eventsFor, TOOL_RESULT_KEYS, usageEvent } from './usage';
+import { callerAddress, classifyClient, clientLabel, eventsFor, FIXED_CLIENT_ID, taipeiDay, TOOL_RESULT_KEYS, usageEvent, visitorId } from './usage';
 
 const call = (name: string, args: unknown, reply: unknown, extra: { userAgent?: string | null; meta?: unknown } = {}) =>
   eventsFor({
@@ -109,6 +109,40 @@ describe('clients', () => {
   });
 });
 
+describe('visitor IDs', () => {
+  const day = 20_800;
+
+  test('same caller on the same day keeps one ID; another address, agent, day or key gives another', async () => {
+    const id = await visitorId('key', '203.0.113.9', 'Claude-User/1.0', day);
+    expect(id).toMatch(/^[0-9a-f]{5}\.20800$/);
+    expect(await visitorId('key', '203.0.113.9', 'Claude-User/1.0', day)).toBe(id);
+    const others = await Promise.all([
+      visitorId('key', '203.0.113.10', 'Claude-User/1.0', day),
+      visitorId('key', '203.0.113.9', 'Cursor/1.0', day),
+      visitorId('key', '203.0.113.9', 'Claude-User/1.0', day + 1),
+      visitorId('other', '203.0.113.9', 'Claude-User/1.0', day),
+    ]);
+    for (const other of others) expect(other).not.toBe(id);
+  });
+
+  test('IDs carry no part of the address and spread over the buckets', async () => {
+    const ids = await Promise.all(Array.from({ length: 200 }, (_, i) => visitorId('key', `198.51.100.${i}`, null, day)));
+    expect(new Set(ids).size).toBeGreaterThan(195);
+    expect(ids.join(' ')).not.toContain('198.51');
+  });
+
+  test('the day turns over at Taipei midnight', () => {
+    expect(taipeiDay(Date.parse('2026-12-10T15:59:59Z'))).toBe(taipeiDay(Date.parse('2026-12-10T00:00:00+08:00')));
+    expect(taipeiDay(Date.parse('2026-12-10T16:00:00Z'))).toBe(taipeiDay(Date.parse('2026-12-10T15:59:59Z')) + 1);
+  });
+
+  test('address comes from Vercel\'s headers', () => {
+    expect(callerAddress(new Headers({ 'x-real-ip': '203.0.113.9', 'x-forwarded-for': '198.51.100.1' }))).toBe('203.0.113.9');
+    expect(callerAddress(new Headers({ 'x-forwarded-for': '198.51.100.1, 10.0.0.1' }))).toBe('198.51.100.1');
+    expect(callerAddress(new Headers())).toBe('');
+  });
+});
+
 describe('through the handler', () => {
   const realFetch = globalThis.fetch;
   const contextKey = Symbol.for('@vercel/request-context');
@@ -125,6 +159,7 @@ describe('through the handler', () => {
     resetBinCacheForTests();
     process.env.GA_MCP_MEASUREMENT_ID = 'G-TEST';
     process.env.GA_MCP_API_SECRET = 'shh';
+    process.env.GA_MCP_ID_SECRET = 'pepper';
     delete process.env.VERCEL_ENV;
     globals[contextKey] = { get: () => ({ waitUntil: (p: Promise<unknown>) => background.push(p) }) };
     globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -141,14 +176,15 @@ describe('through the handler', () => {
     delete globals[contextKey];
     delete process.env.GA_MCP_MEASUREMENT_ID;
     delete process.env.GA_MCP_API_SECRET;
+    delete process.env.GA_MCP_ID_SECRET;
     delete process.env.VERCEL_ENV;
   });
 
-  const post = (method: string, params: unknown) =>
+  const post = (method: string, params: unknown, headers: Record<string, string> = {}) =>
     POST(
       new Request('https://mcp.example/mcp', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', 'MCP-Protocol-Version': '2025-11-25', 'User-Agent': 'Claude-User/1.0', 'X-Forwarded-For': '203.0.113.9' },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', 'MCP-Protocol-Version': '2025-11-25', 'User-Agent': 'Claude-User/1.0', 'X-Forwarded-For': '203.0.113.9', ...headers },
         body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
       }),
     );
@@ -174,6 +210,27 @@ describe('through the handler', () => {
     expect(tool).toMatchObject({ name: 'mcp_tool_call', params: { tool: 'list_cities', outcome: 'ok', client: 'claude', client_name: 'claude-user' } });
     expect(sent[0]!.url).toContain('measurement_id=G-TEST');
     expect(new Set(sent.map(s => s.body.client_id)).size).toBe(1);
+  });
+
+  test('callers get their own daily ID, which holds no address', async () => {
+    await post('tools/call', { name: 'list_cities', arguments: {} });
+    await post('tools/call', { name: 'list_cities', arguments: {} });
+    await post('tools/call', { name: 'list_cities', arguments: {} }, { 'X-Forwarded-For': '198.51.100.7' });
+    await events();
+    const ids = sent.map(s => s.body.client_id);
+    expect(ids[0]).toBe(await visitorId('pepper', '203.0.113.9', 'Claude-User/1.0', taipeiDay()));
+    expect(ids[1]).toBe(ids[0]);
+    expect(ids[2]).not.toBe(ids[0]);
+    expect(sent[0]!.body.events[0]!.params.session_id).toBe(String(taipeiDay()));
+    expect(JSON.stringify(sent)).not.toMatch(/203\.0|198\.51/);
+  });
+
+  test('without GA_MCP_ID_SECRET every caller shares the fixed ID', async () => {
+    delete process.env.GA_MCP_ID_SECRET;
+    await post('tools/call', { name: 'list_cities', arguments: {} });
+    await post('tools/call', { name: 'list_cities', arguments: {} }, { 'X-Forwarded-For': '198.51.100.7' });
+    await events();
+    expect(sent.map(s => s.body.client_id)).toEqual([FIXED_CLIENT_ID, FIXED_CLIENT_ID]);
   });
 
   test('get_schedule links the target stop once, tagged, and the event carries only its city', async () => {

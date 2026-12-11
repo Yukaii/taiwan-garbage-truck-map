@@ -185,6 +185,31 @@ export function eventsFor({ requestBody, responseBody, userAgent, durationMs, se
 }
 
 const DELIVERY_TIMEOUT_MS = 2_000;
+const TAIPEI_OFFSET_MS = 8 * 3_600_000; // Taiwan keeps no daylight saving
+/** Bits kept from the hash: ~1M IDs a day, so a few hundred callers rarely collide, while each ID stands for thousands of IP addresses. */
+const VISITOR_BITS = 20;
+/** Used when GA_MCP_ID_SECRET is unset: every event then counts as one user, as before. */
+export const FIXED_CLIENT_ID = 'mcp.server';
+
+/** Days since the epoch in Taiwan time, so IDs and sessions turn over at local midnight. */
+export const taipeiDay = (now = Date.now()) => Math.floor((now + TAIPEI_OFFSET_MS) / 86_400_000);
+
+/** The caller's address as Vercel reports it; the request never stores or forwards it. */
+export function callerAddress(headers: Headers): string {
+  return (headers.get('x-real-ip') ?? headers.get('x-forwarded-for')?.split(',')[0] ?? '').trim();
+}
+
+/**
+ * A daily pseudonymous ID so GA can count distinct callers: a keyed hash of the day, address and
+ * User-Agent, cut to VISITOR_BITS. It can't be turned back into an address (many share each ID, and
+ * the key never leaves the server) and a new day gives a new ID, so callers aren't followed across days.
+ */
+export async function visitorId(secret: string, address: string, userAgent: string | null, day: number): Promise<string> {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = new DataView(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${day}\n${address}\n${userAgent ?? ''}`)));
+  const bucket = mac.getUint32(0) >>> (32 - VISITOR_BITS);
+  return `${bucket.toString(16).padStart(VISITOR_BITS / 4, '0')}.${day}`;
+}
 
 /** The GA4 endpoint, or undefined (recording off) unless both variables are set; previews never report. */
 function collectUrl(env = process.env): string | undefined {
@@ -193,18 +218,17 @@ function collectUrl(env = process.env): string | undefined {
   return `https://www.google-analytics.com/mp/collect?${new URLSearchParams({ measurement_id: id, api_secret: secret })}`;
 }
 
-async function deliver(url: string, events: UsageEvent[]): Promise<void> {
+async function deliver(url: string, clientId: string, day: number, events: UsageEvent[]): Promise<void> {
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      // One made-up "user" for the whole server: GA requires an ID, and callers aren't tracked.
-      // User and session counts in this property therefore mean nothing; count events.
-      client_id: 'mcp.server',
+      // A daily pseudonym (see visitorId): users are distinct callers per day, a session is one caller's day
+      client_id: clientId,
       events: events.map(({ name, params }) => ({
         name,
         // GA's own fields: without them events are missing from the Realtime report
-        params: { ...params, session_id: String(Math.floor(Date.now() / 86_400_000)), engagement_time_msec: 1 },
+        params: { ...params, session_id: String(day), engagement_time_msec: 1 },
       })),
     }),
     signal: AbortSignal.timeout(DELIVERY_TIMEOUT_MS),
@@ -222,6 +246,7 @@ export async function withUsage(request: Request, serverVersion: string, serve: 
 
   const started = performance.now();
   const userAgent = request.headers.get('user-agent');
+  const address = callerAddress(request.headers);
   const requestBody = request.clone().text();
   requestBody.catch(() => {});
 
@@ -230,7 +255,11 @@ export async function withUsage(request: Request, serverVersion: string, serve: 
     const responseBody = (await copy?.text()) ?? '';
     const durationMs = performance.now() - started;
     const events = eventsFor({ requestBody: await requestBody, responseBody, userAgent, durationMs, serverVersion });
-    if (events.length) await deliver(url, events.slice(0, 25)); // GA4 takes 25 per request
+    if (!events.length) return;
+    const day = taipeiDay();
+    const secret = process.env.GA_MCP_ID_SECRET;
+    const clientId = secret ? await visitorId(secret, address, userAgent, day) : FIXED_CLIENT_ID;
+    await deliver(url, clientId, day, events.slice(0, 25)); // GA4 takes 25 per request
   };
   const inBackground = (copy?: Response) => {
     try {
