@@ -51,7 +51,7 @@ To deploy from the **repository root** (`.vercelignore` keeps the upload minimal
 1. Import the repository in Vercel and set **Root Directory** to `mcp`.
 2. Leave **Include source files outside of the Root Directory** enabled (default) so the build can import `../src/cities`.
 3. Add the custom domain (`vercel api /v10/projects/<id>/domains -X POST -F name=mcp.garbage.yukai.dev`) and configure the `CNAME` and `_vercel` `TXT` records at your DNS provider.
-4. Optional environment variables: `DATA_BASE_URL`, `MCP_ALLOWED_ORIGINS` (comma-separated allowlist for browser clients), `GA_MCP_MEASUREMENT_ID` and `GA_MCP_API_SECRET` (usage statistics, see below).
+4. Optional environment variables: `DATA_BASE_URL`, `MCP_ALLOWED_ORIGINS` (comma-separated allowlist for browser clients), `GA_MCP_MEASUREMENT_ID`, `GA_MCP_API_SECRET` and `GA_MCP_ID_SECRET` (usage statistics, see below).
 5. Rate limiting is enforced via a Vercel Firewall rule (`mcp-rate-limit`: 60 requests/min per IP on `/api/mcp` and `/mcp`).
 
 Production endpoint: **https://mcp.garbage.yukai.dev/mcp** (also accessible at `/api/mcp`; fallback `https://taipei-trash-mcp.vercel.app`). For stdio-only clients, use `npx mcp-remote https://mcp.garbage.yukai.dev/mcp`.
@@ -72,7 +72,9 @@ The server records how it is used: one anonymous event per `tools/call` and per 
 | `client_version` | both | `x.y.z` from `clientInfo`, when sent |
 | `server_version` | both | this server's version |
 
-**Never collected**: coordinates, search text, point IDs, IP addresses, full User-Agents, error messages, or anything that identifies or links callers. Every event shares one fixed client ID, so this property's user and session counts mean nothing: count events. Fields are checked against the allowlist in `FIELDS`; tests cover it.
+**Never collected**: coordinates, search text, point IDs, IP addresses, full User-Agents, error messages, or anything that follows a caller across days.
+
+**Users**: each event's client ID is a daily pseudonym, `visitorId()`: an HMAC of the Taipei date, the caller's IP and User-Agent under `GA_MCP_ID_SECRET`, cut to 20 bits, plus the day number (`3fa2c.20800`). So GA's users are distinct callers per day and a session is one caller's day. Callers behind one NAT with the same client count once, and the 20 bits make rare collisions (a few hundred callers a day almost never share an ID). The ID can't be turned back into an address, since each one matches thousands, and it changes at Taipei midnight, so don't read "returning users". Data before 2026-12-11 has one fixed client ID (`mcp.server`), so its user counts mean nothing; count events. Fields are checked against the allowlist in `FIELDS`; tests cover it.
 
 Clients identify themselves, so `client` is a claim, not proof. Most tool calls carry only a User-Agent, since the transport is stateless and `clientInfo` is sent with `initialize`. New clients show up as `client = unknown` with their `client_name`; add a pattern to `NAMED_CLIENTS` once you know what they send.
 
@@ -80,6 +82,7 @@ Recording is off unless both variables are set, and always off on Vercel preview
 
 - `GA_MCP_MEASUREMENT_ID`: the `G-…` ID of the MCP property's web stream. **Don't use the website's**: these events would add to its user counts.
 - `GA_MCP_API_SECRET`: a Measurement Protocol API secret of that stream (Sensitive in Vercel).
+- `GA_MCP_ID_SECRET`: the key for client IDs, any long random string (`openssl rand -base64 32`; Sensitive in Vercel). Optional: without it every event shares the fixed `mcp.server` ID again. Changing it changes every ID, which only matters mid-day.
 
 Register the fields once in the property (Admin → Custom definitions, event scope) **before** turning recording on, since GA doesn't backfill them: `tool`, `city`, `outcome`, `client`, `client_name`, `client_version`, `server_version` as dimensions; `result_count` (standard) and `duration_ms` (milliseconds) as metrics.
 
