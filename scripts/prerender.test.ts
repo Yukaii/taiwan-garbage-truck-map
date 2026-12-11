@@ -1,10 +1,15 @@
 import { expect, test } from 'bun:test';
+import { mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import {
   aggregateStops,
   analyticsTag,
   cityMeta,
   describeWeekdayCoverage,
   escapeHtml,
+  loadDataDates,
+  pageLastmod,
+  sitemapXml,
   formatSchedule,
   binCountLabel,
   binMapUrl,
@@ -255,4 +260,26 @@ test('today and recycling sections sit under the map link and leave title and de
   // Taichung's adapter is per-stop data, Taipei's is the citywide rule
   expect(lead).not.toContain('全市規則');
   expect(scheduleLead(cityRegistry.getAdapter('taipei'), '台北市', [{ ...stop, schedule: { garbage: MON_TUE_THU_FRI_SAT } }])).toContain('依全市規則推算');
+});
+
+test('sitemap lastmod follows each page\'s data, not the build date', async () => {
+  const dir = await mkdtemp(`${tmpdir()}/lastmod-`);
+  await Bun.write(`${dir}/data-meta.json`, JSON.stringify({
+    taichung: { updatedAt: '2026-11-12T11:16:58.000Z', checkedAt: '2026-12-09T16:26:43.237Z' },
+    taipei: { updatedAt: '2026-12-11T17:00:00.000Z' },
+    broken: { updatedAt: 'not a date' },
+  }));
+  const dates = await loadDataDates(`${dir}/data-meta.json`);
+  expect(dates).toEqual({ taichung: '2026-11-12', taipei: '2026-12-11' });
+  expect(await loadDataDates(`${dir}/missing.json`)).toEqual({});
+
+  // Unchanged data keeps the page template's date; newer data wins
+  expect(pageLastmod(dates, ['taichung'], '2026-12-10')).toBe('2026-12-10');
+  expect(pageLastmod(dates, ['taichung', 'taipei'], '2026-12-10')).toBe('2026-12-11');
+  expect(pageLastmod(dates, [], '2026-12-10')).toBe('2026-12-10');
+  // A source with no recorded date can't claim to be unchanged
+  expect(pageLastmod({}, ['yilan'], '2000-01-01')).toBe(new Date().toISOString().slice(0, 10));
+
+  expect(sitemapXml([{ path: '/taichung/', lastmod: '2026-11-12' }, { path: '/taipei/', lastmod: '2026-12-11' }]))
+    .toContain('<url><loc>https://garbage.yukai.dev/taichung/</loc><lastmod>2026-11-12</lastmod></url>\n<url><loc>https://garbage.yukai.dev/taipei/</loc><lastmod>2026-12-11</lastmod></url>');
 });

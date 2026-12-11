@@ -11,10 +11,18 @@ import WelcomeApp from '../src/welcome/WelcomeApp';
 import { parseStreetBins, type StreetBin } from '../src/utils/streetBins';
 import { renderRecyclingSection, renderTodaySection, toPlaces, type SourceLink } from './collectionDays';
 import { DROPOFF_URL, formatOpeningHours, parseDropoffSites, type DropoffItem, type DropoffSite } from '../src/utils/dropoff';
-import { PRIVACY_PATH, renderPrivacyPage } from './privacy';
+import { PRIVACY_PATH, PRIVACY_UPDATED, renderPrivacyPage } from './privacy';
 
 const origin = 'https://garbage.yukai.dev';
 const buildDate = new Date().toISOString().slice(0, 10);
+/**
+ * Last substantive change to the prerendered pages' own text or layout (not their data). Bump it
+ * when a change alters what these pages say, so the sitemap's <lastmod> tells Google to re-crawl;
+ * leave it for builds that only change the app. Each page's <lastmod> is the later of this and
+ * the date its data last changed, never the build date: a date that moves on every deploy
+ * teaches Google to ignore <lastmod> altogether.
+ */
+export const PAGES_UPDATED = '2026-12-10';
 const collator = new Intl.Collator('zh-TW');
 const types = { garbage: '垃圾', recycling: '資源回收', foodscraps: '廚餘' } as const;
 
@@ -669,18 +677,42 @@ export function scheduleLead(
     + renderRecyclingSection(place, adapter.displayName, stops, options, SCHEDULE_SOURCES[adapter.cityId as City]);
 }
 
-export function sitemapXml(paths: string[], date = buildDate): string {
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(path => `<url><loc>${origin}${path}</loc><lastmod>${date}</lastmod></url>`).join('\n')}\n</urlset>\n`;
+export interface SitemapEntry { path: string; lastmod: string }
+
+export function sitemapXml(entries: SitemapEntry[]): string {
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.map(({ path, lastmod }) => `<url><loc>${origin}${path}</loc><lastmod>${lastmod}</lastmod></url>`).join('\n')}\n</urlset>\n`;
+}
+
+/** Per-source data dates (YYYY-MM-DD, UTC) from public/data-meta.json, written by dump-data. */
+export async function loadDataDates(file = 'public/data-meta.json'): Promise<Record<string, string>> {
+  const meta = Bun.file(file);
+  if (!await meta.exists()) return {};
+  const dates: Record<string, string> = {};
+  for (const [source, entry] of Object.entries(await meta.json() as Record<string, { updatedAt?: string }>)) {
+    if (entry?.updatedAt && !Number.isNaN(Date.parse(entry.updatedAt))) dates[source] = new Date(entry.updatedAt).toISOString().slice(0, 10);
+  }
+  return dates;
+}
+
+/**
+ * A page's <lastmod>: the latest of `PAGES_UPDATED` and its sources' data dates. A source
+ * without a recorded date (no data-meta.json) falls back to the build date, as before.
+ */
+export function pageLastmod(dataDates: Record<string, string>, sources: string[], pagesUpdated = PAGES_UPDATED): string {
+  return [pagesUpdated, ...sources.map(source => dataDates[source] ?? buildDate)].reduce((a, b) => (b > a ? b : a));
 }
 
 export async function prerender(): Promise<void> {
   if (!await Bun.file('dist/index.html').exists()) throw new Error('Run vite build before prerendering.');
-  const urls = ['/', '/welcome/'];
+  const dataDates = await loadDataDates();
+  const lastmod = (...sources: string[]) => pageLastmod(dataDates, sources);
+  const urls: SitemapEntry[] = [{ path: '/', lastmod: lastmod() }, { path: '/welcome/', lastmod: lastmod() }];
   let prerenderedPages = 0;
   let totalBytes = 0;
-  const writePage = async (path: string, html: string) => {
+  // `sources`: the data-meta.json keys whose data the page shows
+  const writePage = async (path: string, html: string, date = lastmod()) => {
     totalBytes += await Bun.write(`dist${path}index.html`, html);
-    urls.push(path);
+    urls.push({ path, lastmod: date });
     prerenderedPages += 1;
   };
   const welcome = await Bun.file('dist/welcome/index.html').text();
@@ -706,6 +738,7 @@ export async function prerender(): Promise<void> {
     return inDistrict.length ? `<p>出門在外找垃圾桶？查看<a href="/bins/${cityId}/${districtSlugs[cityId][district]}/">${escapeHtml(district)}垃圾桶位置（${binCountLabel(inDistrict)}）</a>。</p>` : '';
   };
   const citySummaries: CityLiveSummary[] = [];
+  const renderedCities: City[] = [];
   for (const adapter of cityRegistry.getAllAdapters()) {
     const cityId = adapter.cityId as City;
     const slugs = districtSlugs[cityId];
@@ -734,11 +767,14 @@ export async function prerender(): Promise<void> {
       districts.get(stop.district)!.push(stop);
     }
     const entries = [...districts.entries()].sort(([a], [b]) => collator.compare(a, b));
+    // Taipei's pages also list its drop-off sites and bin counts
+    const cityLastmod = lastmod(cityId, ...(cityId === 'taipei' ? ['taipei-dropoff', 'taipei-bins'] : []));
+    renderedCities.push(cityId);
     for (const [district, points] of entries) {
       const place = `${adapter.displayName}${district}`;
       await writePage(`/${cityId}/${slugs[district]}/`, renderSchedulePage(cityId, district,
         `${districtStatusNote(cityId, adapter.displayName)}${dropoffNote(cityId, district)}${binsNote(cityId, district)}<p>共 ${points.length} 筆停靠時段；同站不同路線或時間分列，重複星期與清運類型合併顯示。</p>${table(points, `${adapter.displayName}${district}停靠點時間表`)}`,
-        undefined, undefined, scheduleLead(adapter, place, points)));
+        undefined, undefined, scheduleLead(adapter, place, points)), cityLastmod);
     }
     const links = entries.map(([district, points]) => `<li><a href="/${cityId}/${slugs[district]}/">${escapeHtml(district)}垃圾車時間表</a>（${points.length} 筆）</li>`).join('');
     // City indexes preview one actual stop per district; the complete tables live
@@ -748,7 +784,7 @@ export async function prerender(): Promise<void> {
     await writePage(`/${cityId}/`, renderSchedulePage(cityId, undefined,
       `${cityStatusSection(cityId, adapter.displayName)}${dropoffNote(cityId)}${binsNote(cityId)}<p>收錄 ${entries.length} 個${unit}、${stops.length} 筆停靠時段。以下僅列出來源有資料的${unit}。</p><nav aria-label="${unit}時間表"><ul>${links}</ul></nav>${table(preview, `各${unit}停靠點預覽（每${unit === '鄉鎮市' ? '鄉鎮市' : '區'}一筆，完整時間表請點選${unit}）`)}`,
       cityMeta(cityId, adapter.displayName, entries.map(([district, points]) => [district, points.length]), cityCoverage),
-      undefined, scheduleLead(adapter, adapter.displayName, stops, unit === '鄉鎮市' ? '鄉鎮市' : '區')));
+      undefined, scheduleLead(adapter, adapter.displayName, stops, unit === '鄉鎮市' ? '鄉鎮市' : '區')), cityLastmod);
     citySummaries.push({
       cityId,
       displayName: adapter.displayName,
@@ -758,7 +794,7 @@ export async function prerender(): Promise<void> {
     });
     console.log(`${cityId}: ${entries.length} districts, ${stops.length} aggregated visits`);
   }
-  await writePage('/live/', renderLivePage(citySummaries));
+  await writePage('/live/', renderLivePage(citySummaries), lastmod(...renderedCities));
   const binSummaries: { cityId: City; streetCount: number; venueCount: number }[] = [];
   for (const [cityId, bins] of binsByCity) {
     const slugs = districtSlugs[cityId];
@@ -767,18 +803,18 @@ export async function prerender(): Promise<void> {
       if (!Object.hasOwn(slugs, bin.district)) throw new Error(`Missing ${cityId} slug for bin district ${bin.district}`);
       districts.set(bin.district, [...(districts.get(bin.district) ?? []), bin]);
     }
-    for (const [district, list] of districts) await writePage(`/bins/${cityId}/${slugs[district]}/`, renderBinsDistrictPage(cityId, district, list));
-    await writePage(`/bins/${cityId}/`, renderBinsCityPage(cityId, bins));
+    for (const [district, list] of districts) await writePage(`/bins/${cityId}/${slugs[district]}/`, renderBinsDistrictPage(cityId, district, list), lastmod(`${cityId}-bins`));
+    await writePage(`/bins/${cityId}/`, renderBinsCityPage(cityId, bins), lastmod(`${cityId}-bins`));
     const streetCount = bins.filter(bin => bin.kind === 'street').length;
     binSummaries.push({ cityId, streetCount, venueCount: bins.length - streetCount });
     console.log(`bins ${cityId}: ${districts.size} districts, ${bins.length} bins and venues`);
   }
-  await writePage('/bins/', renderBinsHubPage(binSummaries));
+  await writePage('/bins/', renderBinsHubPage(binSummaries), lastmod(...binSummaries.map(({ cityId }) => `${cityId}-bins`)));
   if (dropoffSites?.length) {
-    await writePage('/dropoff/taipei/', renderDropoffCityPage('taipei', dropoffSites));
+    await writePage('/dropoff/taipei/', renderDropoffCityPage('taipei', dropoffSites), lastmod('taipei-dropoff'));
     console.log(`dropoff taipei: ${dropoffSites.length} sites`);
   }
-  await writePage(PRIVACY_PATH, renderPrivacyPage());
+  await writePage(PRIVACY_PATH, renderPrivacyPage(), PRIVACY_UPDATED);
   await Bun.write('dist/sitemap.xml', sitemapXml(urls));
   console.log(`Prerendered ${prerenderedPages} pages (${(totalBytes / 1024 / 1024).toFixed(2)} MiB HTML); sitemap contains ${urls.length} URLs.`);
 }
