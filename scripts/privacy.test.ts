@@ -109,7 +109,7 @@ test('welcome pages link to the privacy policy in each language', async () => {
 });
 
 test('sitemap lists the privacy page', () => {
-  expect(sitemapXml(['/', PRIVACY_PATH], '2026-12-10'))
+  expect(sitemapXml([{ path: '/', lastmod: '2026-12-10' }, { path: PRIVACY_PATH, lastmod: '2026-12-10' }]))
     .toContain('<url><loc>https://garbage.yukai.dev/privacy/</loc><lastmod>2026-12-10</lastmod></url>');
 });
 
