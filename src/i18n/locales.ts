@@ -1,11 +1,15 @@
 /** Locales shared by the map app and the /welcome/ landing page. */
-export type Locale = 'zh-TW' | 'en' | 'ja' | 'ko';
+export type Locale = 'zh-TW' | 'en' | 'id' | 'vi' | 'th' | 'fil' | 'ja' | 'ko';
 
-export const SUPPORTED_LOCALES: readonly Locale[] = ['zh-TW', 'en', 'ja', 'ko'] as const;
+export const SUPPORTED_LOCALES: readonly Locale[] = ['zh-TW', 'en', 'id', 'vi', 'th', 'fil', 'ja', 'ko'] as const;
 
 export const LOCALE_LABELS: Record<Locale, { short: string; native: string }> = {
-  'zh-TW': { short: '繁中', native: '繁體中文' },
-  en: { short: 'EN', native: 'English' },
+  'zh-TW': { short: '繁體中文', native: '繁體中文' },
+  en: { short: 'English', native: 'English' },
+  id: { short: 'Indonesia', native: 'Bahasa Indonesia' },
+  vi: { short: 'Tiếng Việt', native: 'Tiếng Việt' },
+  th: { short: 'ภาษาไทย', native: 'ภาษาไทย' },
+  fil: { short: 'Filipino', native: 'Filipino' },
   ja: { short: '日本語', native: '日本語' },
   ko: { short: '한국어', native: '한국어' },
 };
@@ -15,11 +19,20 @@ export function privacyPath(locale: Locale): string {
   return locale === 'zh-TW' ? '/privacy/' : '/privacy/#en';
 }
 
-/** BCP-47 tag for `<html lang>`. */
-export const LOCALE_HTML_LANG: Record<Locale, string> = { 'zh-TW': 'zh-Hant-TW', en: 'en', ja: 'ja', ko: 'ko' };
+/** BCP-47 tag for `<html lang>`, `hreflang`, and `Intl.*`. */
+export const LOCALE_HTML_LANG: Record<Locale, string> = {
+  'zh-TW': 'zh-Hant-TW',
+  en: 'en',
+  id: 'id',
+  vi: 'vi',
+  th: 'th',
+  fil: 'fil',
+  ja: 'ja',
+  ko: 'ko',
+};
 
 /**
- * Normalize a BCP-47 tag or short alias to one of the 4 supported locales, or null.
+ * Normalize a BCP-47 tag or short alias to one of the supported locales, or null.
  */
 export function parseLocaleTag(raw: string | null | undefined): Locale | null {
   if (!raw) return null;
@@ -30,6 +43,13 @@ export function parseLocaleTag(raw: string | null | undefined): Locale | null {
   }
   if (normalized.startsWith('zh-')) return 'zh-TW';
   if (normalized === 'en' || normalized.startsWith('en-')) return 'en';
+  // Legacy Android WebViews still send `in` (old ISO 639-1 code for Indonesian)
+  if (normalized === 'id' || normalized === 'in' || normalized.startsWith('id-') || normalized.startsWith('in-')) return 'id';
+  if (normalized === 'vi' || normalized === 'vn' || normalized.startsWith('vi-')) return 'vi';
+  if (normalized === 'th' || normalized.startsWith('th-')) return 'th';
+  if (normalized === 'fil' || normalized === 'tl' || normalized === 'ph' || normalized.startsWith('fil-') || normalized.startsWith('tl-')) {
+    return 'fil';
+  }
   if (normalized === 'ja' || normalized === 'jp' || normalized.startsWith('ja-')) return 'ja';
   if (normalized === 'ko' || normalized === 'kr' || normalized.startsWith('ko-')) return 'ko';
   return null;

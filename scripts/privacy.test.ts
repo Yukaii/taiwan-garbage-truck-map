@@ -3,8 +3,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Menu } from '../src/Menu';
 import { privacyPath, SUPPORTED_LOCALES } from '../src/i18n/locales';
-import { MESSAGES } from '../src/i18n';
-import { COPY } from '../src/welcome/i18n';
+import { getLoadedMessages, loadMessages } from '../src/i18n';
+import { loadWelcomeCopy } from '../src/welcome/i18n';
 import { localizeWelcome, renderSchedulePage, sitemapXml } from './prerender';
 import { PRIVACY_EMAIL, PRIVACY_ISSUES_URL, PRIVACY_LINKS, PRIVACY_PATH, PRIVACY_UPDATED, renderPrivacyPage } from './privacy';
 
@@ -75,12 +75,12 @@ test('privacy page has a dark theme that follows the system or the saved choice'
   expect(page).toContain("localStorage.getItem('theme')");
 });
 
-test('privacy links: Chinese policy for zh-TW, the English part otherwise', () => {
+test('privacy links: Chinese policy for zh-TW, the English part otherwise', async () => {
   expect(privacyPath('zh-TW')).toBe('/privacy/');
-  for (const locale of ['en', 'ja', 'ko'] as const) expect(privacyPath(locale)).toBe('/privacy/#en');
+  for (const locale of SUPPORTED_LOCALES.filter(l => l !== 'zh-TW')) expect(privacyPath(locale)).toBe('/privacy/#en');
   for (const locale of SUPPORTED_LOCALES) {
-    expect(MESSAGES[locale].menu.privacy).toBeTruthy();
-    expect(COPY[locale].footer.privacy).toBeTruthy();
+    expect((await loadMessages(locale)).menu.privacy).toBeTruthy();
+    expect((await loadWelcomeCopy(locale)).footer.privacy).toBeTruthy();
   }
 });
 
@@ -91,7 +91,7 @@ test('app menu links to the privacy policy', () => {
     onThemeChange: () => {},
     onAboutClick: () => {},
   }));
-  expect(html).toMatch(new RegExp(`<a href="/privacy/"[^>]*>${MESSAGES['zh-TW'].menu.privacy}</a>`));
+  expect(html).toMatch(new RegExp(`<a href="/privacy/"[^>]*>${getLoadedMessages('zh-TW').menu.privacy}</a>`));
 });
 
 test('static schedule pages link to the privacy policy in the footer', () => {
@@ -102,9 +102,10 @@ test('static schedule pages link to the privacy policy in the footer', () => {
 test('welcome pages link to the privacy policy in each language', async () => {
   const welcome = await Bun.file('welcome/index.html').text();
   for (const locale of SUPPORTED_LOCALES) {
-    const html = localizeWelcome(welcome, locale);
+    const html = await localizeWelcome(welcome, locale);
+    const copy = await loadWelcomeCopy(locale);
     expect(html).toContain(`href="${privacyPath(locale)}"`);
-    expect(html).toContain(COPY[locale].footer.privacy);
+    expect(html).toContain(copy.footer.privacy);
   }
 });
 

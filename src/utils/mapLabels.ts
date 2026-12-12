@@ -3,13 +3,17 @@ import type { Locale } from '../i18n/locales';
 
 /**
  * Label fields to try per locale, in order. The CARTO vector tiles (OpenStreetMap names) carry
- * `name:zh-Hant`, `name:en`, `name:ja` and `name:ko` for most places and many streets; `name`
- * is the local (Chinese) name. Japanese readers can read the kanji, so ja falls back to it;
- * ko tries English before Chinese.
+ * localized `name:<lang>` tags for major places and many streets; `name` is the local (Chinese)
+ * name. Japanese readers can read the kanji, so ja falls back to it directly; other non-Chinese
+ * locales try English before Chinese.
  */
 const NAME_FIELDS: Record<Locale, string[]> = {
   'zh-TW': ['name:zh-Hant', 'name'],
   en: ['name:en', 'name'],
+  id: ['name:id', 'name:en', 'name'],
+  vi: ['name:vi', 'name:en', 'name'],
+  th: ['name:th', 'name:en', 'name'],
+  fil: ['name:fil', 'name:tl', 'name:en', 'name'],
   ja: ['name:ja', 'name'],
   ko: ['name:ko', 'name:en', 'name'],
 };

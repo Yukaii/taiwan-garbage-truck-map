@@ -304,7 +304,7 @@ export const ko: Messages = {
     label: '사이트 소개',
     intro: (cities: string) =>
       `${cities}의 쓰레기차·재활용 수거차 정류장, 노선, 도착 시간을 모았어요. 언제 쓰레기를 들고 나가면 되는지 바로 알 수 있어요.`,
-    welcomeLink: '처음 오셨나요? (繁中 / EN / 日本語 / 한국어)',
+    welcomeLink: '처음 오셨나요? (8개 언어)',
     close: '사이트 소개 닫기',
     statLoaded: (count: string) => `정류장 ${count}곳 불러옴`,
     statActive: (count: string) => `수거 중 ${count}곳`,

@@ -189,6 +189,10 @@
             var s = raw.trim().toLowerCase().replace(/_/g, '-');
             if (s === 'zh' || s === 'tw' || s.indexOf('zh-') === 0) return 'zh-TW';
             if (s === 'en' || s.indexOf('en-') === 0) return 'en';
+            if (s === 'id' || s === 'in' || s.indexOf('id-') === 0 || s.indexOf('in-') === 0) return 'id';
+            if (s === 'vi' || s === 'vn' || s.indexOf('vi-') === 0) return 'vi';
+            if (s === 'th' || s.indexOf('th-') === 0) return 'th';
+            if (s === 'fil' || s === 'tl' || s === 'ph' || s.indexOf('fil-') === 0 || s.indexOf('tl-') === 0) return 'fil';
             if (s === 'ja' || s === 'jp' || s.indexOf('ja-') === 0) return 'ja';
             if (s === 'ko' || s === 'kr' || s.indexOf('ko-') === 0) return 'ko';
             return null;
@@ -203,6 +207,10 @@
           }
           var copy = {
             en: ['Garbage Truck Map', 'Loading map and stops…'],
+            id: ['Peta Truk Sampah', 'Memuat peta dan titik henti…'],
+            vi: ['Bản đồ Xe Rác', 'Đang tải bản đồ và điểm dừng…'],
+            th: ['แผนที่รถขยะ', 'กำลังโหลดแผนที่และจุดจอด…'],
+            fil: ['Mapa ng Trak ng Basura', 'Nilo-load ang mapa at mga hintuan…'],
             ja: ['ゴミ収集車マップ', 'マップと停留所を読み込み中…'],
             ko: ['쓰레기차 지도', '지도와 정류장을 불러오는 중…'],
           }[lang];
@@ -217,7 +225,7 @@
     </script>
     <noscript>
       <h1>垃圾車地圖 · Taiwan Garbage Truck Map</h1>
-      <p>查詢垃圾車即時動態與時間表：新北市、台中市顯示官方即時 GPS 位置，台北市、基隆市、桃園市、新竹市、台南市、高雄市、宜蘭縣、彰化縣與雲林縣依班表預估；也提供垃圾車與資源回收車停靠地點、清運路線及到達時間。請啟用 JavaScript 以顯示互動式地圖，或先瀏覽<a href="/welcome/">台灣垃圾車介紹頁（中文 / English / 日本語 / 한국어）</a>。</p>
+      <p>查詢垃圾車即時動態與時間表：新北市、台中市顯示官方即時 GPS 位置，台北市、基隆市、桃園市、新竹市、台南市、高雄市、宜蘭縣、彰化縣與雲林縣依班表預估；也提供垃圾車與資源回收車停靠地點、清運路線及到達時間。請啟用 JavaScript 以顯示互動式地圖，或先瀏覽多語言介紹頁：<a href="/welcome/zh-tw/" hreflang="zh-Hant-TW">繁體中文</a> · <a href="/welcome/en/" hreflang="en">English</a> · <a href="/welcome/id/" hreflang="id">Bahasa Indonesia</a> · <a href="/welcome/vi/" hreflang="vi">Tiếng Việt</a> · <a href="/welcome/th/" hreflang="th">ภาษาไทย</a> · <a href="/welcome/fil/" hreflang="fil">Filipino</a> · <a href="/welcome/ja/" hreflang="ja">日本語</a> · <a href="/welcome/ko/" hreflang="ko">한국어</a>。</p>
       <nav aria-label="各縣市靜態垃圾車時間表">
         <ul>
           <li><a href="/live/">各縣市垃圾車即時動態（GPS 與班表預估說明）</a></li>
