@@ -5,6 +5,7 @@ import { SUPPORTED_LOCALES } from './locales';
 
 test('every locale loads dynamically, names every registered city, and has an About source for it', async () => {
   expect(hasLoadedMessages('zh-TW')).toBe(true);
+  expect(hasLoadedMessages('en')).toBe(true);
   for (const locale of SUPPORTED_LOCALES) {
     const t = await loadMessages(locale);
     expect(hasLoadedMessages(locale)).toBe(true);

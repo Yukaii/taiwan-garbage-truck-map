@@ -1,13 +1,15 @@
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react';
 import { track } from '../utils/analytics';
 import { LOCALE_HTML_LANG, localeFromNavigator, parseLocaleTag, type Locale } from './locales';
+import { en } from './messages/en';
 import { type Messages, zhTW } from './messages/zh-TW';
 
 export type { Locale } from './locales';
 export type { Messages } from './messages/zh-TW';
 
-const LOADERS: Record<Exclude<Locale, 'zh-TW'>, () => Promise<Messages>> = {
-  en: () => import('./messages/en').then(m => m.en),
+// zh-TW and en are bundled synchronously (primary locale + global fallback, avoiding an extra
+// network round-trip before first render on English browsers); all other locales load on demand.
+const LOADERS: Record<Exclude<Locale, 'zh-TW' | 'en'>, () => Promise<Messages>> = {
   id: () => import('./messages/id').then(m => m.id),
   vi: () => import('./messages/vi').then(m => m.vi),
   th: () => import('./messages/th').then(m => m.th),
@@ -16,7 +18,7 @@ const LOADERS: Record<Exclude<Locale, 'zh-TW'>, () => Promise<Messages>> = {
   ko: () => import('./messages/ko').then(m => m.ko),
 };
 
-const loaded: Partial<Record<Locale, Messages>> = { 'zh-TW': zhTW };
+const loaded: Partial<Record<Locale, Messages>> = { 'zh-TW': zhTW, en };
 const pending: Partial<Record<Locale, Promise<Messages>>> = {};
 
 export function hasLoadedMessages(locale: Locale): boolean {
@@ -28,13 +30,13 @@ export function getLoadedMessages(locale: Locale): Messages {
   return loaded[locale] ?? zhTW;
 }
 
-/** Dynamically loads and caches the message bundle for `locale` (`zh-TW` is bundled synchronously). */
+/** Dynamically loads and caches the message bundle for `locale` (`zh-TW` and `en` are bundled synchronously). */
 export function loadMessages(locale: Locale): Promise<Messages> {
   const cached = loaded[locale];
   if (cached) return Promise.resolve(cached);
   const inflight = pending[locale];
   if (inflight) return inflight;
-  const loader = LOADERS[locale as Exclude<Locale, 'zh-TW'>];
+  const loader = LOADERS[locale as Exclude<Locale, 'zh-TW' | 'en'>];
   const promise = loader().then(messages => {
     loaded[locale] = messages;
     delete pending[locale];

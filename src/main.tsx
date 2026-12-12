@@ -7,7 +7,7 @@ import { getPlatformInfo } from './utils/platform';
 import { recordVisit } from './utils/visits';
 import { cleanUtmAfterAnalytics } from './utils/utm';
 import { migrateLegacyPointIds } from './utils/legacyPointIds';
-import { detectAppLocale, I18nProvider, loadMessages, readSavedLocale } from './i18n';
+import { detectAppLocale, hasLoadedMessages, I18nProvider, loadMessages, readSavedLocale } from './i18n';
 
 // Defer service-worker registration until after initial load settles so Workbox's
 // first-visit precache downloads don't compete with MapLibre tiles and city JSON.
@@ -70,8 +70,13 @@ function render() {
 
 cleanUtmAfterAnalytics(import.meta.env.VITE_GA_ID);
 
-// Upgrade saved stars / shared links and preload the active locale chunk before App renders
-Promise.all([
+// Upgrade saved stars / shared links before App reads them. When a lazy locale chunk is needed,
+// also start prefetching the Map chunk in parallel so it doesn't wait behind the locale download.
+const bootTasks: Promise<unknown>[] = [
   migrateLegacyPointIds().catch(error => console.warn('Point ID migration failed:', error)),
-  loadMessages(initialLocale).catch(error => console.warn(`Locale ${initialLocale} load failed:`, error)),
-]).finally(render);
+];
+if (!hasLoadedMessages(initialLocale)) {
+  bootTasks.push(loadMessages(initialLocale).catch(error => console.warn(`Locale ${initialLocale} load failed:`, error)));
+  void import('./Map');
+}
+Promise.all(bootTasks).finally(render);
