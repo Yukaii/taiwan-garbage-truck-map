@@ -307,7 +307,7 @@ export const en: Messages = {
     label: 'About',
     intro: (cities: string) =>
       `Garbage and recycling truck stops, routes and arrival times for ${cities}, so you know when to take the trash out.`,
-    welcomeLink: 'Getting started (繁中 / EN / 日本語 / 한국어)',
+    welcomeLink: 'Getting started (8 languages)',
     close: 'Close About',
     statLoaded: (count: string) => `${count} stops loaded`,
     statActive: (count: string) => `${count} collecting now`,

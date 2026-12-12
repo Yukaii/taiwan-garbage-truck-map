@@ -39,7 +39,7 @@ function welcomeLocaleDevRewrite(): Plugin {
     apply: 'serve',
     configureServer(server) {
       server.middlewares.use((req, _res, next) => {
-        if (req.url && /^\/welcome\/(?:zh-tw|en|ja|ko)\/?(?:[?#]|$)/.test(req.url)) {
+        if (req.url && /^\/welcome\/(?:zh-tw|en|id|vi|th|fil|ja|ko)\/?(?:[?#]|$)/.test(req.url)) {
           req.url = req.url.replace(/^\/welcome\/[^/?#]+\/?/, '/welcome/')
         }
         next()
@@ -155,7 +155,7 @@ export default defineConfig({
             handler: 'NetworkFirst',
             options: {
               cacheName: 'welcome-pages',
-              expiration: { maxEntries: 8 },
+              expiration: { maxEntries: 12 },
               cacheableResponse: { statuses: [200] },
             },
           },
@@ -177,7 +177,7 @@ export default defineConfig({
             }
           },
           {
-            // English stop names (/i18n/<city>.json, en/ko only), rebuilt with the data weekly
+            // English stop names (/i18n/<city>.json, non-zh/ja locales), rebuilt with the data weekly
             urlPattern: ({ sameOrigin, url }) => sameOrigin && url.pathname.startsWith('/i18n/'),
             handler: 'StaleWhileRevalidate',
             options: {

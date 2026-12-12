@@ -8,6 +8,7 @@ import {
   describeWeekdayCoverage,
   escapeHtml,
   loadDataDates,
+  localizeWelcome,
   pageLastmod,
   sitemapXml,
   formatSchedule,
@@ -27,6 +28,8 @@ import type { UnifiedTrashCollectionPoint } from '../src/types';
 import { ALL_CITIES, cityRegistry } from '../src/cities/cityRegistry';
 import { isLiveCity } from '../src/live/feeds';
 import { parseDropoffSites } from '../src/utils/dropoff';
+import { LOCALE_HREFLANG, LOCALE_OG, localePath, loadWelcomeCopy, SUPPORTED_LOCALES } from '../src/welcome/i18n';
+import { loadMessages } from '../src/i18n';
 
 const stop: UnifiedTrashCollectionPoint = {
   id: 'taichung-same-id', city: '台中市', district: '大安區', village: '中庄里',
@@ -282,4 +285,36 @@ test('sitemap lastmod follows each page\'s data, not the build date', async () =
 
   expect(sitemapXml([{ path: '/taichung/', lastmod: '2026-11-12' }, { path: '/taipei/', lastmod: '2026-12-11' }]))
     .toContain('<url><loc>https://garbage.yukai.dev/taichung/</loc><lastmod>2026-11-12</lastmod></url>\n<url><loc>https://garbage.yukai.dev/taipei/</loc><lastmod>2026-12-11</lastmod></url>');
+});
+
+test('prerendered /welcome/<slug>/ SEO pages carry full hreflang, OG locale, JSON-LD, and localized SSR body for all 8 locales', async () => {
+  const template = await Bun.file(new URL('../welcome/index.html', import.meta.url)).text();
+  for (const locale of SUPPORTED_LOCALES) {
+    const html = await localizeWelcome(template, locale);
+    const copy = await loadWelcomeCopy(locale);
+    const messages = await loadMessages(locale);
+    const htmlLang = LOCALE_HREFLANG[locale];
+    const url = `https://garbage.yukai.dev${localePath(locale)}`;
+
+    expect(html).toContain(`<html lang="${htmlLang}">`);
+    expect(html).toContain(`<title>${escapeHtml(copy.meta.title)}</title>`);
+    expect(html).toContain(`<link rel="canonical" href="${url}"`);
+    expect(html).toContain(`<meta property="og:locale" content="${LOCALE_OG[locale]}"`);
+    expect(html).toContain(`"inLanguage":"${htmlLang}"`);
+    // Every locale page advertises every hreflang alternate plus x-default
+    for (const alt of SUPPORTED_LOCALES) {
+      expect(html).toContain(`<link rel="alternate" hreflang="${LOCALE_HREFLANG[alt]}" href="https://garbage.yukai.dev${localePath(alt)}" />`);
+      if (alt === locale) {
+        expect(html).not.toContain(`<meta property="og:locale:alternate" content="${LOCALE_OG[alt]}" />`);
+      } else {
+        expect(html).toContain(`<meta property="og:locale:alternate" content="${LOCALE_OG[alt]}" />`);
+      }
+      // Crawlable footer language link
+      expect(html).toContain(`href="${localePath(alt)}"`);
+    }
+    expect(html).toContain('<link rel="alternate" hreflang="x-default" href="https://garbage.yukai.dev/welcome/" />');
+    // SSR body includes both the localized welcome copy and the localized ProductShowcase app demo
+    expect(html).toContain(escapeHtml(copy.hero.ctaPrimary));
+    expect(html).toContain(escapeHtml(messages.status.upcoming));
+  }
 });

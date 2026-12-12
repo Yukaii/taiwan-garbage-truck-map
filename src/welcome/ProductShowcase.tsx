@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ChevronRight, Navigation, Route, Share2, Star, Truck } from 'lucide-react';
-import { MESSAGES } from '../i18n';
+import { getLoadedMessages } from '../i18n';
 import type { Locale } from '../i18n/locales';
 import type { WelcomeCopy } from './i18n';
 
@@ -39,7 +39,7 @@ function MapBackdrop({ children }: { children: ReactNode }) {
 }
 
 function StopCardDemo({ locale }: { locale: Locale }) {
-  const t = MESSAGES[locale];
+  const t = getLoadedMessages(locale);
   const { before, after } = t.countdown.arrive;
   return (
     <div className="mx-auto w-full max-w-[290px] overflow-hidden rounded-xl border border-neutral-200 bg-white text-left text-neutral-900 shadow-xl dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-100">
@@ -95,7 +95,7 @@ function StopCardDemo({ locale }: { locale: Locale }) {
 }
 
 function RouteDemo({ locale }: { locale: Locale }) {
-  const t = MESSAGES[locale];
+  const t = getLoadedMessages(locale);
   const summary = t.route.headingTo(11, MINUTES_AWAY);
   return (
     <div className="mx-auto w-full max-w-[290px] overflow-hidden rounded-xl border border-neutral-200 bg-white text-left text-neutral-900 shadow-xl dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-100">

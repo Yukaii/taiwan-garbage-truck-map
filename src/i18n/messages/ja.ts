@@ -304,7 +304,7 @@ export const ja: Messages = {
     label: 'このサイトについて',
     intro: (cities: string) =>
       `${cities}のゴミ収集車・資源回収車の停留所、ルート、到着時刻をまとめました。ゴミ出しのタイミングがすぐわかります。`,
-    welcomeLink: 'はじめての方へ（繁中 / EN / 日本語 / 한국어）',
+    welcomeLink: 'はじめての方へ（8言語）',
     close: '「このサイトについて」を閉じる',
     statLoaded: (count: string) => `停留所 ${count}か所を読み込み済み`,
     statActive: (count: string) => `回収中 ${count}か所`,

@@ -6,7 +6,15 @@ import { weekdayLabel } from '../src/utils/taipeiTime';
 import { districtSlugs } from '../src/cities/districts';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { COPY, LOCALE_OG, localePath, SUPPORTED_LOCALES } from '../src/welcome/i18n';
+import { loadMessages } from '../src/i18n';
+import {
+  getLoadedWelcomeCopy,
+  loadWelcomeCopy,
+  LOCALE_HREFLANG,
+  LOCALE_OG,
+  localePath,
+  SUPPORTED_LOCALES,
+} from '../src/welcome/i18n';
 import WelcomeApp from '../src/welcome/WelcomeApp';
 import { parseStreetBins, type StreetBin } from '../src/utils/streetBins';
 import { renderRecyclingSection, renderTodaySection, toPlaces, type SourceLink } from './collectionDays';
@@ -22,7 +30,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
  * the date its data last changed, never the build date: a date that moves on every deploy
  * teaches Google to ignore <lastmod> altogether.
  */
-export const PAGES_UPDATED = '2026-12-10';
+export const PAGES_UPDATED = '2026-12-12';
 const collator = new Intl.Collator('zh-TW');
 const types = { garbage: '垃圾', recycling: '資源回收', foodscraps: '廚餘' } as const;
 
@@ -174,7 +182,7 @@ function renderDocument(
   ga = '',
 ): string {
   const head = `<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><link rel="canonical" href="${origin}${path}"><link rel="alternate" type="text/plain" href="/llms.txt" title="AI 網站指南"><style>body{font:1rem/1.7 system-ui,sans-serif;color:#17212b;background:#fff;max-width:76rem;margin:auto;padding:1.25rem}a{color:#0756a0}h1{line-height:1.3}nav ul{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;padding-left:1.25rem}.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}caption{text-align:left;font-weight:bold;padding:.75rem 0}th,td{border:1px solid #cbd5e1;padding:.4rem .6rem;text-align:left;vertical-align:top}th{background:#edf2f7}td:nth-child(4){white-space:nowrap}footer{margin-top:2rem}</style><script type="application/ld+json">${safeJson(jsonLd)}</script>${ga}</head>`;
-  return `<!doctype html><html lang="zh-TW">${head}<body><header><nav aria-label="麵包屑">${crumbs.map(crumb => `<a href="${crumb.path}">${escapeHtml(crumb.name)}</a>`).join(' › ')}</nav></header><main>${mainHtml}</main><footer><a href="/">互動垃圾車地圖</a> · <a href="/live/">各縣市即時動態</a> · <a href="/bins/">公共垃圾桶位置</a> · <a href="/llms.txt">AI 網站指南（llms.txt）</a> · <a href="https://mcp.garbage.yukai.dev/mcp">唯讀 MCP 伺服器</a> · <a href="${PRIVACY_PATH}">隱私權政策</a></footer></body></html>`;
+  return `<!doctype html><html lang="zh-TW">${head}<body><header><nav aria-label="麵包屑">${crumbs.map(crumb => `<a href="${crumb.path}">${escapeHtml(crumb.name)}</a>`).join(' › ')}</nav></header><main>${mainHtml}</main><footer><a href="/">互動垃圾車地圖</a> · <a href="/welcome/">多語言指南（EN / ID / VI / TH / FIL / JA / KO）</a> · <a href="/live/">各縣市即時動態</a> · <a href="/bins/">公共垃圾桶位置</a> · <a href="/llms.txt">AI 網站指南（llms.txt）</a> · <a href="https://mcp.garbage.yukai.dev/mcp">唯讀 MCP 伺服器</a> · <a href="${PRIVACY_PATH}">隱私權政策</a></footer></body></html>`;
 }
 
 function cityStatusSection(cityId: City, city: string): string {
@@ -603,8 +611,10 @@ export function renderWelcomeBody(html: string, locale: WelcomeLocale): string {
   return html.replace(root, () => `<div id="root">${app}</div>`);
 }
 
-export function localizeWelcome(html: string, locale: WelcomeLocale): string {
-  const { title, description, siteName } = COPY[locale].meta;
+export async function localizeWelcome(html: string, locale: WelcomeLocale): Promise<string> {
+  await Promise.all([loadWelcomeCopy(locale), loadMessages(locale)]);
+  const { title, description, siteName } = getLoadedWelcomeCopy(locale).meta;
+  const htmlLang = LOCALE_HREFLANG[locale];
   const url = `${origin}${localePath(locale)}`;
   const meta = (attr: string, value: string) =>
     (out: string) => {
@@ -613,7 +623,7 @@ export function localizeWelcome(html: string, locale: WelcomeLocale): string {
       return out.replace(pattern, `$1${escapeHtml(value)}$2`);
     };
   const steps = [
-    (out: string) => out.replace(/<html lang="[^"]*">/, `<html lang="${locale}">`),
+    (out: string) => out.replace(/<html lang="[^"]*">/, `<html lang="${htmlLang}">`),
     (out: string) => out.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`),
     (out: string) => out.replace(/<link rel="canonical" href="[^"]*"/, `<link rel="canonical" href="${url}"`),
     meta('name="description"', description),
@@ -638,7 +648,7 @@ export function localizeWelcome(html: string, locale: WelcomeLocale): string {
       name: title,
       url,
       description,
-      inLanguage: locale,
+      inLanguage: htmlLang,
       isPartOf: { '@id': `${origin}/#website` },
     })}</script>`),
   ];
@@ -716,7 +726,7 @@ export async function prerender(): Promise<void> {
     prerenderedPages += 1;
   };
   const welcome = await Bun.file('dist/welcome/index.html').text();
-  for (const locale of SUPPORTED_LOCALES) await writePage(localePath(locale), localizeWelcome(welcome, locale));
+  for (const locale of SUPPORTED_LOCALES) await writePage(localePath(locale), await localizeWelcome(welcome, locale));
   // /welcome/ itself (x-default): the zh-TW page; the browser switches to the visitor's language after loading
   await Bun.write('dist/welcome/index.html', renderWelcomeBody(welcome, 'zh-TW'));
   const binsByCity = await loadBins();

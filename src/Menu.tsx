@@ -38,7 +38,7 @@ export function Menu({
 
   return (
     <div
-      className="w-56 rounded-xl border border-neutral-200 bg-white/95 p-1.5 shadow-xl backdrop-blur-md focus:outline-none dark:border-neutral-800 dark:bg-neutral-900/95"
+      className="w-60 rounded-xl border border-neutral-200 bg-white/95 p-1.5 shadow-xl backdrop-blur-md focus:outline-none dark:border-neutral-800 dark:bg-neutral-900/95"
     >
       <div className="space-y-0.5">
         <button
@@ -136,13 +136,13 @@ export function Menu({
           </div>
         </fieldset>
 
-        {/* Language: four short labels in one row, each in its own language */}
+        {/* Language: two-column grid showing native names so every visitor recognizes their own */}
         <fieldset className="m-0 border-0 px-3 pt-1 pb-1.5">
           <legend className="mb-1.5 flex items-center gap-1.5 p-0 text-xs font-medium text-neutral-500 dark:text-neutral-400">
             <Languages className="h-3.5 w-3.5" aria-hidden="true" />
             {t.menu.language}
           </legend>
-          <div className="grid grid-cols-4 gap-1">
+          <div className="grid grid-cols-2 gap-1">
             {SUPPORTED_LOCALES.map(option => (
               <Tooltip key={option} label={LOCALE_LABELS[option].native} side="top">
                 <button
@@ -151,7 +151,7 @@ export function Menu({
                   onClick={() => setLocale(option)}
                   aria-pressed={option === locale}
                   aria-label={LOCALE_LABELS[option].native}
-                  className={`h-8 cursor-pointer rounded-md text-xs font-medium transition-colors ${
+                  className={`h-8 cursor-pointer truncate rounded-md px-2 text-xs font-medium transition-colors ${
                     option === locale
                       ? 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900'
                       : 'text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800'
