@@ -28,8 +28,9 @@ function isNameLabel(textField: unknown): boolean {
 }
 
 /**
- * Point every name label in the current style at the locale's names. Raster styles (the
- * satellite view's Esri labels) have no symbol layers and are left alone.
+ * Point every name label in the current style at the locale's names: the street map's, and the
+ * satellite view's, which overlays the same CARTO labels (see satelliteStyle.ts). Its raster
+ * fallback (Esri labels, used if CARTO's style can't be fetched) has no symbol layers.
  */
 export function localizeMapLabels(map: MapLibreMap, locale: Locale): void {
   const style = map.getStyle();

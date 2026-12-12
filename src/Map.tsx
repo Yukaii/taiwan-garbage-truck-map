@@ -32,6 +32,7 @@ import { useStopText } from './i18n/stopTranslations';
 import { SearchResults } from './SearchResults';
 import { StopTextLine } from './StopTextLine';
 import { localizeMapLabels } from './utils/mapLabels';
+import { loadSatelliteStyle } from './utils/satelliteStyle';
 import { Navigation, Route, X, Star, Share2, ChevronRight, Trash2 } from 'lucide-react';
 import RouteSelector from './RouteSelector';
 import { applyMapPalette, MAP_PALETTE } from './utils/mapPalette';
@@ -138,6 +139,7 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
   const mapRef = useRef<MapRef>(null);
   const [popupInfo, setPopupInfo] = useState<UnifiedTrashCollectionPoint | null>(null);
   const [mapStyleType, setMapStyleType] = useState<MapStyleType>('street');
+  const [satelliteStyle, setSatelliteStyle] = useState<StyleSpecification | null>(null);
   const [isLocating, setIsLocating] = useState(false);
   const [userLocation, setUserLocation] = useState<{ lng: number; lat: number } | null>(null);
   const [shareToast, setShareToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
@@ -810,47 +812,7 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
 
   // Map style based on style type and dark mode
   const getMapStyle = (): StyleSpecification | string => {
-    if (mapStyleType === 'satellite') {
-      // Using satellite imagery with labels overlay for better navigation
-      return {
-        version: 8,
-        glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
-        sources: {
-          'satellite-tiles': {
-            type: 'raster',
-            tiles: [
-              'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
-            ],
-            tileSize: 256,
-            attribution: '&copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
-          },
-          'labels-tiles': {
-            type: 'raster',
-            tiles: [
-              'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'
-            ],
-            tileSize: 256,
-            attribution: '&copy; Esri'
-          }
-        },
-        layers: [
-          {
-            id: 'satellite-layer',
-            type: 'raster',
-            source: 'satellite-tiles',
-            minzoom: 0,
-            maxzoom: 22
-          },
-          {
-            id: 'labels-layer',
-            type: 'raster',
-            source: 'labels-tiles',
-            minzoom: 0,
-            maxzoom: 22
-          }
-        ]
-      };
-    }
+    if (mapStyleType === 'satellite' && satelliteStyle) return satelliteStyle;
     return darkMode
       ? 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json'
       : 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json';
@@ -890,8 +852,16 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
   };
 
   // Toggle map style
-  const toggleMapStyle = () => {
-    setMapStyleType(prev => prev === 'street' ? 'satellite' : 'street');
+  const toggleMapStyle = async () => {
+    if (mapStyleType === 'satellite') {
+      setMapStyleType('street');
+      return;
+    }
+    // Imagery under CARTO's vector labels, so place and street names follow the language too
+    // (see utils/satelliteStyle.ts); fetched on first use
+    const style = satelliteStyle ?? await loadSatelliteStyle();
+    setSatelliteStyle(style);
+    setMapStyleType('satellite');
   };
 
   const toggleDropoff = (source: 'button' | 'card') => {
