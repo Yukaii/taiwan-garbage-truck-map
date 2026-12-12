@@ -9,7 +9,7 @@
 
 export const PRIVACY_PATH = '/privacy/';
 /** Change only when the wording changes (not on every build). */
-export const PRIVACY_UPDATED = '2026-12-11';
+export const PRIVACY_UPDATED = '2026-12-12';
 
 const REPO = 'https://github.com/Yukaii/taiwan-garbage-truck-map';
 /** Privacy questions and deletion requests (the owner approved publishing this address). */
@@ -75,7 +75,7 @@ const zh = `
 <ul>
 <li><strong>GitHub Pages</strong>：託管本站的網頁和資料檔。GitHub 表示會為了安全記錄造訪者的 IP 位址。</li>
 <li><strong>CARTO</strong>：提供底圖和地圖文字字型。和任何網路地圖一樣，瀏覽器會向它下載畫面上那一區的地圖圖塊。</li>
-<li><strong>Esri（ArcGIS）與 MapLibre 示範伺服器</strong>：只在切換成衛星圖時使用，分別提供畫面上那一區的衛星影像和字型。</li>
+<li><strong>Esri（ArcGIS）</strong>：只在切換成衛星圖時使用，提供畫面上那一區的衛星影像（上面的地名仍由 CARTO 提供）。若 CARTO 暫時連不上，衛星圖改用 Esri 的地名圖層和 MapLibre 示範伺服器的字型。</li>
 <li><strong>即時車輛位置（mcp.garbage.yukai.dev，架設在 Vercel）</strong>：地圖顯示新北市或台中市時，每 30 秒向它取得官方的垃圾車 GPS 位置。請求只包含縣市，不含你的位置，本站程式也不保存這些請求。</li>
 <li><strong>Buy Me a Coffee</strong>：「關於本站」視窗裡的贊助按鈕圖片從它的網站載入。</li>
 <li><strong>Google 地圖、Google 日曆</strong>：只在你點「導航」或「加到 Google 日曆」時開啟，連結裡是站點的位置和時間，不是你的位置。</li>
@@ -167,7 +167,7 @@ const en = `
 <ul>
 <li><strong>GitHub Pages</strong> hosts the site's pages and data files. GitHub says it logs visitors' IP addresses for security purposes.</li>
 <li><strong>CARTO</strong> provides the base map and its fonts. As with any web map, your browser requests the tiles for the area on screen.</li>
-<li><strong>Esri (ArcGIS) and the MapLibre demo server</strong> provide satellite imagery of the area on screen and fonts, only when you switch to the satellite view.</li>
+<li><strong>Esri (ArcGIS)</strong> provides satellite imagery of the area on screen, only when you switch to the satellite view (the place names on it still come from CARTO). If CARTO can't be reached, the satellite view uses Esri's labels and fonts from the MapLibre demo server instead.</li>
 <li><strong>Live truck positions (mcp.garbage.yukai.dev, hosted on Vercel):</strong> while the map shows New Taipei or Taichung, it fetches the official truck GPS positions from here every 30 seconds. The request names only the city, not your location, and the site's code does not store these requests.</li>
 <li><strong>Buy Me a Coffee</strong>: the support button image in the About dialog is loaded from its site.</li>
 <li><strong>Google Maps and Google Calendar</strong> open only when you tap directions or "add to Google Calendar". The link holds the stop's location and time, not yours.</li>
