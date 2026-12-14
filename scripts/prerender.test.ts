@@ -9,6 +9,7 @@ import {
   escapeHtml,
   loadDataDates,
   localizeWelcome,
+  welcomePages,
   pageLastmod,
   sitemapXml,
   formatSchedule,
@@ -142,7 +143,7 @@ test('renderLivePage separates live GPS cities from timetable-estimate cities', 
   expect(html).toContain('https://data.gov.tw/dataset/83558');
   expect(html).toContain('週三、週日停收');
   expect(html).toContain('<script async src="https://www.googletagmanager.com/gtag/js?id=G-TEST1234"></script>');
-  expect(html).toContain(`gtag('event','open_map',{"from":"live_page","transport_type":"beacon"})`);
+  expect(html).toContain(`var p={"from":"live_page","transport_type":"beacon"};`);
 });
 
 test('static schedule pages omit GA tag when VITE_GA_ID is empty', () => {
@@ -161,12 +162,12 @@ test('static district and city pages include async GA tag and open_map click eve
   expect(districtHtml).toContain('<script async src="https://www.googletagmanager.com/gtag/js?id=G-TEST1234"></script>');
   expect(districtHtml).toContain(`gtag('config',"G-TEST1234")`);
   expect(districtHtml).toContain('data-open-map');
-  expect(districtHtml).toContain(`gtag('event','open_map',{"city":"taipei","district":"大安區","from":"schedule_page","transport_type":"beacon"})`);
+  expect(districtHtml).toContain(`var p={"city":"taipei","district":"大安區","from":"schedule_page","transport_type":"beacon"};`);
   expect(districtHtml).not.toContain('utm_');
 
   const cityHtml = renderSchedulePage('new-taipei', undefined, '<p>index</p>', undefined, 'G-TEST1234');
   expect(cityHtml).toContain('<script async src="https://www.googletagmanager.com/gtag/js?id=G-TEST1234"></script>');
-  expect(cityHtml).toContain(`gtag('event','open_map',{"city":"new-taipei","from":"schedule_page","transport_type":"beacon"})`);
+  expect(cityHtml).toContain(`var p={"city":"new-taipei","from":"schedule_page","transport_type":"beacon"};`);
   expect(cityHtml).not.toContain('"district"');
   expect(cityHtml).not.toContain('utm_');
 });
@@ -317,4 +318,24 @@ test('prerendered /welcome/<slug>/ SEO pages carry full hreflang, OG locale, JSO
     expect(html).toContain(escapeHtml(copy.hero.ctaPrimary));
     expect(html).toContain(escapeHtml(messages.status.upcoming));
   }
+});
+
+test('every /welcome/ page carries the static pages\' GA tag, and its map links send open_map with the page language', async () => {
+  const template = await Bun.file(new URL('../welcome/index.html', import.meta.url)).text();
+  const pages = await welcomePages(template, 'G-TEST1234');
+  expect(pages.map(page => page.path).sort()).toEqual(['/welcome/', ...SUPPORTED_LOCALES.map(localePath)].sort());
+  const tag = analyticsTag('G-TEST1234', undefined, undefined, 'welcome_page');
+  expect(tag).toContain('var p={"from":"welcome_page","transport_type":"beacon"}');
+  expect(tag).toContain('if(a.dataset.openMap)p.page_language=a.dataset.openMap;');
+  for (const { path, html } of pages) {
+    const head = html.slice(0, html.indexOf('</head>'));
+    expect(head, path).toContain(tag);
+    expect(html.split('googletagmanager.com/gtag/js').length, path).toBe(2);
+    // The SSR'd map links name the page's language
+    const slug = path === '/welcome/' ? 'zh-tw' : path.split('/')[2];
+    expect(html, path).toContain(`data-open-map="${slug}"`);
+    expect(html, path).not.toContain('utm_');
+  }
+  // No GA ID, no tag
+  for (const { html } of await welcomePages(template, '')) expect(html).not.toContain('googletagmanager.com');
 });

@@ -9,7 +9,7 @@
 
 export const PRIVACY_PATH = '/privacy/';
 /** Change only when the wording changes (not on every build). */
-export const PRIVACY_UPDATED = '2026-12-12';
+export const PRIVACY_UPDATED = '2026-12-14';
 
 const REPO = 'https://github.com/Yukaii/taiwan-garbage-truck-map';
 /** Privacy questions and deletion requests (the owner approved publishing this address). */
@@ -46,7 +46,7 @@ const zh = `
 
 <section aria-labelledby="zh-ga">
 <h2 id="zh-ga">Google Analytics（使用統計）</h2>
-<p>用來了解有多少人使用、哪些功能有用、搜尋是否找得到結果，以改善網站。互動地圖，以及各縣市時間表、即時動態、垃圾桶與自行送交地點的說明頁會載入 Google Analytics；介紹頁（/welcome/）和這一頁不會。</p>
+<p>用來了解有多少人使用、哪些功能有用、搜尋是否找得到結果，以改善網站。互動地圖、介紹頁（/welcome/），以及各縣市時間表、即時動態、垃圾桶與自行送交地點的說明頁會載入 Google Analytics；這一頁不會。</p>
 <p>Google Analytics 會設定 Cookie（例如 <code>_ga</code>），並收到：</p>
 <ul>
 <li>你開啟的網頁網址和標題（從廣告或活動連結進來時，包含網址上的活動標記）、從哪個網頁連過來、裝置、瀏覽器、螢幕大小與語言，以及 Google 依網路連線推估的大致地區。</li>
@@ -138,7 +138,7 @@ const en = `
 
 <section aria-labelledby="en-ga">
 <h2 id="en-ga">Google Analytics (usage statistics)</h2>
-<p>Used to learn how many people use the site, which features help, and whether searches find anything, so the site can be improved. The interactive map and the city schedule, live-status, trash-bin and drop-off pages load Google Analytics; the introduction page (/welcome/) and this page don't.</p>
+<p>Used to learn how many people use the site, which features help, and whether searches find anything, so the site can be improved. The interactive map, the introduction page (/welcome/) and the city schedule, live-status, trash-bin and drop-off pages load Google Analytics; this page doesn't.</p>
 <p>Google Analytics sets cookies (such as <code>_ga</code>) and receives:</p>
 <ul>
 <li>The address and title of the page you open (including campaign tags if you arrived from an ad or campaign link), the page that linked to it, your device, browser, screen size and language, and an approximate region Google infers from your connection.</li>

@@ -279,6 +279,7 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:flex-nowrap sm:gap-4 sm:px-6">
           <a
             href={mapHref}
+            data-open-map={LOCALE_SLUGS[locale]}
             className="inline-flex items-center gap-2 rounded-xl py-1 text-base font-black tracking-tight text-[var(--w-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500"
           >
             <BrandTruckIcon />
@@ -325,6 +326,7 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
             {/* Quick open map button */}
             <a
               href={mapHref}
+              data-open-map={LOCALE_SLUGS[locale]}
               className="hidden items-center gap-1.5 rounded-full bg-stone-900 px-3.5 py-1.5 text-xs font-extrabold text-amber-300 transition-colors hover:bg-stone-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500 dark:bg-amber-400 dark:text-stone-950 dark:hover:bg-amber-300 sm:inline-flex"
             >
               <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -358,6 +360,7 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
               <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                 <a
                   href={mapHref}
+                  data-open-map={LOCALE_SLUGS[locale]}
                   className="zine-button-primary inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-black sm:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500"
                 >
                   <MapIcon className="h-5 w-5" aria-hidden="true" />
@@ -407,6 +410,7 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
               </div>
               <a
                 href={mapHref}
+                data-open-map={LOCALE_SLUGS[locale]}
                 className="inline-flex shrink-0 items-center gap-1.5 text-sm font-extrabold text-teal-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500 dark:text-teal-300"
               >
                 <span>{copy.cities.mapCta}</span>
@@ -502,6 +506,7 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
                 <div className="mt-4 flex flex-wrap gap-2.5">
                   <a
                     href={binsMapHref}
+                    data-open-map={LOCALE_SLUGS[locale]}
                     className="inline-flex items-center gap-2 rounded-full bg-violet-600 px-4 py-2 text-sm font-extrabold text-white no-underline shadow-md transition-colors hover:bg-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500"
                   >
                     <MapIcon className="h-4 w-4" aria-hidden="true" />
@@ -583,6 +588,7 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
               <div className="mt-7 flex justify-center">
                 <a
                   href={mapHref}
+                  data-open-map={LOCALE_SLUGS[locale]}
                   className="zine-button-primary inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-base font-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
                 >
                   <MapIcon className="h-5 w-5" aria-hidden="true" />
@@ -606,6 +612,7 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
             <nav aria-label={copy.footer.navLabel} className="flex flex-wrap items-center gap-x-5 gap-y-2 font-semibold">
               <a
                 href={mapHref}
+                data-open-map={LOCALE_SLUGS[locale]}
                 className="hover:text-[var(--w-ink)] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500"
               >
                 {copy.footer.openMap}
