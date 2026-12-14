@@ -14,6 +14,7 @@ import {
   LOCALE_OG,
   localePath,
   SUPPORTED_LOCALES,
+  WELCOME_BASE_PATH,
 } from '../src/welcome/i18n';
 import WelcomeApp from '../src/welcome/WelcomeApp';
 import { parseStreetBins, type StreetBin } from '../src/utils/streetBins';
@@ -159,7 +160,9 @@ const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003
 
 // Same GA4 property as the map app so Google -> static page -> map stays one session.
 // Skipped when VITE_GA_ID is empty; no UTM params on internal links (they reset attribution).
-export function analyticsTag(gaId: string | undefined, city?: City, district?: string, from?: 'bins_page' | 'dropoff_page'): string {
+// A map link's `data-open-map` value, when set (the /welcome/ pages give the language slug they
+// are shown in, which can change after load), is sent as `page_language`.
+export function analyticsTag(gaId: string | undefined, city?: City, district?: string, from?: 'bins_page' | 'dropoff_page' | 'welcome_page'): string {
   const id = gaId?.trim();
   if (!id) return '';
   const page = from ?? (city ? 'schedule_page' : 'live_page');
@@ -169,7 +172,7 @@ export function analyticsTag(gaId: string | undefined, city?: City, district?: s
     from: page,
     transport_type: 'beacon',
   };
-  return `<script async src="https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${safeJson(id)});document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[data-open-map]');if(a)gtag('event','open_map',${safeJson(eventParams)});});</script>`;
+  return `<script async src="https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${safeJson(id)});document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[data-open-map]');if(a){var p=${safeJson(eventParams)};if(a.dataset.openMap)p.page_language=a.dataset.openMap;gtag('event','open_map',p);}});</script>`;
 }
 
 function renderDocument(
@@ -611,6 +614,24 @@ export function renderWelcomeBody(html: string, locale: WelcomeLocale): string {
   return html.replace(root, () => `<div id="root">${app}</div>`);
 }
 
+/** The static pages' GA tag (from: welcome_page), at the end of the built welcome page's <head>. */
+export function addWelcomeAnalytics(html: string, gaId: string | undefined = process.env.VITE_GA_ID): string {
+  if (!html.includes('</head>')) throw new Error('welcome/index.html is missing </head>');
+  return html.replace('</head>', () => `${analyticsTag(gaId, undefined, undefined, 'welcome_page')}</head>`);
+}
+
+/**
+ * Every /welcome/ page: one per locale, then /welcome/ itself (x-default: the zh-TW page; the
+ * browser switches to the visitor's language after loading). All carry the GA tag.
+ */
+export async function welcomePages(template: string, gaId: string | undefined = process.env.VITE_GA_ID): Promise<{ path: string; html: string }[]> {
+  const tagged = addWelcomeAnalytics(template, gaId);
+  const pages = [];
+  for (const locale of SUPPORTED_LOCALES) pages.push({ path: localePath(locale), html: await localizeWelcome(tagged, locale) });
+  pages.push({ path: WELCOME_BASE_PATH, html: renderWelcomeBody(tagged, 'zh-TW') });
+  return pages;
+}
+
 export async function localizeWelcome(html: string, locale: WelcomeLocale): Promise<string> {
   await Promise.all([loadWelcomeCopy(locale), loadMessages(locale)]);
   const { title, description, siteName } = getLoadedWelcomeCopy(locale).meta;
@@ -725,10 +746,11 @@ export async function prerender(): Promise<void> {
     urls.push({ path, lastmod: date });
     prerenderedPages += 1;
   };
-  const welcome = await Bun.file('dist/welcome/index.html').text();
-  for (const locale of SUPPORTED_LOCALES) await writePage(localePath(locale), await localizeWelcome(welcome, locale));
-  // /welcome/ itself (x-default): the zh-TW page; the browser switches to the visitor's language after loading
-  await Bun.write('dist/welcome/index.html', renderWelcomeBody(welcome, 'zh-TW'));
+  for (const { path, html } of await welcomePages(await Bun.file('dist/welcome/index.html').text())) {
+    // /welcome/ is already in the sitemap
+    if (path === WELCOME_BASE_PATH) await Bun.write(`dist${path}index.html`, html);
+    else await writePage(path, html);
+  }
   const binsByCity = await loadBins();
   const dropoffSites = await loadDropoff();
   // Taipei schedule pages point to the drop-off sites (the answer on Wed/Sun, when trucks don't run)
