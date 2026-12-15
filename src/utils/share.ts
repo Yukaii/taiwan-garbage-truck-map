@@ -1,5 +1,7 @@
 import type { Messages } from '../i18n';
 import { cityRegistry } from '../cities/cityRegistry';
+import { splitPrivateParams } from './pageState';
+import { withoutUtm } from './utm';
 
 /** Toast and share-sheet text, in the visitor's language. */
 type ShareCopy = Messages['share'];
@@ -16,21 +18,13 @@ function isDesktop(): boolean {
 }
 
 /**
- * Generate a shareable URL for a specific point
- * Preserves existing URL parameters (lat, lng, zoom) and adds point parameter
+ * A link that opens the map on a stop. Built from the current address (which never holds the
+ * visitor's position or search; see pageState.ts) minus campaign tags, so only the stop is shared.
  */
 export function generateShareUrl(pointId: string): string {
-  const url = new URL(window.location.href);
+  const url = new URL(splitPrivateParams(withoutUtm(window.location.href)).clean);
   url.searchParams.set('point', pointId);
   return url.toString();
-}
-
-/**
- * Get point ID from current URL if present
- */
-export function getPointIdFromUrl(): string | null {
-  const params = new URLSearchParams(window.location.search);
-  return params.get('point');
 }
 
 /**
@@ -43,15 +37,6 @@ export function getCityFromPointId(pointId: string): string | null {
 }
 
 const CITY_ID_PREFIXES = [...cityRegistry.getCityIds()].sort((a, b) => b.length - a.length);
-
-/**
- * Remove point parameter from URL without page reload
- */
-export function clearPointFromUrl(): void {
-  const url = new URL(window.location.href);
-  url.searchParams.delete('point');
-  window.history.replaceState({}, '', url.toString());
-}
 
 /**
  * Copy URL to clipboard

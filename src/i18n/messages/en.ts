@@ -117,6 +117,7 @@ export const en: Messages = {
     buyCoffee: 'Buy me a coffee',
     language: 'Language',
     shareSite: 'Share with friends',
+    privacy: 'Privacy policy',
   },
 
   filter: {
@@ -184,6 +185,7 @@ export const en: Messages = {
   },
 
   stop: {
+    approximateLocation: 'The pin is approximate. Check the stop name and local signs.',
     arriveLeave: (arrive: string, leave: string) => `Arrives ${arrive} · Leaves ${leave}`,
     position: (stop: number, total: number) => `#${stop}/${total}`,
     pinLabel: (stop: number, village: string, time: string) => [`Stop ${stop}`, village, time].filter(Boolean).join(', '),
@@ -317,7 +319,7 @@ export const en: Messages = {
     label: 'About',
     intro: (cities: string) =>
       `Garbage and recycling truck stops, routes and arrival times for ${cities}, so you know when to take the trash out.`,
-    welcomeLink: 'Getting started (繁中 / EN / 日本語 / 한국어)',
+    welcomeLink: 'Getting started (8 languages)',
     close: 'Close About',
     statLoaded: (count: string) => `${count} stops loaded`,
     statActive: (count: string) => `${count} collecting now`,

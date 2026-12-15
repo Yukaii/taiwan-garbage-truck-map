@@ -17,6 +17,7 @@ export class TaipeiAdapter extends CityDataAdapter<TaipeiTrashCollectionPoint> {
   readonly displayName = '台北市';
   readonly dataUrl = '/trash-collection-points.json';
   readonly dataType = 'static' as const;
+  override readonly citywideSchedule = true;
   readonly bounds = {
     north: 25.209306675338553,
     south: 24.96052289128283,

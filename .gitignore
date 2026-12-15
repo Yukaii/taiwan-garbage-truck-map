@@ -66,6 +66,7 @@ public/routes/
 public/i18n/
 
 # TGOS geocoding intermediate files (ignore all, except final output)
+data/hwms-tgos/
 data/*.csv
 data/*-metadata.json
 data/*-manifest.json

@@ -4,7 +4,7 @@ import { useStopText } from './i18n/stopTranslations';
 import { StopTextLine } from './StopTextLine';
 import type { Messages } from './i18n/messages/zh-TW';
 import type { Locale } from './i18n/locales';
-import { track } from './utils/analytics';
+import { track, untrackedLink } from './utils/analytics';
 import { dropoffStatus, type DropoffSite, type OpeningRule } from './utils/dropoff';
 import type { TaipeiClock } from './utils/taipeiTime';
 
@@ -123,7 +123,7 @@ export function DropoffCard({ site, clock, onHideLayer }: { site: DropoffSite; c
             href={`https://www.google.com/maps/dir/?api=1&destination=${site.lat},${site.lng}&travelmode=walking`}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => track('get_directions', { city: 'taipei', target: 'dropoff' })}
+            {...untrackedLink(() => track('get_directions', { city: 'taipei', target: 'dropoff' }))}
             className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-neutral-900 px-3 text-xs font-semibold text-white no-underline transition-colors outline-none hover:bg-neutral-700 focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white dark:focus-visible:ring-neutral-500 dark:focus-visible:ring-offset-neutral-900"
           >
             <Navigation className="h-3.5 w-3.5" />

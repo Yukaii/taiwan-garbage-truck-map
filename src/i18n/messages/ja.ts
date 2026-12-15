@@ -115,6 +115,7 @@ export const ja: Messages = {
     buyCoffee: 'コーヒーをおごる',
     language: '言語',
     shareSite: '友だちに共有',
+    privacy: 'プライバシーポリシー',
   },
 
   filter: {
@@ -181,6 +182,7 @@ export const ja: Messages = {
   },
 
   stop: {
+    approximateLocation: 'ピンはおおよその位置です。停留所名と現地の表示をご確認ください。',
     arriveLeave: (arrive: string, leave: string) => `${arrive} 到着・${leave} 出発`,
     position: (stop: number, total: number) => `${stop}/${total}`,
     pinLabel: (stop: number, village: string, time: string) => [`${stop}番目の停留所`, village, time].filter(Boolean).join(' '),
@@ -314,7 +316,7 @@ export const ja: Messages = {
     label: 'このサイトについて',
     intro: (cities: string) =>
       `${cities}のゴミ収集車・資源回収車の停留所、ルート、到着時刻をまとめました。ゴミ出しのタイミングがすぐわかります。`,
-    welcomeLink: 'はじめての方へ（繁中 / EN / 日本語 / 한국어）',
+    welcomeLink: 'はじめての方へ（8言語）',
     close: '「このサイトについて」を閉じる',
     statLoaded: (count: string) => `停留所 ${count}か所を読み込み済み`,
     statActive: (count: string) => `回収中 ${count}か所`,

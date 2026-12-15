@@ -9,6 +9,7 @@
 
 import { type City, cityRegistry } from '../../src/cities/cityRegistry';
 import { HWMS_COUNTIES } from '../data/hwms';
+import { TAIWAN_BOUNDS } from '../data/validate';
 
 /** Cities geocoded with TGOS, longest first so 「chiayi-county」 isn't read as a shorter name. */
 const GEOCODED_CITIES = ['taichung', 'kaohsiung', ...Object.keys(HWMS_COUNTIES)].sort((a, b) => b.length - a.length);
@@ -145,19 +146,17 @@ async function parseCSV(
  * Note: TWD97 and WGS84 are very close (< 1 meter difference in Taiwan),
  * so we treat TWD97 geodetic ≈ WGS84 geodetic
  */
-/** Penghu, Kinmen and Matsu use TWD97's 119°E zone (EPSG:3825); Taiwan proper 121°E (EPSG:3826). */
-const ZONE_119_CITIES = new Set(['penghu', 'kinmen', 'lienchiang']);
-
-export function convertTGOSToWGS84(x: number, y: number, lon0 = 121.0): { longitude: number; latitude: number } {
+export function convertTGOSToWGS84(x: number, y: number): { longitude: number; latitude: number } {
   // Already WGS84 degrees (longitude, latitude), including the outlying islands (Kinmen ~118.2°E, Matsu ~26.4°N)
   if (x >= 117 && x <= 123 && y >= 21 && y <= 27) {
     // Already WGS84 (longitude, latitude) - no conversion needed
     return { longitude: x, latitude: y };
   }
 
-  // Check if coordinates are in TWD97 TM2 range (EPSG:3826)
-  // Typical range: X (easting) ~140,000-350,000, Y (northing) ~2,400,000-2,800,000
-  if (x < 100000 || x > 400000 || y < 2000000 || y > 3000000) {
+  // TGOS batch exports use EPSG:3826 even for the outlying islands.
+  // Kinmen is west of the false origin and has negative eastings.
+  const lon0 = 121;
+  if (x < -50000 || x > 400000 || y < 2000000 || y > 3000000) {
     console.warn(`Coordinates out of expected TWD97 TM2 range: (${x}, ${y})`);
     // Fall through and try to convert anyway
   }
@@ -255,10 +254,10 @@ async function main() {
     (GEOCODED_CITIES.find(c => lower.includes(c)) || 'taichung');
   console.log(`Detected city: ${cityName}`);
   const registered = cityRegistry.getCityIds().includes(cityName as City) ? cityRegistry.getCityBounds(cityName as City) : null;
-  const PAD = 0.02;
+  const PAD = cityName in HWMS_COUNTIES ? 0 : 0.02;
   const bounds = registered
     ? { north: registered.north + PAD, south: registered.south - PAD, east: registered.east + PAD, west: registered.west - PAD }
-    : { north: 26.5, south: 21.8, east: 122.1, west: 118.1 };
+    : TAIWAN_BOUNDS;
 
   try {
     const tgosToFull = new Map<string, string>();
@@ -287,7 +286,7 @@ async function main() {
       const x = parseFloat(result.Response_X);
       const y = parseFloat(result.Response_Y);
 
-      if (Number.isNaN(x) || Number.isNaN(y)) {
+      if (!Number.isFinite(x) || !Number.isFinite(y)) {
         const reason = !result.Response_X && !result.Response_Y
           ? 'No coordinates returned'
           : 'Invalid coordinate format';
@@ -303,10 +302,10 @@ async function main() {
         continue;
       }
 
-      const { longitude, latitude } = convertTGOSToWGS84(x, y, ZONE_119_CITIES.has(cityName) ? 119.0 : 121.0);
+      const { longitude, latitude } = convertTGOSToWGS84(x, y);
 
       // Within the city (a little padded): TGOS sometimes matches a same-named road in another county
-      if (longitude < bounds.west || longitude > bounds.east || latitude < bounds.south || latitude > bounds.north) {
+      if (!(longitude >= bounds.west && longitude <= bounds.east && latitude >= bounds.south && latitude <= bounds.north)) {
         failed.push({
           id: result.id,
           address: result.Address,

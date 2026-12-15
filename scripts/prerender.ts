@@ -6,13 +6,33 @@ import { weekdayLabel } from '../src/utils/taipeiTime';
 import { districtSlugs } from '../src/cities/districts';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { COPY, LOCALE_OG, localePath, SUPPORTED_LOCALES } from '../src/welcome/i18n';
+import { loadMessages } from '../src/i18n';
+import {
+  getLoadedWelcomeCopy,
+  loadWelcomeCopy,
+  LOCALE_HREFLANG,
+  LOCALE_OG,
+  localePath,
+  SUPPORTED_LOCALES,
+  WELCOME_BASE_PATH,
+} from '../src/welcome/i18n';
 import WelcomeApp from '../src/welcome/WelcomeApp';
 import { parseStreetBins, type StreetBin } from '../src/utils/streetBins';
+import { renderRecyclingSection, renderTodaySection, toPlaces, type SourceLink } from './collectionDays';
 import { DROPOFF_URL, formatOpeningHours, parseDropoffSites, type DropoffItem, type DropoffSite } from '../src/utils/dropoff';
+import { HWMS_COUNTIES, HWMS_ROUTE_URL } from './data/hwms';
+import { PRIVACY_PATH, PRIVACY_UPDATED, renderPrivacyPage } from './privacy';
 
 const origin = 'https://garbage.yukai.dev';
 const buildDate = new Date().toISOString().slice(0, 10);
+/**
+ * Last substantive change to the prerendered pages' own text or layout (not their data). Bump it
+ * when a change alters what these pages say, so the sitemap's <lastmod> tells Google to re-crawl;
+ * leave it for builds that only change the app. Each page's <lastmod> is the later of this and
+ * the date its data last changed, never the build date: a date that moves on every deploy
+ * teaches Google to ignore <lastmod> altogether.
+ */
+export const PAGES_UPDATED = '2026-12-15';
 const collator = new Intl.Collator('zh-TW');
 const types = { garbage: '垃圾', recycling: '資源回收', foodscraps: '廚餘' } as const;
 
@@ -71,15 +91,15 @@ export function describeWeekdayCoverage(place: string, coverage: WeekdayCoverage
   const active = formatDayList(coverage.activeDays);
   if (coverage.uniform) {
     if (coverage.offDays.length) {
-      return `${place}固定於${active}收運，${formatDayList(coverage.offDays)}停收（國定假日或臨時異動請以當地清潔隊公告為準）。`;
+      return `${place}固定於${active}收運，${formatDayList(coverage.offDays)}停收。`;
     }
-    return `${place}週一至週日皆有清運（國定假日或臨時異動請以當地清潔隊公告為準）。`;
+    return `${place}週一至週日皆有清運。`;
   }
   const scope = isCounty ? '鄉鎮市與路線' : '路線';
   const restParts: string[] = [];
   if (coverage.offDays.length) restParts.push(`${formatDayList(coverage.offDays)}停收`);
   if (coverage.sparseDays.length) {
-    restParts.push(`${coverage.sparseDays.map(day => `${weekdayLabel(day)}（僅 ${coverage.counts[day]} 筆）`).join('、')}多數路線停收`);
+    restParts.push(`${coverage.sparseDays.map(day => `${weekdayLabel(day)}（僅 ${coverage.counts[day]} 處）`).join('、')}多數路線停收`);
   }
   if (restParts.length) {
     return `${place}各站點清運星期依${scope}而異，主要收運日為${active}；${restParts.join('，')}。`;
@@ -141,7 +161,9 @@ const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003
 
 // Same GA4 property as the map app so Google -> static page -> map stays one session.
 // Skipped when VITE_GA_ID is empty; no UTM params on internal links (they reset attribution).
-export function analyticsTag(gaId: string | undefined, city?: City, district?: string, from?: 'bins_page' | 'dropoff_page'): string {
+// A map link's `data-open-map` value, when set (the /welcome/ pages give the language slug they
+// are shown in, which can change after load), is sent as `page_language`.
+export function analyticsTag(gaId: string | undefined, city?: City, district?: string, from?: 'bins_page' | 'dropoff_page' | 'welcome_page'): string {
   const id = gaId?.trim();
   if (!id) return '';
   const page = from ?? (city ? 'schedule_page' : 'live_page');
@@ -151,7 +173,7 @@ export function analyticsTag(gaId: string | undefined, city?: City, district?: s
     from: page,
     transport_type: 'beacon',
   };
-  return `<script async src="https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${safeJson(id)});document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[data-open-map]');if(a)gtag('event','open_map',${safeJson(eventParams)});});</script>`;
+  return `<script async src="https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${safeJson(id)});document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[data-open-map]');if(a){var p=${safeJson(eventParams)};if(a.dataset.openMap)p.page_language=a.dataset.openMap;gtag('event','open_map',p);}});</script>`;
 }
 
 function renderDocument(
@@ -164,30 +186,25 @@ function renderDocument(
   ga = '',
 ): string {
   const head = `<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><link rel="canonical" href="${origin}${path}"><link rel="alternate" type="text/plain" href="/llms.txt" title="AI 網站指南"><style>body{font:1rem/1.7 system-ui,sans-serif;color:#17212b;background:#fff;max-width:76rem;margin:auto;padding:1.25rem}a{color:#0756a0}h1{line-height:1.3}nav ul{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;padding-left:1.25rem}.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}caption{text-align:left;font-weight:bold;padding:.75rem 0}th,td{border:1px solid #cbd5e1;padding:.4rem .6rem;text-align:left;vertical-align:top}th{background:#edf2f7}td:nth-child(4){white-space:nowrap}footer{margin-top:2rem}</style><script type="application/ld+json">${safeJson(jsonLd)}</script>${ga}</head>`;
-  return `<!doctype html><html lang="zh-TW">${head}<body><header><nav aria-label="麵包屑">${crumbs.map(crumb => `<a href="${crumb.path}">${escapeHtml(crumb.name)}</a>`).join(' › ')}</nav></header><main>${mainHtml}</main><footer><a href="/">互動垃圾車地圖</a> · <a href="/live/">各縣市即時動態</a> · <a href="/bins/">公共垃圾桶位置</a> · <a href="/llms.txt">AI 網站指南（llms.txt）</a> · <a href="https://mcp.garbage.yukai.dev/mcp">唯讀 MCP 伺服器</a></footer></body></html>`;
+  return `<!doctype html><html lang="zh-TW">${head}<body><header><nav aria-label="麵包屑">${crumbs.map(crumb => `<a href="${crumb.path}">${escapeHtml(crumb.name)}</a>`).join(' › ')}</nav></header><main>${mainHtml}</main><footer><a href="/">互動垃圾車地圖</a> · <a href="/welcome/">多語言指南（EN / ID / VI / TH / FIL / JA / KO）</a> · <a href="/live/">各縣市即時動態</a> · <a href="/bins/">公共垃圾桶位置</a> · <a href="/llms.txt">AI 網站指南（llms.txt）</a> · <a href="https://mcp.garbage.yukai.dev/mcp">唯讀 MCP 伺服器</a> · <a href="${PRIVACY_PATH}">隱私權政策</a></footer></body></html>`;
 }
 
-function cityStatusSection(cityId: City, city: string, coverage: WeekdayCoverage): string {
-  const scheduleText = describeWeekdayCoverage(city, coverage, city.endsWith('縣'));
-  const scheduleHtml = scheduleText
-    ? `<p><strong>清運星期與休息日：</strong>${escapeHtml(scheduleText)}開啟互動地圖後，今日停收的站點會自動以灰階顯示，方便確認今天有沒有垃圾車。</p>`
-    : '';
+function cityStatusSection(cityId: City, city: string): string {
+  // Weekdays and rest days are in the "今天有垃圾車嗎" section near the top of the page
   if (isLiveCity(cityId)) {
-    return `<section aria-label="即時動態與清運休息日"><h2>${escapeHtml(city)}垃圾車即時動態與清運休息日</h2><p>互動地圖會顯示${escapeHtml(city)}政府公開的<a href="${LIVE_SOURCES[cityId].dataset}">垃圾車即時 GPS 位置</a>（每 30 秒更新，僅顯示 10 分鐘內回報的車輛；未回報路線則以「班表預估」標示）。更多縣市支援情形請見<a href="/live/">各縣市垃圾車即時動態說明</a>。</p>${scheduleHtml}</section>`;
+    return `<section aria-label="即時動態"><h2>${escapeHtml(city)}垃圾車即時動態</h2><p>互動地圖會顯示${escapeHtml(city)}政府公開的<a href="${LIVE_SOURCES[cityId].dataset}">垃圾車即時 GPS 位置</a>（每 30 秒更新，僅顯示 10 分鐘內回報的車輛；未回報路線則以「班表預估」標示）。更多縣市支援情形請見<a href="/live/">各縣市垃圾車即時動態說明</a>。</p></section>`;
   }
   if (cityId === 'taipei') {
-    return `<section aria-label="即時動態說明與清運休息日"><h2>${escapeHtml(city)}有垃圾車即時動態嗎？</h2><p>${escapeHtml(city)}目前未公開可供查詢的垃圾車即時 GPS 位置，因此互動地圖上的車輛是依公開時刻表推算的「班表預估」位置，而非即時 GPS；實際到站時間請以現場清運為準。想了解哪些縣市支援即時 GPS，請見<a href="/live/">各縣市垃圾車即時動態說明</a>。</p>${scheduleHtml}</section>`;
+    return `<section aria-label="即時動態說明"><h2>${escapeHtml(city)}有垃圾車即時動態嗎？</h2><p>${escapeHtml(city)}目前未公開可供查詢的垃圾車即時 GPS 位置，因此互動地圖上的車輛是依公開時刻表推算的「班表預估」位置，而非即時 GPS；實際到站時間請以現場清運為準。想了解哪些縣市支援即時 GPS，請見<a href="/live/">各縣市垃圾車即時動態說明</a>。</p></section>`;
   }
-  return `<section aria-label="清運休息日與地圖車輛位置說明"><h2>${escapeHtml(city)}清運星期與地圖車輛位置說明</h2><p>${escapeHtml(city)}目前在本站尚未提供垃圾車即時 GPS 位置，互動地圖上的車輛是依公開時刻表推算的「班表預估」位置，並非即時 GPS；實際到站時間請以現場清運為準。詳見<a href="/live/">各縣市垃圾車即時動態說明</a>。</p>${scheduleHtml}</section>`;
+  return `<section aria-label="地圖車輛位置說明"><h2>${escapeHtml(city)}地圖車輛位置說明</h2><p>${escapeHtml(city)}目前在本站尚未提供垃圾車即時 GPS 位置，互動地圖上的車輛是依公開時刻表推算的「班表預估」位置，並非即時 GPS；實際到站時間請以現場清運為準。詳見<a href="/live/">各縣市垃圾車即時動態說明</a>。</p></section>`;
 }
 
-function districtStatusNote(cityId: City, city: string, place: string, coverage: WeekdayCoverage): string {
-  const scheduleText = describeWeekdayCoverage(place, coverage, city.endsWith('縣'));
-  const scheduleHtml = scheduleText ? `<p><strong>清運星期與休息日：</strong>${escapeHtml(scheduleText)}</p>` : '';
+function districtStatusNote(cityId: City, city: string): string {
   const liveHtml = isLiveCity(cityId)
     ? `<p>互動地圖支援${escapeHtml(city)}官方即時 GPS 追蹤（未回報路線以「班表預估」標示），詳見<a href="/live/">各縣市即時動態說明</a>。</p>`
     : `<p>${escapeHtml(city)}目前在本站未提供即時 GPS，互動地圖上的車輛位置為「班表預估」，詳見<a href="/live/">各縣市即時動態說明</a>。</p>`;
-  return `${scheduleHtml}${liveHtml}`;
+  return liveHtml;
 }
 
 export function renderSchedulePage(
@@ -196,10 +213,11 @@ export function renderSchedulePage(
   body: string,
   meta?: { title: string; description: string; heading?: string },
   gaId: string | undefined = process.env.VITE_GA_ID,
+  lead = '',
 ): string {
   const adapter = cityRegistry.getAdapter(cityId);
   const city = adapter.displayName;
-  const place = district ? `${city}${district}` : city;
+  const place = district && district !== city ? `${city}${district}` : city;
   const path = `/${cityId}/${district ? `${districtSlugs[cityId][district]}/` : ''}`;
   const title = meta?.title ?? `${district || city}垃圾車時間表｜${city}垃圾車與資源回收車停靠點`;
   const description = meta?.description ?? `查詢${place}垃圾車與資源回收車停靠點、路線、里別、抵達時間及來源提供的清運星期。免 JavaScript 瀏覽時間表，也可開啟互動地圖搜尋附近站點。`;
@@ -228,7 +246,7 @@ export function renderSchedulePage(
   const mapLinkLabel = isLiveCity(cityId)
     ? (district ? `開啟互動地圖查看${district}站點與即時 GPS 位置` : `開啟互動地圖查看${city}垃圾車即時動態與 GPS 位置`)
     : `開啟互動地圖搜尋${mapTarget}（依班表預估車輛位置）`;
-  const mainHtml = `<h1>${escapeHtml(heading)}</h1><p>${escapeHtml(description)}</p><p><a href="${origin}/?q=${encodeURIComponent(mapTarget)}" data-open-map>${escapeHtml(mapLinkLabel)}</a></p><p>頁面建置日期：<time datetime="${buildDate}">${buildDate}</time>（非資料更新日期）。時間為台灣時間，依政府開放資料整理；實際清運請以當地清潔隊公告為準。來源未提供星期不代表每日清運。</p>${body}`;
+  const mainHtml = `<h1>${escapeHtml(heading)}</h1><p>${escapeHtml(description)}</p><p><a href="${origin}/?q=${encodeURIComponent(mapTarget)}" data-open-map>${escapeHtml(mapLinkLabel)}</a></p>${lead}<p>頁面建置日期：<time datetime="${buildDate}">${buildDate}</time>（非資料更新日期）。時間為台灣時間，依政府開放資料整理；實際清運請以當地清潔隊公告為準。來源未提供星期不代表每日清運。</p>${body}`;
   return renderDocument(path, title, description, crumbs, jsonLd, mainHtml, ga);
 }
 
@@ -597,8 +615,28 @@ export function renderWelcomeBody(html: string, locale: WelcomeLocale): string {
   return html.replace(root, () => `<div id="root">${app}</div>`);
 }
 
-export function localizeWelcome(html: string, locale: WelcomeLocale): string {
-  const { title, description, siteName } = COPY[locale].meta;
+/** The static pages' GA tag (from: welcome_page), at the end of the built welcome page's <head>. */
+export function addWelcomeAnalytics(html: string, gaId: string | undefined = process.env.VITE_GA_ID): string {
+  if (!html.includes('</head>')) throw new Error('welcome/index.html is missing </head>');
+  return html.replace('</head>', () => `${analyticsTag(gaId, undefined, undefined, 'welcome_page')}</head>`);
+}
+
+/**
+ * Every /welcome/ page: one per locale, then /welcome/ itself (x-default: the zh-TW page; the
+ * browser switches to the visitor's language after loading). All carry the GA tag.
+ */
+export async function welcomePages(template: string, gaId: string | undefined = process.env.VITE_GA_ID): Promise<{ path: string; html: string }[]> {
+  const tagged = addWelcomeAnalytics(template, gaId);
+  const pages = [];
+  for (const locale of SUPPORTED_LOCALES) pages.push({ path: localePath(locale), html: await localizeWelcome(tagged, locale) });
+  pages.push({ path: WELCOME_BASE_PATH, html: renderWelcomeBody(tagged, 'zh-TW') });
+  return pages;
+}
+
+export async function localizeWelcome(html: string, locale: WelcomeLocale): Promise<string> {
+  await Promise.all([loadWelcomeCopy(locale), loadMessages(locale)]);
+  const { title, description, siteName } = getLoadedWelcomeCopy(locale).meta;
+  const htmlLang = LOCALE_HREFLANG[locale];
   const url = `${origin}${localePath(locale)}`;
   const meta = (attr: string, value: string) =>
     (out: string) => {
@@ -607,7 +645,7 @@ export function localizeWelcome(html: string, locale: WelcomeLocale): string {
       return out.replace(pattern, `$1${escapeHtml(value)}$2`);
     };
   const steps = [
-    (out: string) => out.replace(/<html lang="[^"]*">/, `<html lang="${locale}">`),
+    (out: string) => out.replace(/<html lang="[^"]*">/, `<html lang="${htmlLang}">`),
     (out: string) => out.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`),
     (out: string) => out.replace(/<link rel="canonical" href="[^"]*"/, `<link rel="canonical" href="${url}"`),
     meta('name="description"', description),
@@ -632,27 +670,90 @@ export function localizeWelcome(html: string, locale: WelcomeLocale): string {
       name: title,
       url,
       description,
-      inLanguage: locale,
+      inLanguage: htmlLang,
       isPartOf: { '@id': `${origin}/#website` },
     })}</script>`),
   ];
   return renderWelcomeBody(steps.reduce((out, step) => step(out), html), locale);
 }
 
+// Where each city publishes its collection schedule, for "see the official source" where our
+// data can't answer (e.g. Kaohsiung doesn't separate recycling). A city without an entry gets
+// "當地清潔隊公告" instead of a link.
+export const SCHEDULE_SOURCES: Partial<Record<City, SourceLink>> = {
+  // The EPB's recycling page ("每周1.2.4.5.6交由清潔隊回收車"); the route dataset has no weekdays
+  taipei: { name: '臺北市環保局資源回收說明', url: 'https://dep-recycle.gov.taipei/page/recycle/index.aspx?page=51' },
+  'new-taipei': { name: '新北市垃圾車路線', url: 'https://data.gov.tw/dataset/125664' },
+  keelung: { name: '基隆市垃圾清運查詢', url: 'https://green-cycle.klcg.gov.tw/' },
+  taoyuan: { name: '桃園市垃圾車路線查詢', url: 'https://route.tyoem.gov.tw/' },
+  hsinchu: { name: '新竹市垃圾清運路線總表', url: 'https://data.gov.tw/dataset/67582' },
+  taichung: { name: '臺中市定時定點垃圾收運地點', url: 'https://data.gov.tw/dataset/84004' },
+  tainan: { name: '臺南市垃圾清運點資料', url: 'https://data.tainan.gov.tw/DataSet/Detail/57aaa860-bb03-43c2-a797-73971d6cc73d' },
+  kaohsiung: { name: '高雄市垃圾車到點時間預估', url: 'https://data.gov.tw/dataset/117726' },
+  yilan: { name: '宜蘭垃圾車APP清運點', url: 'https://data.gov.tw/dataset/128901' },
+  ...Object.fromEntries(Object.keys(HWMS_COUNTIES).map(city => [city, { name: '全國垃圾車清運路線查詢網', url: HWMS_ROUTE_URL }])),
+};
+
+/** The "今天有垃圾車嗎" and "資源回收車時間" sections for a city or district page. */
+export function scheduleLead(
+  adapter: { cityId: string; displayName: string; citywideSchedule: boolean },
+  place: string,
+  stops: UnifiedTrashCollectionPoint[],
+  districtUnit?: '區' | '鄉鎮市',
+): string {
+  const options = { citywideRule: adapter.citywideSchedule, districtUnit };
+  // Per location (visits to the same address merged), matching the section's table
+  const summary = describeWeekdayCoverage(place, summarizeWeekdayCoverage(toPlaces(stops)), adapter.displayName.endsWith('縣'));
+  const coverage = adapter.cityId in HWMS_COUNTIES
+    ? `<p>僅列出可定位的站點，地圖位置可能有誤差。完整班表請查閱<a href="${HWMS_ROUTE_URL}">環境部全國垃圾車清運路線查詢網</a>。</p>`
+    : '';
+  return coverage + renderTodaySection(place, adapter.displayName, stops, summary, options)
+    + renderRecyclingSection(place, adapter.displayName, stops, options, SCHEDULE_SOURCES[adapter.cityId as City]);
+}
+
+export interface SitemapEntry { path: string; lastmod: string }
+
+export function sitemapXml(entries: SitemapEntry[]): string {
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.map(({ path, lastmod }) => `<url><loc>${origin}${path}</loc><lastmod>${lastmod}</lastmod></url>`).join('\n')}\n</urlset>\n`;
+}
+
+/** Per-source data dates (YYYY-MM-DD, UTC) from public/data-meta.json, written by dump-data. */
+export async function loadDataDates(file = 'public/data-meta.json'): Promise<Record<string, string>> {
+  const meta = Bun.file(file);
+  if (!await meta.exists()) return {};
+  const dates: Record<string, string> = {};
+  for (const [source, entry] of Object.entries(await meta.json() as Record<string, { updatedAt?: string }>)) {
+    if (entry?.updatedAt && !Number.isNaN(Date.parse(entry.updatedAt))) dates[source] = new Date(entry.updatedAt).toISOString().slice(0, 10);
+  }
+  return dates;
+}
+
+/**
+ * A page's <lastmod>: the latest of `PAGES_UPDATED` and its sources' data dates. A source
+ * without a recorded date (no data-meta.json) falls back to the build date, as before.
+ */
+export function pageLastmod(dataDates: Record<string, string>, sources: string[], pagesUpdated = PAGES_UPDATED): string {
+  return [pagesUpdated, ...sources.map(source => dataDates[source] ?? buildDate)].reduce((a, b) => (b > a ? b : a));
+}
+
 export async function prerender(): Promise<void> {
   if (!await Bun.file('dist/index.html').exists()) throw new Error('Run vite build before prerendering.');
-  const urls = ['/', '/welcome/'];
+  const dataDates = await loadDataDates();
+  const lastmod = (...sources: string[]) => pageLastmod(dataDates, sources);
+  const urls: SitemapEntry[] = [{ path: '/', lastmod: lastmod() }, { path: '/welcome/', lastmod: lastmod() }];
   let prerenderedPages = 0;
   let totalBytes = 0;
-  const writePage = async (path: string, html: string) => {
+  // `sources`: the data-meta.json keys whose data the page shows
+  const writePage = async (path: string, html: string, date = lastmod()) => {
     totalBytes += await Bun.write(`dist${path}index.html`, html);
-    urls.push(path);
+    urls.push({ path, lastmod: date });
     prerenderedPages += 1;
   };
-  const welcome = await Bun.file('dist/welcome/index.html').text();
-  for (const locale of SUPPORTED_LOCALES) await writePage(localePath(locale), localizeWelcome(welcome, locale));
-  // /welcome/ itself (x-default): the zh-TW page; the browser switches to the visitor's language after loading
-  await Bun.write('dist/welcome/index.html', renderWelcomeBody(welcome, 'zh-TW'));
+  for (const { path, html } of await welcomePages(await Bun.file('dist/welcome/index.html').text())) {
+    // /welcome/ is already in the sitemap
+    if (path === WELCOME_BASE_PATH) await Bun.write(`dist${path}index.html`, html);
+    else await writePage(path, html);
+  }
   const binsByCity = await loadBins();
   const dropoffSites = await loadDropoff();
   // Taipei schedule pages point to the drop-off sites (the answer on Wed/Sun, when trucks don't run)
@@ -672,6 +773,7 @@ export async function prerender(): Promise<void> {
     return inDistrict.length ? `<p>出門在外找垃圾桶？查看<a href="/bins/${cityId}/${districtSlugs[cityId][district]}/">${escapeHtml(district)}垃圾桶位置（${binCountLabel(inDistrict)}）</a>。</p>` : '';
   };
   const citySummaries: CityLiveSummary[] = [];
+  const renderedCities: City[] = [];
   for (const adapter of cityRegistry.getAllAdapters()) {
     const cityId = adapter.cityId as City;
     const slugs = districtSlugs[cityId];
@@ -701,10 +803,14 @@ export async function prerender(): Promise<void> {
       districts.get(stop.district)!.push(stop);
     }
     const entries = [...districts.entries()].sort(([a], [b]) => collator.compare(a, b));
+    // Taipei's pages also list its drop-off sites and bin counts
+    const cityLastmod = lastmod(cityId, ...(cityId === 'taipei' ? ['taipei-dropoff', 'taipei-bins'] : []));
+    renderedCities.push(cityId);
     for (const [district, points] of entries) {
-      const districtCoverage = summarizeWeekdayCoverage(points);
+      const place = district === adapter.displayName ? district : `${adapter.displayName}${district}`;
       await writePage(`/${cityId}/${slugs[district]}/`, renderSchedulePage(cityId, district,
-        `${districtStatusNote(cityId, adapter.displayName, `${adapter.displayName}${district}`, districtCoverage)}${dropoffNote(cityId, district)}${binsNote(cityId, district)}<p>共 ${points.length} 筆停靠時段；同站不同路線或時間分列，重複星期與清運類型合併顯示。</p>${table(points, `${adapter.displayName}${district}停靠點時間表`)}`));
+        `${districtStatusNote(cityId, adapter.displayName)}${dropoffNote(cityId, district)}${binsNote(cityId, district)}<p>共 ${points.length} 筆停靠時段；同站不同路線或時間分列，重複星期與清運類型合併顯示。</p>${table(points, `${place}停靠點時間表`)}`,
+        undefined, undefined, scheduleLead(adapter, place, points)), cityLastmod);
     }
     const links = entries.map(([district, points]) => `<li><a href="/${cityId}/${slugs[district]}/">${escapeHtml(district)}垃圾車時間表</a>（${points.length} 筆）</li>`).join('');
     // City indexes preview one actual stop per district; the complete tables live
@@ -712,8 +818,9 @@ export async function prerender(): Promise<void> {
     const preview = entries.map(([district, points]) => ({ ...points[0], location: `${district}：${points[0].location}` }));
     const unit = adapter.displayName.endsWith('縣') ? '鄉鎮市' : '行政區';
     await writePage(`/${cityId}/`, renderSchedulePage(cityId, undefined,
-      `${cityStatusSection(cityId, adapter.displayName, cityCoverage)}${dropoffNote(cityId)}${binsNote(cityId)}<p>收錄 ${entries.length} 個${unit}、${stops.length} 筆停靠時段。以下僅列出來源有資料的${unit}。</p><nav aria-label="${unit}時間表"><ul>${links}</ul></nav>${table(preview, `各${unit}停靠點預覽（每${unit === '鄉鎮市' ? '鄉鎮市' : '區'}一筆，完整時間表請點選${unit}）`)}`,
-      cityMeta(cityId, adapter.displayName, entries.map(([district, points]) => [district, points.length]), cityCoverage)));
+      `${cityStatusSection(cityId, adapter.displayName)}${dropoffNote(cityId)}${binsNote(cityId)}<p>收錄 ${entries.length} 個${unit}、${stops.length} 筆停靠時段。以下僅列出來源有資料的${unit}。</p><nav aria-label="${unit}時間表"><ul>${links}</ul></nav>${table(preview, `各${unit}停靠點預覽（每${unit === '鄉鎮市' ? '鄉鎮市' : '區'}一筆，完整時間表請點選${unit}）`)}`,
+      cityMeta(cityId, adapter.displayName, entries.map(([district, points]) => [district, points.length]), cityCoverage),
+      undefined, scheduleLead(adapter, adapter.displayName, stops, unit === '鄉鎮市' ? '鄉鎮市' : '區')), cityLastmod);
     citySummaries.push({
       cityId,
       displayName: adapter.displayName,
@@ -723,7 +830,7 @@ export async function prerender(): Promise<void> {
     });
     console.log(`${cityId}: ${entries.length} districts, ${stops.length} aggregated visits`);
   }
-  await writePage('/live/', renderLivePage(citySummaries));
+  await writePage('/live/', renderLivePage(citySummaries), lastmod(...renderedCities));
   const binSummaries: { cityId: City; streetCount: number; venueCount: number }[] = [];
   for (const [cityId, bins] of binsByCity) {
     const slugs = districtSlugs[cityId];
@@ -732,18 +839,19 @@ export async function prerender(): Promise<void> {
       if (!Object.hasOwn(slugs, bin.district)) throw new Error(`Missing ${cityId} slug for bin district ${bin.district}`);
       districts.set(bin.district, [...(districts.get(bin.district) ?? []), bin]);
     }
-    for (const [district, list] of districts) await writePage(`/bins/${cityId}/${slugs[district]}/`, renderBinsDistrictPage(cityId, district, list));
-    await writePage(`/bins/${cityId}/`, renderBinsCityPage(cityId, bins));
+    for (const [district, list] of districts) await writePage(`/bins/${cityId}/${slugs[district]}/`, renderBinsDistrictPage(cityId, district, list), lastmod(`${cityId}-bins`));
+    await writePage(`/bins/${cityId}/`, renderBinsCityPage(cityId, bins), lastmod(`${cityId}-bins`));
     const streetCount = bins.filter(bin => bin.kind === 'street').length;
     binSummaries.push({ cityId, streetCount, venueCount: bins.length - streetCount });
     console.log(`bins ${cityId}: ${districts.size} districts, ${bins.length} bins and venues`);
   }
-  await writePage('/bins/', renderBinsHubPage(binSummaries));
+  await writePage('/bins/', renderBinsHubPage(binSummaries), lastmod(...binSummaries.map(({ cityId }) => `${cityId}-bins`)));
   if (dropoffSites?.length) {
-    await writePage('/dropoff/taipei/', renderDropoffCityPage('taipei', dropoffSites));
+    await writePage('/dropoff/taipei/', renderDropoffCityPage('taipei', dropoffSites), lastmod('taipei-dropoff'));
     console.log(`dropoff taipei: ${dropoffSites.length} sites`);
   }
-  await Bun.write('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(path => `<url><loc>${origin}${path}</loc><lastmod>${buildDate}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+  await writePage(PRIVACY_PATH, renderPrivacyPage(), PRIVACY_UPDATED);
+  await Bun.write('dist/sitemap.xml', sitemapXml(urls));
   console.log(`Prerendered ${prerenderedPages} pages (${(totalBytes / 1024 / 1024).toFixed(2)} MiB HTML); sitemap contains ${urls.length} URLs.`);
 }
 

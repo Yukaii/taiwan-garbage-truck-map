@@ -5,10 +5,11 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "bun test",
-    "build": "esbuild handler.ts live.ts --bundle --platform=node --target=node22 --format=esm --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\" --outdir=dist"
+    "build": "esbuild handler.ts live.ts --bundle --platform=node --target=node22 --format=esm --alias:@vercel/functions=./node_modules/@vercel/functions/wait-until.js --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\" --outdir=dist"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.4.0",
+    "@vercel/functions": "^3.12.2",
     "mcp-handler": "^2.5.0",
     "zod": "^4.6.7"
   },

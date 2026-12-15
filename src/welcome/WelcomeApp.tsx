@@ -1,21 +1,27 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   CalendarDays,
   Check,
+  ChevronDown,
   ChevronRight,
   ExternalLink,
   Heart,
+  Languages,
   Map as MapIcon,
   Moon,
   Music,
   Sun,
   Trash2,
 } from 'lucide-react';
+import { hasLoadedMessages, loadMessages } from '../i18n';
 import {
   buildUrlWithLocale,
-  COPY,
   detectInitialLocale,
+  getLoadedWelcomeCopy,
+  hasLoadedWelcomeCopy,
+  loadWelcomeCopy,
+  LOCALE_HREFLANG,
   LOCALE_LABELS,
   LOCALE_OG,
   LOCALE_SLUGS,
@@ -27,6 +33,7 @@ import {
   type Locale,
 } from './i18n';
 import { readThemePreference, systemPrefersDark, writeThemePreference } from '../utils/theme';
+import { privacyPath } from '../i18n/locales';
 import { HeroScene } from './HeroScene';
 import { ProductShowcase } from './ProductShowcase';
 
@@ -118,6 +125,31 @@ function getInitialTheme(): { dark: boolean; manual: boolean } {
   return { dark: preference === 'dark', manual: true };
 }
 
+function writeSavedLocale(next: Locale): void {
+  try {
+    localStorage.setItem('locale', next);
+  } catch {
+    // Private mode: the choice lasts for this visit only
+  }
+}
+
+function applyLocale(
+  next: Locale,
+  reqRef: { current: number },
+  setLocale: (value: Locale) => void,
+): void {
+  const id = ++reqRef.current;
+  if (hasLoadedWelcomeCopy(next) && hasLoadedMessages(next)) {
+    setLocale(next);
+    return;
+  }
+  Promise.all([loadWelcomeCopy(next), loadMessages(next)])
+    .then(() => {
+      if (reqRef.current === id) setLocale(next);
+    })
+    .catch(error => console.warn(`Failed to load welcome locale ${next}:`, error));
+}
+
 /**
  * The page is rendered to HTML at build time (scripts/prerender.ts) and hydrated in the browser, so
  * the first render must not read browser-only state: it uses the page's own language (the
@@ -131,15 +163,16 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
   );
   const [themeState, setThemeState] = useState<{ dark: boolean; manual: boolean } | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const localeReqRef = useRef(0);
 
   useEffect(() => {
     setThemeState(getInitialTheme());
     setReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     // /welcome/ (no language in the path) follows ?lang= or the browser once it's running
-    setLocale(currentLocale());
+    applyLocale(currentLocale(), localeReqRef, setLocale);
   }, []);
 
-  const copy = COPY[locale];
+  const copy = getLoadedWelcomeCopy(locale);
   // Open the map in the language this page is shown in
   const mapHref = locale === 'zh-TW' ? '/' : `/?lang=${LOCALE_SLUGS[locale]}`;
   // The map at Taipei Main Station with the (off by default) street-bin layer switched on
@@ -155,7 +188,7 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
   // Sync <html lang>, title, description, canonical and social meta whenever locale changes.
   // The prerendered /welcome/<slug>/ pages already ship these; this keeps client-side switches honest.
   useEffect(() => {
-    document.documentElement.lang = locale;
+    document.documentElement.lang = LOCALE_HREFLANG[locale];
     document.title = copy.meta.title;
     setMeta('meta[name="description"]', copy.meta.description);
     setMeta('meta[property="og:title"]', copy.meta.title);
@@ -170,7 +203,7 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
 
   // Keep locale in sync on browser back/forward navigation
   useEffect(() => {
-    const onPopState = () => setLocale(currentLocale());
+    const onPopState = () => applyLocale(currentLocale(), localeReqRef, setLocale);
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
@@ -217,13 +250,9 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
   }, []);
 
   const handleSelectLocale = (next: Locale) => {
-    setLocale(next);
+    applyLocale(next, localeReqRef, setLocale);
     // A choice made here is the visitor's choice for the map too (same key the app reads)
-    try {
-      localStorage.setItem('locale', next);
-    } catch {
-      // Private mode: the choice lasts for this visit only
-    }
+    writeSavedLocale(next);
     const nextUrl = buildUrlWithLocale(window.location.href, next);
     if (nextUrl !== window.location.href) {
       window.history.pushState(null, '', nextUrl);
@@ -250,6 +279,7 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:flex-nowrap sm:gap-4 sm:px-6">
           <a
             href={mapHref}
+            data-open-map={LOCALE_SLUGS[locale]}
             className="inline-flex items-center gap-2 rounded-xl py-1 text-base font-black tracking-tight text-[var(--w-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500"
           >
             <BrandTruckIcon />
@@ -258,29 +288,28 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
 
           <div className="flex flex-wrap items-center gap-2">
             {/* Language switcher */}
-            <nav aria-label={copy.nav.langLabel}>
-              <div className="inline-flex items-center rounded-full border border-[var(--w-border)] bg-[var(--w-surface)] p-0.5">
-                {SUPPORTED_LOCALES.map((code) => {
-                  const active = locale === code;
-                  return (
-                    <button
-                      key={code}
-                      type="button"
-                      lang={code}
-                      aria-pressed={active}
-                      onClick={() => handleSelectLocale(code)}
-                      className={`cursor-pointer rounded-full px-2.5 py-1 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-500 ${
-                        active
-                          ? 'bg-amber-400 text-stone-950'
-                          : 'text-[var(--w-ink-muted)] hover:text-[var(--w-ink)]'
-                      }`}
-                    >
-                      {LOCALE_LABELS[code].short}
-                    </button>
-                  );
-                })}
-              </div>
-            </nav>
+            <div className="relative inline-flex items-center">
+              <Languages
+                className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[var(--w-ink-muted)]"
+                aria-hidden="true"
+              />
+              <select
+                aria-label={copy.nav.langLabel}
+                value={locale}
+                onChange={(event) => handleSelectLocale(event.target.value as Locale)}
+                className="h-8 cursor-pointer appearance-none rounded-full border border-[var(--w-border)] bg-[var(--w-surface)] pr-7 pl-7.5 text-xs font-bold text-[var(--w-ink)] transition-colors hover:bg-[var(--w-surface-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500"
+              >
+                {SUPPORTED_LOCALES.map((code) => (
+                  <option key={code} value={code} lang={LOCALE_HREFLANG[code]}>
+                    {LOCALE_LABELS[code].native}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-[var(--w-ink-muted)]"
+                aria-hidden="true"
+              />
+            </div>
 
             {/* Theme toggle */}
             <button
@@ -297,6 +326,7 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
             {/* Quick open map button */}
             <a
               href={mapHref}
+              data-open-map={LOCALE_SLUGS[locale]}
               className="hidden items-center gap-1.5 rounded-full bg-stone-900 px-3.5 py-1.5 text-xs font-extrabold text-amber-300 transition-colors hover:bg-stone-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500 dark:bg-amber-400 dark:text-stone-950 dark:hover:bg-amber-300 sm:inline-flex"
             >
               <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -330,6 +360,7 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
               <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                 <a
                   href={mapHref}
+                  data-open-map={LOCALE_SLUGS[locale]}
                   className="zine-button-primary inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-black sm:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500"
                 >
                   <MapIcon className="h-5 w-5" aria-hidden="true" />
@@ -379,6 +410,7 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
               </div>
               <a
                 href={mapHref}
+                data-open-map={LOCALE_SLUGS[locale]}
                 className="inline-flex shrink-0 items-center gap-1.5 text-sm font-extrabold text-teal-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500 dark:text-teal-300"
               >
                 <span>{copy.cities.mapCta}</span>
@@ -474,6 +506,7 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
                 <div className="mt-4 flex flex-wrap gap-2.5">
                   <a
                     href={binsMapHref}
+                    data-open-map={LOCALE_SLUGS[locale]}
                     className="inline-flex items-center gap-2 rounded-full bg-violet-600 px-4 py-2 text-sm font-extrabold text-white no-underline shadow-md transition-colors hover:bg-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500"
                   >
                     <MapIcon className="h-4 w-4" aria-hidden="true" />
@@ -555,6 +588,7 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
               <div className="mt-7 flex justify-center">
                 <a
                   href={mapHref}
+                  data-open-map={LOCALE_SLUGS[locale]}
                   className="zine-button-primary inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-base font-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
                 >
                   <MapIcon className="h-5 w-5" aria-hidden="true" />
@@ -578,6 +612,7 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
             <nav aria-label={copy.footer.navLabel} className="flex flex-wrap items-center gap-x-5 gap-y-2 font-semibold">
               <a
                 href={mapHref}
+                data-open-map={LOCALE_SLUGS[locale]}
                 className="hover:text-[var(--w-ink)] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500"
               >
                 {copy.footer.openMap}
@@ -604,8 +639,42 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
               >
                 {copy.footer.github}
               </a>
+              <a
+                href={privacyPath(locale)}
+                className="hover:text-[var(--w-ink)] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500"
+              >
+                {copy.footer.privacy}
+              </a>
             </nav>
           </div>
+
+          {/* Crawlable language links so search engines and no-JS visitors can reach every localized /welcome/<slug>/ page */}
+          <nav aria-label={copy.nav.langLabel} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-[var(--w-border)] pt-4 text-xs">
+            {SUPPORTED_LOCALES.map((code) => {
+              const active = locale === code;
+              return (
+                <a
+                  key={code}
+                  href={localePath(code)}
+                  hrefLang={LOCALE_HREFLANG[code]}
+                  lang={LOCALE_HREFLANG[code]}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={(event) => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+                    event.preventDefault();
+                    handleSelectLocale(code);
+                  }}
+                  className={
+                    active
+                      ? 'font-extrabold text-[var(--w-ink)] underline decoration-amber-400 decoration-2 underline-offset-4'
+                      : 'font-medium text-[var(--w-ink-muted)] hover:text-[var(--w-ink)] hover:underline underline-offset-4'
+                  }
+                >
+                  {LOCALE_LABELS[code].native}
+                </a>
+              );
+            })}
+          </nav>
 
           <p className="text-xs leading-relaxed opacity-85">{copy.footer.disclaimer}</p>
         </div>

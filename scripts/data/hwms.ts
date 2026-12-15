@@ -8,6 +8,7 @@
  */
 
 import type { HwmsCityId, HwmsTrashCollectionPoint } from '../../src/types';
+import { TAIWAN_BOUNDS } from './validate';
 
 export const HWMS_ROUTE_URL = 'https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE';
 export const HWMS_DETAIL_BASE = 'https://hwms.moenv.gov.tw';
@@ -32,7 +33,7 @@ export const HWMS_COUNTIES = {
 export type HwmsCity = keyof typeof HWMS_COUNTIES;
 
 /**
- * The township a stop is in. Chiayi City has no townships and HWMS files every route under
+ * The township a stop is in. HWMS omits Chiayi City’s districts and files every route under
  * 「嘉義市環保局」: those stops get no district in the geocoding query and the city's name as district.
  */
 export function hwmsDistrict(countyName: string, district: string): { query: string; display: string } {
@@ -68,8 +69,6 @@ const WEEKDAY_MAP: Record<string, string> = {
   六: '6',
   日: '7',
 };
-
-const TAIWAN_BOUNDS = { south: 21.8, north: 25.4, west: 119.9, east: 122.1 };
 
 export function decodeHtml(input: string): string {
   return input
@@ -124,7 +123,7 @@ export function extractEmbeddedCoords(rawLocation: string): {
   latitude?: number;
   longitude?: number;
 } {
-  const match = rawLocation.match(/(2\d\.\d{4,})\s*,\s*(12\d\.\d{4,})/);
+  const match = rawLocation.match(/(2\d\.\d{4,})\s*,\s*(1[12]\d\.\d{4,})/);
   if (!match) return { location: rawLocation.trim() };
 
   const latitude = Number.parseFloat(match[1]!);

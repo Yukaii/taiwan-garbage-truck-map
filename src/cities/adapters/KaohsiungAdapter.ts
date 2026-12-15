@@ -51,6 +51,7 @@ export class KaohsiungAdapter extends CityDataAdapter<KaohsiungTrashCollectionPo
   readonly displayName = '高雄市';
   readonly dataUrl = '/kaohsiung-trash-collection-points.json';
   readonly dataType = 'static' as const;
+  override readonly citywideSchedule = true;
 
   // Kaohsiung city boundaries (from Taiwan.TopoJSON counties.json, 高雄市), with the south
   // edge moved to 22.46 so 林園's coastal stops (down to 22.477) load on the map.

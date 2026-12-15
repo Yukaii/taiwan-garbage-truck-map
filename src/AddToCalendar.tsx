@@ -9,7 +9,7 @@ import {
   ICS_ALARM_MINUTES,
   scheduleByType,
 } from './utils/calendar';
-import { track } from './utils/analytics';
+import { track, untrackedLink } from './utils/analytics';
 import { Tooltip } from './Tooltip';
 
 const iconButtonClass =
@@ -80,7 +80,7 @@ export function AddToCalendarPanel({ point, locationText, routeText, onDownloade
           href={googleHref}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => track('add_to_calendar', { method: 'google', city: point.source })}
+          {...untrackedLink(() => track('add_to_calendar', { method: 'google', city: point.source }))}
           className={optionClass}
         >
           <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />

@@ -1,10 +1,17 @@
 import { expect, test } from 'bun:test';
+import { mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import {
   aggregateStops,
   analyticsTag,
   cityMeta,
   describeWeekdayCoverage,
   escapeHtml,
+  loadDataDates,
+  localizeWelcome,
+  welcomePages,
+  pageLastmod,
+  sitemapXml,
   formatSchedule,
   binCountLabel,
   binMapUrl,
@@ -14,6 +21,7 @@ import {
   renderDropoffCityPage,
   renderLivePage,
   renderSchedulePage,
+  scheduleLead,
 } from './prerender';
 import type { StreetBin } from '../src/utils/streetBins';
 import { MON_TUE_THU_FRI_SAT, summarizeWeekdayCoverage } from '../src/cities/schedule';
@@ -21,6 +29,8 @@ import type { UnifiedTrashCollectionPoint } from '../src/types';
 import { ALL_CITIES, cityRegistry } from '../src/cities/cityRegistry';
 import { isLiveCity } from '../src/live/feeds';
 import { parseDropoffSites } from '../src/utils/dropoff';
+import { LOCALE_HREFLANG, LOCALE_OG, localePath, loadWelcomeCopy, SUPPORTED_LOCALES } from '../src/welcome/i18n';
+import { loadMessages } from '../src/i18n';
 
 const stop: UnifiedTrashCollectionPoint = {
   id: 'taichung-same-id', city: '台中市', district: '大安區', village: '中庄里',
@@ -97,7 +107,7 @@ test('describeWeekdayCoverage formats uniform and mixed schedules from data', ()
     ...Array.from({ length: 19 }, () => ({ schedule: { garbage: [1, 2, 4, 5, 6] } })),
     { schedule: { garbage: [1, 2, 3, 4, 5, 6] } },
   ]);
-  expect(describeWeekdayCoverage('台中市', mixed)).toContain('週日停收，週三（僅 1 筆）多數路線停收');
+  expect(describeWeekdayCoverage('台中市', mixed)).toContain('週日停收，週三（僅 1 處）多數路線停收');
 
   expect(describeWeekdayCoverage('測試市', summarizeWeekdayCoverage([{}]))).toBe('');
 });
@@ -133,7 +143,7 @@ test('renderLivePage separates live GPS cities from timetable-estimate cities', 
   expect(html).toContain('https://data.gov.tw/dataset/83558');
   expect(html).toContain('週三、週日停收');
   expect(html).toContain('<script async src="https://www.googletagmanager.com/gtag/js?id=G-TEST1234"></script>');
-  expect(html).toContain(`gtag('event','open_map',{"from":"live_page","transport_type":"beacon"})`);
+  expect(html).toContain(`var p={"from":"live_page","transport_type":"beacon"};`);
 });
 
 test('static schedule pages omit GA tag when VITE_GA_ID is empty', () => {
@@ -152,12 +162,12 @@ test('static district and city pages include async GA tag and open_map click eve
   expect(districtHtml).toContain('<script async src="https://www.googletagmanager.com/gtag/js?id=G-TEST1234"></script>');
   expect(districtHtml).toContain(`gtag('config',"G-TEST1234")`);
   expect(districtHtml).toContain('data-open-map');
-  expect(districtHtml).toContain(`gtag('event','open_map',{"city":"taipei","district":"大安區","from":"schedule_page","transport_type":"beacon"})`);
+  expect(districtHtml).toContain(`var p={"city":"taipei","district":"大安區","from":"schedule_page","transport_type":"beacon"};`);
   expect(districtHtml).not.toContain('utm_');
 
   const cityHtml = renderSchedulePage('new-taipei', undefined, '<p>index</p>', undefined, 'G-TEST1234');
   expect(cityHtml).toContain('<script async src="https://www.googletagmanager.com/gtag/js?id=G-TEST1234"></script>');
-  expect(cityHtml).toContain(`gtag('event','open_map',{"city":"new-taipei","from":"schedule_page","transport_type":"beacon"})`);
+  expect(cityHtml).toContain(`var p={"city":"new-taipei","from":"schedule_page","transport_type":"beacon"};`);
   expect(cityHtml).not.toContain('"district"');
   expect(cityHtml).not.toContain('utm_');
 });
@@ -240,4 +250,100 @@ test('drop-off page lists sites with hours, links to the map with the layer on',
   expect(html).toContain('&amp;dropoff=1');
   expect(html).toContain('"@type":"FAQPage"');
   expect(html).toContain('週三、週日廚餘專用收受點（1 處）');
+});
+
+test('today and recycling sections sit under the map link and leave title and description alone', () => {
+  const adapter = cityRegistry.getAdapter('taichung');
+  const lead = scheduleLead(adapter, '台中市大安區', [stop, { ...stop, location: '中山南路二號', schedule: { recycling: [2] } }]);
+  const without = renderSchedulePage('taichung', '大安區', '<p>stops</p>', undefined, '');
+  const html = renderSchedulePage('taichung', '大安區', '<p>stops</p>', undefined, '', lead);
+  const head = (page: string) => page.slice(0, page.indexOf('</head>'));
+  expect(head(html)).toBe(head(without));
+  expect(html.indexOf('data-open-map>')).toBeLessThan(html.indexOf('<h2>台中市大安區今天有垃圾車嗎？</h2>'));
+  expect(html.indexOf('<h2>台中市大安區資源回收車時間</h2>')).toBeLessThan(html.indexOf('頁面建置日期'));
+  expect(html).toContain('只有部分地點收運（2 個停靠地點中 1 個）');
+  // Taichung's adapter is per-stop data, Taipei's is the citywide rule
+  expect(lead).not.toContain('全市規則');
+  expect(scheduleLead(cityRegistry.getAdapter('taipei'), '台北市', [{ ...stop, schedule: { garbage: MON_TUE_THU_FRI_SAT } }])).toContain('依全市規則推算');
+});
+
+test('sitemap lastmod follows each page\'s data, not the build date', async () => {
+  const dir = await mkdtemp(`${tmpdir()}/lastmod-`);
+  await Bun.write(`${dir}/data-meta.json`, JSON.stringify({
+    taichung: { updatedAt: '2026-11-12T11:16:58.000Z', checkedAt: '2026-12-09T16:26:43.237Z' },
+    taipei: { updatedAt: '2026-12-11T17:00:00.000Z' },
+    broken: { updatedAt: 'not a date' },
+  }));
+  const dates = await loadDataDates(`${dir}/data-meta.json`);
+  expect(dates).toEqual({ taichung: '2026-11-12', taipei: '2026-12-11' });
+  expect(await loadDataDates(`${dir}/missing.json`)).toEqual({});
+
+  // Unchanged data keeps the page template's date; newer data wins
+  expect(pageLastmod(dates, ['taichung'], '2026-12-10')).toBe('2026-12-10');
+  expect(pageLastmod(dates, ['taichung', 'taipei'], '2026-12-10')).toBe('2026-12-11');
+  expect(pageLastmod(dates, [], '2026-12-10')).toBe('2026-12-10');
+  // A source with no recorded date can't claim to be unchanged
+  expect(pageLastmod({}, ['yilan'], '2000-01-01')).toBe(new Date().toISOString().slice(0, 10));
+
+  expect(sitemapXml([{ path: '/taichung/', lastmod: '2026-11-12' }, { path: '/taipei/', lastmod: '2026-12-11' }]))
+    .toContain('<url><loc>https://garbage.yukai.dev/taichung/</loc><lastmod>2026-11-12</lastmod></url>\n<url><loc>https://garbage.yukai.dev/taipei/</loc><lastmod>2026-12-11</lastmod></url>');
+});
+
+test('prerendered /welcome/<slug>/ SEO pages carry full hreflang, OG locale, JSON-LD, and localized SSR body for all 8 locales', async () => {
+  const template = await Bun.file(new URL('../welcome/index.html', import.meta.url)).text();
+  for (const locale of SUPPORTED_LOCALES) {
+    const html = await localizeWelcome(template, locale);
+    const copy = await loadWelcomeCopy(locale);
+    const messages = await loadMessages(locale);
+    const htmlLang = LOCALE_HREFLANG[locale];
+    const url = `https://garbage.yukai.dev${localePath(locale)}`;
+
+    expect(html).toContain(`<html lang="${htmlLang}">`);
+    expect(html).toContain(`<title>${escapeHtml(copy.meta.title)}</title>`);
+    expect(html).toContain(`<link rel="canonical" href="${url}"`);
+    expect(html).toContain(`<meta property="og:locale" content="${LOCALE_OG[locale]}"`);
+    expect(html).toContain(`"inLanguage":"${htmlLang}"`);
+    // Every locale page advertises every hreflang alternate plus x-default
+    for (const alt of SUPPORTED_LOCALES) {
+      expect(html).toContain(`<link rel="alternate" hreflang="${LOCALE_HREFLANG[alt]}" href="https://garbage.yukai.dev${localePath(alt)}" />`);
+      if (alt === locale) {
+        expect(html).not.toContain(`<meta property="og:locale:alternate" content="${LOCALE_OG[alt]}" />`);
+      } else {
+        expect(html).toContain(`<meta property="og:locale:alternate" content="${LOCALE_OG[alt]}" />`);
+      }
+      // Crawlable footer language link
+      expect(html).toContain(`href="${localePath(alt)}"`);
+    }
+    expect(html).toContain('<link rel="alternate" hreflang="x-default" href="https://garbage.yukai.dev/welcome/" />');
+    // SSR body includes both the localized welcome copy and the localized ProductShowcase app demo
+    expect(html).toContain(escapeHtml(copy.hero.ctaPrimary));
+    expect(html).toContain(escapeHtml(messages.status.upcoming));
+  }
+});
+
+test('every /welcome/ page carries the static pages\' GA tag, and its map links send open_map with the page language', async () => {
+  const template = await Bun.file(new URL('../welcome/index.html', import.meta.url)).text();
+  const pages = await welcomePages(template, 'G-TEST1234');
+  expect(pages.map(page => page.path).sort()).toEqual(['/welcome/', ...SUPPORTED_LOCALES.map(localePath)].sort());
+  const tag = analyticsTag('G-TEST1234', undefined, undefined, 'welcome_page');
+  expect(tag).toContain('var p={"from":"welcome_page","transport_type":"beacon"}');
+  expect(tag).toContain('if(a.dataset.openMap)p.page_language=a.dataset.openMap;');
+  for (const { path, html } of pages) {
+    const head = html.slice(0, html.indexOf('</head>'));
+    expect(head, path).toContain(tag);
+    expect(html.split('googletagmanager.com/gtag/js').length, path).toBe(2);
+    // The SSR'd map links name the page's language
+    const slug = path === '/welcome/' ? 'zh-tw' : path.split('/')[2];
+    expect(html, path).toContain(`data-open-map="${slug}"`);
+    expect(html, path).not.toContain('utm_');
+  }
+  // No GA ID, no tag
+  for (const { html } of await welcomePages(template, '')) expect(html).not.toContain('googletagmanager.com');
+});
+
+test('HWMS schedules disclose partial coverage and avoid doubling the Chiayi City name', () => {
+  const lead = scheduleLead(cityRegistry.getAdapter('chiayi-city'), '嘉義市', []);
+  expect(lead).toContain('僅列出可定位的站點');
+  expect(lead).toContain('https://hwms.moenv.gov.tw/');
+  expect(renderSchedulePage('chiayi-city', '嘉義市', '')).not.toContain('嘉義市嘉義市');
 });

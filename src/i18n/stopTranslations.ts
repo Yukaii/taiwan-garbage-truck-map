@@ -41,13 +41,13 @@ function load(city: City): Promise<StopTranslations | null> {
   return request;
 }
 
-/** Whether a locale shows English stop data (Korean readers get the English romanisation too). */
-export const usesEnglishStopData = (locale: Locale) => locale === 'en' || locale === 'ko';
+/** Whether a locale shows English stop data (romanised street names with Chinese underneath). */
+export const usesEnglishStopData = (locale: Locale) => locale !== 'zh-TW' && locale !== 'ja';
 
 /**
- * Loads the translation files for the given cities when the locale needs them (en, ko), and
- * returns a function that turns a stop's Chinese field into what to show.
- * - en/ko: English when known, with the Chinese underneath; otherwise the Chinese.
+ * Loads the translation files for the given cities when the locale needs them (all locales except
+ * zh-TW and ja), and returns a function that turns a stop's Chinese field into what to show.
+ * - en/id/vi/th/fil/ko: English when known, with the Chinese underneath; otherwise the Chinese.
  * - ja: the Chinese with Japanese kanji forms (臺→台, 區→区, 號→号).
  * - zh-TW: unchanged.
  */

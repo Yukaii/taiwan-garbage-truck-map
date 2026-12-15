@@ -323,8 +323,8 @@ sudo apt-get install jq
 ```
 
 ### TGOS coordinate conversion fails
-- Check if coordinates are already WGS84 (120-122°, 21-26°)
-- If TWD97/TM2, script auto-converts
+- Check if coordinates are already WGS84, including Kinmen (about 118.3°E) and Matsu (over 26°N)
+- TGOS batch results in TWD97/TM2 use the 121°E central meridian (EPSG:3826), including the outlying islands. Negative eastings are expected for Kinmen.
 - Verify Taiwan bounds validation
 
 ---

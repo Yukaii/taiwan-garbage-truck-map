@@ -3,6 +3,8 @@
  * (and touch points) as arguments so it can be tested with real UA strings.
  */
 
+import { withoutUtm } from './utm';
+
 export type Browser = 'chrome' | 'firefox' | 'safari' | 'edge' | 'samsung' | 'other';
 /** Apps whose built-in browser can't install a PWA (and often blocks location). */
 export type InAppBrowser = 'line' | 'facebook' | 'instagram' | 'threads' | 'messenger' | 'wechat' | 'other';
@@ -139,9 +141,11 @@ export function installCardEligible(info: PlatformInfo): boolean {
 /**
  * The current page, made to leave the app's built-in browser: LINE honours `openExternalBrowser=1`;
  * Android's other apps open an intent:// link in Chrome. Null on iOS outside LINE (copy the link).
+ * Campaign tags are dropped: this page view already counted the click, and the other browser has
+ * its own analytics cookie, so keeping them would count one click as two visits.
  */
 export function externalBrowserUrl(info: PlatformInfo, href: string): string | null {
-  const url = new URL(href);
+  const url = new URL(withoutUtm(href));
   if (info.inApp === 'line') {
     url.searchParams.set('openExternalBrowser', '1');
     return url.toString();

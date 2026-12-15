@@ -27,22 +27,25 @@ import { positionOnRoute, snapStopsToLine, type StopSnap } from './utils/routeLi
 import type { TaipeiClock } from './utils/taipeiTime';
 import { nextServiceDay, typesOn } from './cities/schedule';
 import { useI18n } from './i18n';
-import type { City } from './cities/cityRegistry';
+import { cityRegistry, type City } from './cities/cityRegistry';
+import { HwmsCityAdapter } from './cities/adapters/HwmsAdapter';
 import { useStopText } from './i18n/stopTranslations';
 import { SearchResults } from './SearchResults';
 import { StopTextLine } from './StopTextLine';
 import { localizeMapLabels } from './utils/mapLabels';
+import { loadSatelliteStyle } from './utils/satelliteStyle';
 import { Navigation, Route, X, Star, Share2, ChevronRight, Trash2 } from 'lucide-react';
 import RouteSelector from './RouteSelector';
 import { applyMapPalette, MAP_PALETTE } from './utils/mapPalette';
 import RouteTimeline, { isStopPassed, truckSummary } from './RouteTimeline';
 import { STATUS_COLORS, StatusLabel, StopHeadline } from './StopStatus';
-import { sharePoint, getPointIdFromUrl, clearPointFromUrl } from './utils/share';
+import { sharePoint } from './utils/share';
+import { hasInitialPosition, initialMapView, saveMapView, setSharedPointId, sharedPointId } from './utils/pageState';
 import { TOAST_EVENT, type ToastDetail } from './utils/toast';
 import { canAddToCalendar } from './utils/calendar';
 import { AddToCalendarButton, AddToCalendarPanel } from './AddToCalendar';
-import { track } from './utils/analytics';
-import { setWorkerUrl, type ExpressionSpecification } from 'maplibre-gl';
+import { track, untrackedLink } from './utils/analytics';
+import { LngLatBounds, setWorkerUrl, type ExpressionSpecification, type GeoJSONSource } from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Tooltip } from './Tooltip';
@@ -109,6 +112,9 @@ const MIN_LABEL_ZOOM_MOBILE = 17;
 const TRUCK_MIN_ZOOM = 12;
 // Street bins: dots from the data-load zoom, the bin glyph once there's room for it
 const BIN_ICON_ZOOM = 15;
+// Cluster clicks land one level past where the cluster splits, but never closer than street level
+const CLUSTER_EXTRA_ZOOM = 1;
+const CLUSTER_MAX_TARGET_ZOOM = 16;
 // First-time visitors at street level in Taipei are offered the (off by default) bin layer
 const BIN_DISCOVERY_ZOOM = 14;
 
@@ -134,6 +140,7 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
   const mapRef = useRef<MapRef>(null);
   const [popupInfo, setPopupInfo] = useState<UnifiedTrashCollectionPoint | null>(null);
   const [mapStyleType, setMapStyleType] = useState<MapStyleType>('street');
+  const [satelliteStyle, setSatelliteStyle] = useState<StyleSpecification | null>(null);
   const [isLocating, setIsLocating] = useState(false);
   const [userLocation, setUserLocation] = useState<{ lng: number; lat: number } | null>(null);
   const [shareToast, setShareToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
@@ -209,9 +216,8 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
   useEffect(() => {
     if (hasRequestedGeolocation.current || !navigator.geolocation) return;
 
-    // Only request geolocation if there are no URL params (first time visit)
-    const params = new URLSearchParams(window.location.search);
-    if (params.has('lat') || params.has('lng') || params.has('zoom') || params.has('point')) {
+    // Only on a fresh visit: not when a link or a reload already decided the view
+    if (hasInitialPosition()) {
       hasRequestedGeolocation.current = true;
       return;
     }
@@ -263,15 +269,15 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
   useEffect(() => {
     if (hasHandledSharedPoint.current || !isMapReady || points.length === 0) return;
 
-    const sharedPointId = getPointIdFromUrl();
-    if (!sharedPointId) return;
+    const sharedId = sharedPointId();
+    if (!sharedId) return;
 
-    const sharedPoint = points.find(p => p.id === sharedPointId);
+    const sharedPoint = points.find(p => p.id === sharedId);
     if (sharedPoint) {
       hasHandledSharedPoint.current = true;
       flyToPoint(sharedPoint, 1200);
-      // Clear the point from URL to avoid re-triggering
-      clearPointFromUrl();
+      // Opened: a reload shouldn't open it again
+      setSharedPointId(null);
     }
   }, [points, flyToPoint, isMapReady]);
 
@@ -763,17 +769,8 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
 
     // Handle cluster click
     if (feature.layer.id === 'clusters') {
-      const clusterId = feature.properties.cluster_id;
-      const source: any = mapRef.current?.getMap().getSource('trash-points');
-
-      source.getClusterExpansionZoom(clusterId, (err: any, zoom: number) => {
-        if (err) return;
-        mapRef.current?.flyTo({
-          center: feature.geometry.coordinates,
-          zoom: zoom,
-          duration: 500,
-        });
-      });
+      void zoomIntoCluster(feature.properties.cluster_id, feature.geometry.coordinates);
+      return;
     }
 
     // Handle point click
@@ -786,49 +783,37 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
     }
   };
 
+  // A cluster click frames the stops inside it, and always zooms at least one level past the point where
+  // the cluster splits, so a single click gets close enough to read the dots instead of opening another cluster.
+  // (MapLibre 4+ returns promises here; the old callback form never fired.)
+  const zoomIntoCluster = async (clusterId: number, center: [number, number]) => {
+    const map = mapRef.current?.getMap();
+    const source = map?.getSource<GeoJSONSource>('trash-points');
+    if (!map || !source) return;
+    try {
+      const [expansionZoom, leaves] = await Promise.all([
+        source.getClusterExpansionZoom(clusterId),
+        source.getClusterLeaves(clusterId, Infinity, 0),
+      ]);
+      const minZoom = Math.min(expansionZoom + CLUSTER_EXTRA_ZOOM, CLUSTER_MAX_TARGET_ZOOM);
+      const bounds = new LngLatBounds();
+      for (const leaf of leaves) {
+        if (leaf.geometry.type === 'Point') bounds.extend(leaf.geometry.coordinates as [number, number]);
+      }
+      const fit = bounds.isEmpty() ? undefined : map.cameraForBounds(bounds, { padding: 60 });
+      const zoom = Math.min(Math.max(fit?.zoom ?? minZoom, minZoom), CLUSTER_MAX_TARGET_ZOOM);
+      // Centre on the stops when the fit kept the zoom; otherwise on the cluster (it's tighter than the frame)
+      const target = fit?.center && fit.zoom !== undefined && fit.zoom >= minZoom ? fit.center : center;
+      map.easeTo({ center: target, zoom, duration: 600 });
+    } catch {
+      // The cluster vanished under a data reload mid-click; zoom in on the spot anyway
+      map.easeTo({ center, zoom: map.getZoom() + 2, duration: 600 });
+    }
+  };
+
   // Map style based on style type and dark mode
   const getMapStyle = (): StyleSpecification | string => {
-    if (mapStyleType === 'satellite') {
-      // Using satellite imagery with labels overlay for better navigation
-      return {
-        version: 8,
-        glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
-        sources: {
-          'satellite-tiles': {
-            type: 'raster',
-            tiles: [
-              'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
-            ],
-            tileSize: 256,
-            attribution: '&copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
-          },
-          'labels-tiles': {
-            type: 'raster',
-            tiles: [
-              'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'
-            ],
-            tileSize: 256,
-            attribution: '&copy; Esri'
-          }
-        },
-        layers: [
-          {
-            id: 'satellite-layer',
-            type: 'raster',
-            source: 'satellite-tiles',
-            minzoom: 0,
-            maxzoom: 22
-          },
-          {
-            id: 'labels-layer',
-            type: 'raster',
-            source: 'labels-tiles',
-            minzoom: 0,
-            maxzoom: 22
-          }
-        ]
-      };
-    }
+    if (mapStyleType === 'satellite' && satelliteStyle) return satelliteStyle;
     return darkMode
       ? 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json'
       : 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json';
@@ -868,8 +853,16 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
   };
 
   // Toggle map style
-  const toggleMapStyle = () => {
-    setMapStyleType(prev => prev === 'street' ? 'satellite' : 'street');
+  const toggleMapStyle = async () => {
+    if (mapStyleType === 'satellite') {
+      setMapStyleType('street');
+      return;
+    }
+    // Imagery under CARTO's vector labels, so place and street names follow the language too
+    // (see utils/satelliteStyle.ts); fetched on first use
+    const style = satelliteStyle ?? await loadSatelliteStyle();
+    setSatelliteStyle(style);
+    setMapStyleType('satellite');
   };
 
   const toggleDropoff = (source: 'button' | 'card') => {
@@ -935,12 +928,6 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
     }
   };
 
-  // Debounce timer for URL updates
-  const urlUpdateTimerRef = useRef<NodeJS.Timeout | null>(null);
-  useEffect(() => () => {
-    if (urlUpdateTimerRef.current) clearTimeout(urlUpdateTimerRef.current);
-  }, []);
-
   /** Zoom and bounds into this component's state; returns them for the caller to pass on. */
   const readViewport = () => {
     const map = mapRef.current?.getMap();
@@ -962,39 +949,16 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
       // Notify parent of viewport change with zoom level
       if (view.bounds && onViewportChange) onViewportChange(view.bounds, zoom);
 
-      // Debounce URL updates to avoid interfering with touch events on mobile
-      if (urlUpdateTimerRef.current) {
-        clearTimeout(urlUpdateTimerRef.current);
-      }
-
-      urlUpdateTimerRef.current = setTimeout(() => {
-        const center = map.getCenter();
-        const params = new URLSearchParams(window.location.search);
-        params.set('lat', center.lat.toFixed(6));
-        params.set('lng', center.lng.toFixed(6));
-        params.set('zoom', zoom.toFixed(2));
-
-        // Use replaceState to avoid cluttering browser history
-        const newUrl = `${window.location.pathname}?${params.toString()}`;
-        window.history.replaceState({}, '', newUrl);
-      }, 500); // Wait 500ms after user stops moving before updating URL
+      // Kept on the device for a reload, never in the URL (analytics reads the URL; see pageState.ts)
+      const center = map.getCenter();
+      saveMapView({ lat: center.lat, lng: center.lng, zoom });
     }
   };
 
-  // Get initial view state from URL or use defaults
+  // A link's position, the view before a reload, or the default
   const getInitialViewState = () => {
-    const params = new URLSearchParams(window.location.search);
-    const lat = params.get('lat');
-    const lng = params.get('lng');
-    const zoom = params.get('zoom');
-
-    if (lat && lng && zoom) {
-      return {
-        longitude: parseFloat(lng),
-        latitude: parseFloat(lat),
-        zoom: parseFloat(zoom),
-      };
-    }
+    const view = initialMapView();
+    if (view) return { longitude: view.lng, latitude: view.lat, zoom: view.zoom };
 
     // Default view (Taipei center)
     return {
@@ -1319,6 +1283,9 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
                   className="m-0 mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-300"
                   originalClassName="text-[11px] text-neutral-500 dark:text-neutral-400"
                 />
+                {cityRegistry.getAdapter(popupInfo.source) instanceof HwmsCityAdapter && (
+                  <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{t.stop.approximateLocation}</p>
+                )}
 
                 {(() => {
                   const label = (
@@ -1373,7 +1340,7 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
                     href={googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() => track('get_directions', { city: popupInfo.source })}
+                    {...untrackedLink(() => track('get_directions', { city: popupInfo.source }))}
                     className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-neutral-900 px-3 text-xs font-semibold text-white no-underline transition-colors outline-none hover:bg-neutral-700 focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white dark:focus-visible:ring-neutral-500 dark:focus-visible:ring-offset-neutral-900"
                   >
                     <Navigation className="h-3.5 w-3.5" />
@@ -1483,7 +1450,7 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
                 href={`https://www.google.com/maps/dir/?api=1&destination=${binPopup.lat},${binPopup.lng}&travelmode=walking`}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => track('get_directions', { city: 'taipei', target: 'street_bin' })}
+                {...untrackedLink(() => track('get_directions', { city: 'taipei', target: 'street_bin' }))}
                 className="mt-3 flex h-9 items-center justify-center gap-1.5 rounded-lg bg-neutral-900 px-3 text-xs font-semibold text-white no-underline transition-colors outline-none hover:bg-neutral-700 focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white dark:focus-visible:ring-neutral-500 dark:focus-visible:ring-offset-neutral-900"
               >
                 <Navigation className="h-3.5 w-3.5" />

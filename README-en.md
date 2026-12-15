@@ -2,7 +2,7 @@
 
 [garbage.yukai.dev](https://garbage.yukai.dev) · [MCP](https://mcp.garbage.yukai.dev) · [繁體中文](README.md)
 
-Map of garbage and recycling truck stops, routes, and arrival times in Taiwan. Covers all 22 cities and counties of Taiwan. Installable as a PWA with offline schedule support.
+Map of garbage and recycling truck stops, routes, and arrival times in Taiwan. Covers all 22 cities and counties of Taiwan. For Ministry of Environment routes, the map omits stops without coordinates and shows approximate locations for geocoded addresses. Installable as a PWA with offline schedule support.
 
 ![Map of garbage truck stops in central Taipei](docs/screenshot.png)
 

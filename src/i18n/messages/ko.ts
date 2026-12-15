@@ -115,6 +115,7 @@ export const ko: Messages = {
     buyCoffee: '커피 한 잔 사 주기',
     language: '언어',
     shareSite: '친구에게 공유',
+    privacy: '개인정보처리방침',
   },
 
   filter: {
@@ -181,6 +182,7 @@ export const ko: Messages = {
   },
 
   stop: {
+    approximateLocation: '지도 위치는 대략적입니다. 정류장 이름과 현장 안내를 확인하세요.',
     arriveLeave: (arrive: string, leave: string) => `${arrive} 도착 · ${leave} 출발`,
     position: (stop: number, total: number) => `${stop}/${total}번`,
     pinLabel: (stop: number, village: string, time: string) => [`${stop}번 정류장`, village, time].filter(Boolean).join(' '),
@@ -314,7 +316,7 @@ export const ko: Messages = {
     label: '사이트 소개',
     intro: (cities: string) =>
       `${cities}의 쓰레기차·재활용 수거차 정류장, 노선, 도착 시간을 모았어요. 언제 쓰레기를 들고 나가면 되는지 바로 알 수 있어요.`,
-    welcomeLink: '처음 오셨나요? (繁中 / EN / 日本語 / 한국어)',
+    welcomeLink: '처음 오셨나요? (8개 언어)',
     close: '사이트 소개 닫기',
     statLoaded: (count: string) => `정류장 ${count}곳 불러옴`,
     statActive: (count: string) => `수거 중 ${count}곳`,

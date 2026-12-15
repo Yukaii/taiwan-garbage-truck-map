@@ -41,6 +41,13 @@ describe('MCP handler', () => {
     expect(content[0].text).not.toContain('{"cities"');
   });
 
+  test('find_nearby_points accepts the northernmost stops in Matsu', async () => {
+    const { body } = await rpc('tools/list');
+    const nearby = body.result.tools.find((tool: { name: string }) => tool.name === 'find_nearby_points');
+    expect(nearby.inputSchema.properties.lat.maximum).toBeGreaterThanOrEqual(cityRegistry.getCityBounds('lienchiang').north);
+    expect(nearby.inputSchema.properties.lng.minimum).toBeLessThanOrEqual(cityRegistry.getCityBounds('kinmen').west);
+  });
+
   test('get_live_trucks rejects partial coordinates (lat without lng)', async () => {
     const { status, body } = await rpc('tools/call', {
       name: 'get_live_trucks',

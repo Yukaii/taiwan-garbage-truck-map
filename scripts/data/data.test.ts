@@ -10,7 +10,7 @@ import {
   parseRouteListPage,
   type HwmsRawStop,
 } from './hwms';
-import { parseCSVText } from '../geocoding/process-tgos-results';
+import { convertTGOSToWGS84, parseCSVText } from '../geocoding/process-tgos-results';
 import {
   extractTaoyuanSession,
   extractTaoyuanVillage,
@@ -32,6 +32,7 @@ import {
   resolveKeelungDistrict,
   type KeelungRawRoute,
 } from './keelung';
+import { cityRegistry } from '../../src/cities/cityRegistry';
 import { validateRecords } from './validate';
 import { normalizeTainanPoints } from './tainan';
 import { normalizeYilanRows, type YilanRawRow } from './yilan';
@@ -118,6 +119,22 @@ describe('validateRecords', () => {
 });
 
 describe('hwms helpers', () => {
+  test('TGOS batch coordinates use the 121° meridian even on the outlying islands', () => {
+    for (const [city, x, y, lng, lat] of [
+      ['kinmen', -21867.870, 2705534.902, 118.31947, 24.43232],
+      ['penghu', 107654.413, 2607994.074, 119.60561, 23.56908],
+      ['lienchiang', 145523.924, 2895211.355, 119.95494, 26.16469],
+    ] as const) {
+      const { longitude, latitude } = convertTGOSToWGS84(x, y);
+      expect(longitude).toBeCloseTo(lng, 4);
+      expect(latitude).toBeCloseTo(lat, 4);
+      expect(convertTGOSToWGS84(lng, lat)).toEqual({ longitude: lng, latitude: lat });
+      expect(extractEmbeddedCoords(`站${lat},${lng}`)).toEqual({ location: '站', latitude: lat, longitude: lng });
+      const records = [{ name: '站', time: '1800', lat: latitude, lng: longitude }];
+      expect(validateRecords({ records, minRecords: 1, bounds: cityRegistry.getCityBounds(city) })).toEqual([]);
+    }
+  });
+
   test('parseHwmsWeekdays parses Chinese weekday lists into compact ISO digits', () => {
     expect(parseHwmsWeekdays('一、二、四、五、六')).toBe('12456');
     expect(parseHwmsWeekdays('日、三')).toBe('37');

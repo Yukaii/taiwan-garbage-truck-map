@@ -123,6 +123,7 @@ export const zhTW = {
     buyCoffee: '請我喝咖啡',
     language: '語言',
     shareSite: '分享給親友',
+    privacy: '隱私權政策',
   },
 
   filter: {
@@ -191,6 +192,7 @@ export const zhTW = {
   },
 
   stop: {
+    approximateLocation: '地圖位置僅供參考，請依站名和現場標示候車。',
     arriveLeave: (arrive: string, leave: string) => `${arrive} 抵達 · ${leave} 離開`,
     position: (stop: number, total: number) => `第 ${stop}/${total} 站`,
     pinLabel: (stop: number, village: string, time: string) => [`第 ${stop} 站`, village, time].filter(Boolean).join(' '),
@@ -327,7 +329,7 @@ export const zhTW = {
   about: {
     label: '關於本站',
     intro: (cities: string) => `收錄${cities}的垃圾車及資源回收車停靠點、清運路線與到達時間，幫你輕鬆掌握出門倒垃圾的時間。`,
-    welcomeLink: '新手介紹頁（繁中 / EN / 日本語 / 한국어）',
+    welcomeLink: '新手介紹頁（8 種語言）',
     close: '關閉關於視窗',
     statLoaded: (count: string) => `已載入 ${count} 個停靠點`,
     statActive: (count: string) => `收運中 ${count} 站`,
