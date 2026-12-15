@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useRef, useState, useMemo, useCallback } from 'react';
+import { type CSSProperties, lazy, Suspense, useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import MapLibre, { Source, Layer, Popup, NavigationControl, Marker } from 'react-map-gl/maplibre';
 import type { MapRef, LayerProps, StyleSpecification } from 'react-map-gl/maplibre';
 import type { CollectionType, UnifiedTrashCollectionPoint } from './types';
@@ -34,7 +34,19 @@ import { SearchResults } from './SearchResults';
 import { StopTextLine } from './StopTextLine';
 import { localizeMapLabels } from './utils/mapLabels';
 import { loadSatelliteStyle } from './utils/satelliteStyle';
-import { Navigation, Route, X, Star, Share2, ChevronRight, Trash2 } from 'lucide-react';
+import { Navigation, Route, X, Star, Share2, ChevronRight, Trash2, MessageSquarePlus, Crosshair } from 'lucide-react';
+import { useCommunity } from './hooks/useCommunity';
+import { cityAt, COMMUNITY_ENABLED } from './community/api';
+import { REPORT_PLACE_EVENT } from './community/events';
+import { StopNotes } from './community/CommunityNotes';
+import { PlaceCard } from './community/PlaceCard';
+import type { CommunityPlace } from './community/schema';
+import type { ReportTarget } from './community/ReportDialog';
+
+const ReportDialog = lazy(() => import('./community/ReportDialog'));
+/** Community places are placed by hand on the map; below this zoom the cross is too coarse. */
+const PLACE_PICK_MIN_ZOOM = 16;
+const COMMUNITY_COLOR = '#059669';
 import RouteSelector from './RouteSelector';
 import { applyMapPalette, MAP_PALETTE } from './utils/mapPalette';
 import RouteTimeline, { isStopPassed, truckSummary } from './RouteTimeline';
@@ -203,11 +215,63 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
   const dropoffInView = viewportBounds
     ? dropoffSites.some(site => site.lat >= viewportBounds.south && site.lat <= viewportBounds.north && site.lng >= viewportBounds.west && site.lng <= viewportBounds.east)
     : false;
-  // One card at a time: opening a stop closes the bin and drop-off cards
+  // Community reports: notes on stops and places visitors reported (approved by hand), per loaded city
+  const community = useCommunity(stopCities);
+  const [placePopup, setPlacePopup] = useState<CommunityPlace | null>(null);
+  const placesVisible = !selectedRoute;
+  const placesGeoJson = {
+    type: 'FeatureCollection' as const,
+    features: community.places.map(place => ({
+      type: 'Feature' as const,
+      geometry: { type: 'Point' as const, coordinates: [place.lng, place.lat] },
+      properties: { id: place.id },
+    })),
+  };
+  const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
+  // "Report a place" (from the menu): the visitor centres the place under a cross, then the form opens
+  const [placePick, setPlacePick] = useState<string | null>(null);
+  useEffect(() => {
+    const onStart = () => {
+      setPopupInfo(null);
+      setPlacePopup(null);
+      setPlacePick('');
+      track('report_pick_start');
+    };
+    window.addEventListener(REPORT_PLACE_EVENT, onStart);
+    return () => window.removeEventListener(REPORT_PLACE_EVENT, onStart);
+  }, []);
+  const confirmPlacePick = () => {
+    const map = mapRef.current;
+    if (!map) return;
+    if (map.getZoom() < PLACE_PICK_MIN_ZOOM) return setPlacePick(t.community.pickZoomIn);
+    const { lat, lng } = map.getCenter();
+    const city = cityAt(lat, lng);
+    if (!city) return setPlacePick(t.community.outsideCoverage);
+    setPlacePick(null);
+    setReportTarget({ kind: 'place', city, lat, lng });
+  };
+
+  // A stop card with community notes is taller than the centred stop leaves room for: once it has
+  // rendered, pan just enough to bring its top on screen
+  const popupNotes = popupInfo ? community.notesFor(popupInfo.id).length : 0;
+  useEffect(() => {
+    if (!popupInfo || popupNotes === 0) return;
+    const frame = requestAnimationFrame(() => {
+      const map = mapRef.current?.getMap();
+      const popup = map?.getContainer().querySelector('.maplibregl-popup');
+      if (!map || !popup) return;
+      const overflow = map.getContainer().getBoundingClientRect().top + 8 - popup.getBoundingClientRect().top;
+      if (overflow > 0) map.panBy([0, -overflow], { duration: 300 });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [popupInfo, popupNotes]);
+
+  // One card at a time: opening a stop closes the bin, drop-off and community place cards
   useEffect(() => {
     if (popupInfo) {
       setBinPopup(null);
       setDropoffPopup(null);
+      setPlacePopup(null);
     }
   }, [popupInfo]);
 
@@ -748,6 +812,20 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
       return;
     }
 
+    if (feature.layer.id === 'community-places-circle') {
+      const place = community.places.find(p => p.id === feature.properties.id);
+      if (place) {
+        const city = cityAt(place.lat, place.lng) ?? 'unknown';
+        track('select_community_place', { city, kind: place.placeType });
+        setPopupInfo(null);
+        setBinPopup(null);
+        setDropoffPopup(null);
+        setPlacePopup(place);
+        mapRef.current?.easeTo({ center: [place.lng, place.lat], offset: [0, isDesktop ? 140 : 170], duration: 400 });
+      }
+      return;
+    }
+
     if (feature.layer.id === 'dropoff-icon') {
       const site = dropoffSites.find(s => s.id === feature.properties.id);
       if (site) {
@@ -978,7 +1056,7 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
         initialViewState={getInitialViewState()}
         style={{ width: '100%', height: '100%' }}
         mapStyle={getMapStyle()}
-        interactiveLayerIds={['clusters', 'unclustered-point', 'street-bins-circle', 'dropoff-icon', 'trucks-circle']}
+        interactiveLayerIds={['clusters', 'unclustered-point', 'street-bins-circle', 'dropoff-icon', 'community-places-circle', 'trucks-circle']}
         onClick={handleMapClick}
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
@@ -1067,6 +1145,22 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
             'icon-ignore-placement': true,
             // Open sites drawn last, on top of a closed neighbour
             'symbol-sort-key': ['match', ['get', 'open'], 'open', 1, 0],
+          }}
+        />
+      </Source>
+
+      {/* Places visitors reported (approved by hand): emerald dots with a white ring, below trucks */}
+      <Source id="community-places" type="geojson" data={placesGeoJson}>
+        <Layer
+          id="community-places-circle"
+          type="circle"
+          minzoom={MIN_DATA_LOAD_ZOOM}
+          layout={{ visibility: placesVisible ? 'visible' : 'none' }}
+          paint={{
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 4, 15, 8, 18, 11],
+            'circle-color': COMMUNITY_COLOR,
+            'circle-stroke-color': '#ffffff',
+            'circle-stroke-width': 2,
           }}
         />
       </Source>
@@ -1334,6 +1428,8 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
                   </div>
                 )}
 
+                <StopNotes notes={community.notesFor(popupInfo.id)} city={popupInfo.source} clockDate={new Date()} />
+
                 {/* Action buttons row */}
                 <div className="mt-3.5 flex items-center gap-2">
                   <a
@@ -1388,11 +1484,53 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
                     onDownloaded={() => setShareToast({ message: t.calendar.downloaded, type: 'success' })}
                   />
                 )}
+                {/* Community report: what the open data lacks (recycling rules, the real arrival time) */}
+                {COMMUNITY_ENABLED && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setReportTarget({
+                        kind: 'stop',
+                        city: popupInfo.source,
+                        pointId: popupInfo.id,
+                        // Some cities' locations already start with the district (臺北市大安區…)
+                        stopLabel: [
+                          popupInfo.location.includes(popupInfo.district) ? '' : popupInfo.district,
+                          popupInfo.location,
+                          popupInfo.route && `（${popupInfo.route}）`,
+                        ].filter(Boolean).join(' '),
+                      })
+                    }
+                    className="mt-3 flex w-full cursor-pointer items-center gap-1.5 rounded-md border-0 bg-transparent p-0 text-left text-[11px] leading-snug text-neutral-500 outline-none hover:text-neutral-800 focus-visible:ring-2 focus-visible:ring-neutral-400 dark:text-neutral-400 dark:hover:text-neutral-100"
+                  >
+                    <MessageSquarePlus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>
+                      <span className="font-medium underline underline-offset-2">{t.stop.report}</span>
+                      <span> · {t.stop.reportHint}</span>
+                    </span>
+                  </button>
+                )}
               </div>
             </div>
           </Popup>
         );
       })()}
+
+      {placePopup && !popupInfo && (
+        <Popup
+          longitude={placePopup.lng}
+          latitude={placePopup.lat}
+          anchor="bottom"
+          offset={10}
+          maxWidth="none"
+          focusAfterOpen={false}
+          onClose={() => setPlacePopup(null)}
+          closeButton={true}
+          closeOnClick={false}
+        >
+          <PlaceCard place={placePopup} city={cityAt(placePopup.lat, placePopup.lng) ?? 'unknown'} clockDate={new Date()} />
+        </Popup>
+      )}
 
       {dropoffPopup && !popupInfo && (
         <Popup
@@ -1749,6 +1887,40 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
           </div>
         </div>
       </div>
+    )}
+
+    {/* Picking a place to report: a cross at the centre and a bar to confirm or cancel */}
+    {placePick !== null && (
+      <>
+        <div className="pointer-events-none absolute top-1/2 left-1/2 z-40 -translate-x-1/2 -translate-y-1/2 text-emerald-600 drop-shadow-[0_0_2px_white] dark:text-emerald-400 dark:drop-shadow-[0_0_2px_black]">
+          <Crosshair className="h-10 w-10" strokeWidth={1.5} aria-hidden="true" />
+        </div>
+        <div className="absolute inset-x-3 bottom-[calc(1rem+var(--safe-bottom,0px))] z-50 mx-auto max-w-md rounded-xl border border-neutral-200 bg-white/95 p-3 shadow-xl backdrop-blur-md dark:border-neutral-800 dark:bg-neutral-900/95" role="dialog" aria-label={t.community.formPlaceTitle}>
+          <p className="m-0 text-sm font-semibold text-neutral-900 dark:text-neutral-100">{t.community.pickTitle}</p>
+          {placePick && <p className="m-0 mt-1 text-xs text-amber-700 dark:text-amber-400">{placePick}</p>}
+          <div className="mt-2.5 flex gap-2">
+            <button type="button" onClick={() => setPlacePick(null)} className="h-9 flex-1 cursor-pointer rounded-lg border border-neutral-300 bg-transparent text-sm font-medium text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800">
+              {t.community.cancel}
+            </button>
+            <button type="button" onClick={confirmPlacePick} className="h-9 flex-[2] cursor-pointer rounded-lg border-0 bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-700">
+              {t.community.pickConfirm}
+            </button>
+          </div>
+        </div>
+      </>
+    )}
+
+    {reportTarget && (
+      <Suspense fallback={null}>
+        <ReportDialog
+          target={reportTarget}
+          onClose={() => setReportTarget(null)}
+          onSent={message => {
+            setReportTarget(null);
+            setShareToast({ message, type: 'success' });
+          }}
+        />
+      </Suspense>
     )}
 
     {/* Share Toast */}

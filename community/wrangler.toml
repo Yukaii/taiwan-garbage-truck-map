@@ -1,0 +1,31 @@
+# Community API: visitor reports (stop details, places that take recycling), reviewed by hand.
+# Deployment: README.md. Secrets TURNSTILE_SECRET and HASH_SECRET come from CI (--secrets-file).
+name = "garbage-community"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+routes = [{ pattern = "api.garbage.yukai.dev", custom_domain = true }]
+
+[vars]
+SITE_URL = "https://garbage.yukai.dev"
+ALLOWED_ORIGINS = "https://garbage.yukai.dev"
+# Cloudflare Access application that guards /admin (Zero Trust → Access → Applications)
+ACCESS_TEAM_DOMAIN = "ykmade.cloudflareaccess.com"
+ACCESS_AUD = "8d7b62bf1c7a7ffa4182ee59323bb997562774dd9cf2922f2f51a99221c7996b"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "community"
+database_id = "2f0eeaf6-e2ef-4229-8221-f69eb8ffaa44"
+migrations_dir = "migrations"
+
+# 10 submissions or votes a minute per visitor (keyed by the daily source hash)
+[[ratelimits]]
+name = "SUBMIT_LIMIT"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
+
+# Daily clean-up: old votes, bans and source hashes, rejected reports
+[triggers]
+crons = ["17 19 * * *"]

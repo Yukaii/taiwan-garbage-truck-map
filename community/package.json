@@ -1,0 +1,19 @@
+{
+  "name": "taiwan-garbage-truck-map-community",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "db:migrate:local": "wrangler d1 migrations apply community --local",
+    "db:migrate:remote": "wrangler d1 migrations apply community --remote",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.93.1"
+  },
+  "license": "MIT"
+}

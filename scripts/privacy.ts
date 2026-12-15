@@ -9,7 +9,7 @@
 
 export const PRIVACY_PATH = '/privacy/';
 /** Change only when the wording changes (not on every build). */
-export const PRIVACY_UPDATED = '2026-12-14';
+export const PRIVACY_UPDATED = '2026-12-15';
 
 const REPO = 'https://github.com/Yukaii/taiwan-garbage-truck-map';
 /** Privacy questions and deletion requests (the owner approved publishing this address). */
@@ -31,13 +31,13 @@ const a = (href: string, text: string) => `<a href="${href}">${text}</a>`;
 const zh = `
 <article id="zh" lang="zh-Hant-TW">
 <h1>隱私權政策</h1>
-<p class="meta">最後更新：<time datetime="${PRIVACY_UPDATED}">2026 年 12 月 11 日</time> · <a href="#en" lang="en">English</a></p>
+<p class="meta">最後更新：<time datetime="${PRIVACY_UPDATED}">2026 年 12 月 15 日</time> · <a href="#en" lang="en">English</a></p>
 <p>垃圾車地圖（garbage.yukai.dev）是個人維護的${a(REPO, '開源專案')}。這一頁說明使用本站時有哪些資料被收集、誰會收到、用來做什麼，以及你可以怎麼拒絕或刪除。</p>
 
 <section class="summary" aria-labelledby="zh-summary">
 <h2 id="zh-summary">重點</h2>
 <ul>
-<li>不用註冊，也沒有帳號。本站沒有自己的資料庫，不會在伺服器上保存你的收藏或設定。</li>
+<li>不用註冊，也沒有帳號。你的收藏和設定只存在瀏覽器裡，不會存到伺服器。本站唯一的資料庫存放你主動送出的社群回報（見下方）。</li>
 <li>收藏的站點、語言、外觀等設定只存在你的瀏覽器裡。</li>
 <li>本站用 Google Analytics 統計使用情形，地圖頁用 Google AdSense 顯示廣告。兩者由 Google 處理，會使用 Cookie。</li>
 <li>你的所在位置、地圖位置、搜尋文字和選取的站點，不會放進網址，也不會傳給 Google Analytics 或 AdSense。</li>
@@ -54,6 +54,7 @@ const zh = `
 <li>你使用的功能，例如點選站點、收藏、加到行事曆、分享、切換語言或圖層。這些紀錄只附帶縣市、行政區、類型和數量等，不含站點編號。</li>
 <li><strong>搜尋：</strong>只記錄搜尋的類型、結果筆數的大致範圍、是否放寬了條件、搜尋裡的縣市，以及整個搜尋只是一個行政區名稱時的那個行政區。不會記錄你輸入的文字。</li>
 <li>你點的一般外部連結。「導航」和「加到 Google 日曆」的連結不會被記錄。</li>
+<li><strong>社群回報：</strong>打開或送出回報表單、按「還是這樣／不一樣了」、翻譯說明時，只記錄回報類型、縣市和語言，不含回報內容、站點編號或位置。</li>
 </ul>
 <p>本站在網頁載入時，會先把網址裡的地圖位置、搜尋文字和站點移除，再載入 Google 的程式，之後也不會再寫進網址。<strong>在上方的更新日期之前</strong>，含有地圖座標和搜尋文字的網址曾經被傳給 Google Analytics；這些資料依下面的保留期限保存，除非另行刪除。</p>
 <p>本站的 Google Analytics 設定為：逐筆的事件資料保留 2 個月（彙總後的統計報表不受此限），未開啟 Google 信號（跨裝置的使用者辨識）。Google 如何使用這些資料，請見${a(L.googlePartnerSites, '「Google 如何使用合作夥伴網站或應用程式的資訊」')}。</p>
@@ -79,7 +80,20 @@ const zh = `
 <li><strong>即時車輛位置（mcp.garbage.yukai.dev，架設在 Vercel）</strong>：地圖顯示新北市或台中市時，每 30 秒向它取得官方的垃圾車 GPS 位置。請求只包含縣市，不含你的位置，本站程式也不保存這些請求。</li>
 <li><strong>Buy Me a Coffee</strong>：「關於本站」視窗裡的贊助按鈕圖片從它的網站載入。</li>
 <li><strong>Google 地圖、Google 日曆</strong>：只在你點「導航」或「加到 Google 日曆」時開啟，連結裡是站點的位置和時間，不是你的位置。</li>
+<li><strong>社群回報（api.garbage.yukai.dev，架設在 Cloudflare）</strong>：地圖顯示某個縣市時，向它取得該縣市已公開的社群回報，請求只包含縣市。按「還是這樣／不一樣了」時，送出的是那則回報的編號。</li>
+<li><strong>Cloudflare Turnstile</strong>：只在打開回報表單時載入，用來確認送出的不是機器人。Cloudflare 會收到你的 IP 位址和瀏覽器資訊，大多數情況下不需要你做任何動作。</li>
 <li><strong>你分享的連結</strong>：分享或複製站點時，連結裡會有站點編號，收到連結的人和你用來傳送的 App 都看得到。</li>
+</ul>
+</section>
+
+<section aria-labelledby="zh-community">
+<h2 id="zh-community">社群回報</h2>
+<p>你可以補充站點的回收規則，或回報政府資料裡沒有的回收地點。這是本站唯一會保存在伺服器上的資料，存在 Cloudflare D1 資料庫裡。</p>
+<ul>
+<li><strong>保存的內容：</strong>你填寫的內容（回答、說明、名稱、地址、時間）、觀察月份、你使用的語言、站點編號或你在地圖上指定的地點位置，以及送出時間。不會保存你的所在位置、帳號或聯絡方式。</li>
+<li><strong>公開：</strong>每則回報都先經過人工審核，通過後公開在地圖上，也可能被轉存為開放資料。請不要填寫任何人的個人資料。送出即同意以 CC0（公眾領域）釋出你寫的內容。</li>
+<li><strong>防濫用：</strong>為了限制送出次數、避免同一人重複投票和暫時封鎖濫用者，伺服器會用只存在伺服器上的密鑰，把當天日期、IP 位址和 User-Agent 雜湊成一個當天的代號，和回報一起存放。它每天更換，無法還原成 IP 位址；回報審核後即刪除，未審核的最多保留 30 天。投票紀錄和封鎖紀錄在隔天刪除。IP 位址本身不會被保存。</li>
+<li><strong>刪除：</strong>被駁回的回報在 90 天後刪除；已公開的回報若 18 個月沒有人確認，就不再顯示。想刪除你送出的回報，請寄信到下方的隱私聯絡信箱，並告訴我們回報的內容和大約時間。</li>
 </ul>
 </section>
 
@@ -123,13 +137,13 @@ const zh = `
 const en = `
 <article id="en" lang="en">
 <h1>Privacy policy</h1>
-<p class="meta">Last updated: <time datetime="${PRIVACY_UPDATED}">11 December 2026</time> · <a href="#zh" lang="zh-Hant-TW">中文版</a></p>
+<p class="meta">Last updated: <time datetime="${PRIVACY_UPDATED}">15 December 2026</time> · <a href="#zh" lang="zh-Hant-TW">中文版</a></p>
 <p>Taiwan Garbage Truck Map (garbage.yukai.dev) is an ${a(REPO, 'open-source project')} run by one person. This page explains what data is collected when you use it, who receives it and why, and how to refuse or delete it. If the two versions differ, the Chinese version above applies.</p>
 
 <section class="summary" aria-labelledby="en-summary">
 <h2 id="en-summary">In short</h2>
 <ul>
-<li>No sign-up and no accounts. The site has no database of its own and keeps none of your stops or settings on a server.</li>
+<li>No sign-up and no accounts. Your starred stops and settings stay in your browser, never on a server. The site's only database holds the community reports you choose to send (see below).</li>
 <li>Starred stops and settings such as language and theme stay in your browser.</li>
 <li>The site uses Google Analytics to count usage, and Google AdSense to show ads on the map page. Both are run by Google and use cookies.</li>
 <li>Your location, the map's position, what you search for and the stop you select are not put in the page address and are not sent to Google Analytics or AdSense.</li>
@@ -146,6 +160,7 @@ const en = `
 <li>The features you use, such as selecting a stop, starring it, adding it to a calendar, sharing, or switching language or map layers. These carry city or district names, categories and counts, not stop IDs.</li>
 <li><strong>Searches:</strong> only the kind of search, a range for the number of results, whether the search had to be broadened, the city it names, and the district only when the whole search is a district name. Never the text you typed.</li>
 <li>General external links you click. Directions and "add to Google Calendar" links are not recorded.</li>
+<li><strong>Community reports:</strong> opening or sending a report form, voting "still true" or "it's changed", and translating a note record only the kind of report, the city and the languages, never what the report says, the stop ID or a location.</li>
 </ul>
 <p>When a page loads, the site removes any map position, search text and stop from its address before Google's code loads, and never writes them back. <strong>Before the update date above</strong>, page addresses containing map coordinates and search text were sent to Google Analytics; that data is kept under the retention period below unless deleted.</p>
 <p>This site's Google Analytics keeps event-level data for 2 months (aggregated reports are not affected) and has Google signals (cross-device user identification) turned off. For how Google uses this data, see ${a(L.googlePartnerSites, 'How Google uses information from sites or apps that use our services')}.</p>
@@ -171,7 +186,20 @@ const en = `
 <li><strong>Live truck positions (mcp.garbage.yukai.dev, hosted on Vercel):</strong> while the map shows New Taipei or Taichung, it fetches the official truck GPS positions from here every 30 seconds. The request names only the city, not your location, and the site's code does not store these requests.</li>
 <li><strong>Buy Me a Coffee</strong>: the support button image in the About dialog is loaded from its site.</li>
 <li><strong>Google Maps and Google Calendar</strong> open only when you tap directions or "add to Google Calendar". The link holds the stop's location and time, not yours.</li>
+<li><strong>Community reports (api.garbage.yukai.dev, hosted on Cloudflare):</strong> while the map shows a city, it fetches that city's published community reports from here; the request names only the city. Voting "still true" or "it's changed" sends that report's ID.</li>
+<li><strong>Cloudflare Turnstile</strong> loads only when you open a report form, to check that a person is sending it. Cloudflare receives your IP address and browser details; most of the time you don't need to do anything.</li>
 <li><strong>Links you share:</strong> when you share or copy a stop, the link contains its stop ID, which the recipient and the app you send it with can see.</li>
+</ul>
+</section>
+
+<section aria-labelledby="en-community">
+<h2 id="en-community">Community reports</h2>
+<p>You can add a stop's recycling rules, or report a place that takes recycling and isn't in the government data. This is the only data the site keeps on a server, in a Cloudflare D1 database.</p>
+<ul>
+<li><strong>What is kept:</strong> what you fill in (answers, notes, name, address, hours), the month you saw it, your language, the stop ID or the position of the place you marked on the map, and when you sent it. Not your own location, an account or contact details.</li>
+<li><strong>Public:</strong> every report is reviewed by hand and, if approved, shown on the map; it may also be published as open data. Please don't include anyone's personal details. By sending, you release what you wrote under CC0 (public domain).</li>
+<li><strong>Preventing abuse:</strong> to limit how often you can send, stop repeat votes and block abuse for the day, the server stores with each report a code for that day: a hash of the date, IP address and User-Agent made with a key that stays on the server. It changes every day and can't be turned back into the IP address; it is deleted when the report is reviewed, and after 30 days at most if it isn't. Vote and block records are deleted the next day. The IP address itself is never stored.</li>
+<li><strong>Deletion:</strong> rejected reports are deleted after 90 days; published ones stop showing if nobody confirms them for 18 months. To have a report you sent deleted, email the privacy address below with what it said and roughly when you sent it.</li>
 </ul>
 </section>
 
