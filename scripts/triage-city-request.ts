@@ -36,6 +36,18 @@ const SUPPORTED_CITIES = [
   '宜蘭縣', 'Yilan', 'yilan',
   '彰化縣', 'Changhua', 'changhua',
   '雲林縣', 'Yunlin', 'yunlin',
+  '新竹縣', 'Hsinchu County', 'hsinchu-county',
+  '苗栗縣', 'Miaoli', 'miaoli',
+  '南投縣', 'Nantou', 'nantou',
+  '嘉義市', 'Chiayi City', 'chiayi-city',
+  '嘉義縣', 'Chiayi County', 'chiayi-county',
+  '屏東縣', 'Pingtung', 'pingtung',
+  '花蓮縣', 'Hualien', 'hualien',
+  '台東縣', 'Taitung', 'taitung',
+  '澎湖縣', 'Penghu', 'penghu',
+  '金門縣', 'Kinmen', 'kinmen',
+  '連江縣', 'Lienchiang (Matsu)', 'lienchiang',
+  '臺東縣', '馬祖',
 ];
 
 /**

@@ -230,10 +230,11 @@ test('homepage head names exactly the live-GPS cities as live', async () => {
   const [live, estimated] = description.split('即時 GPS');
   for (const cityId of ALL_CITIES) {
     const name = cityRegistry.getAdapter(cityId).displayName;
-    // Live cities come before "即時 GPS", every other city after it (labelled 班表預估)
+    // Live cities are named before "即時 GPS"; the rest are counted after it (labelled 班表預估)
     expect({ cityId, live: live.includes(name) }).toEqual({ cityId, live: isLiveCity(cityId) });
-    if (!isLiveCity(cityId)) expect({ cityId, estimated: estimated.includes(name) }).toEqual({ cityId, estimated: true });
   }
+  const estimatedCount = ALL_CITIES.filter(cityId => !isLiveCity(cityId)).length;
+  expect(estimated).toContain(`其他 ${estimatedCount} 個縣市依班表預估`);
   expect(html).toMatch(/<title>[^<]*即時動態[^<]*<\/title>/);
 });
 
@@ -338,4 +339,11 @@ test('every /welcome/ page carries the static pages\' GA tag, and its map links 
   }
   // No GA ID, no tag
   for (const { html } of await welcomePages(template, '')) expect(html).not.toContain('googletagmanager.com');
+});
+
+test('HWMS schedules disclose partial coverage and avoid doubling the Chiayi City name', () => {
+  const lead = scheduleLead(cityRegistry.getAdapter('chiayi-city'), '嘉義市', []);
+  expect(lead).toContain('僅列出可定位的站點');
+  expect(lead).toContain('https://hwms.moenv.gov.tw/');
+  expect(renderSchedulePage('chiayi-city', '嘉義市', '')).not.toContain('嘉義市嘉義市');
 });

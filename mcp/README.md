@@ -18,7 +18,7 @@ The server reuses the web app's city adapters (`../src/cities`), keeping field m
 
 All tools are annotated read-only and return `structuredContent` alongside a compact plain-text summary. All times are in `Asia/Taipei`.
 
-Each stop includes a weekly `schedule` (`collectionType` → ISO weekdays, `1`=Mon … `7`=Sun) and a `servesToday` boolean computed in Taiwan time. **New Taipei**, **Keelung**, **Taoyuan**, **Hsinchu City**, **Taichung**, **Changhua**, and **Yunlin** carry per-stop weekday schedules from published government data; **Taipei** and **Kaohsiung** apply the citywide rule (no collection on Wednesday or Sunday). Unlike the web app's default "today only" view for Taichung, the MCP server loads adapters in `allDays` mode so agents can answer questions about any day of the week.
+Each stop includes a weekly `schedule` (`collectionType` → ISO weekdays, `1`=Mon … `7`=Sun) and a `servesToday` boolean computed in Taiwan time. **New Taipei**, **Keelung**, **Taoyuan**, **Hsinchu City**, **Taichung**, **Tainan**, **Yilan** and the HWMS counties (**Changhua**, **Yunlin** and eleven more) carry per-stop weekday schedules from published government data; **Taipei** and **Kaohsiung** apply the citywide rule (no collection on Wednesday or Sunday). Unlike the web app's default "today only" view for Taichung, the MCP server loads adapters in `allDays` mode so agents can answer questions about any day of the week.
 
 ## Live truck positions (`/live/<city>`)
 

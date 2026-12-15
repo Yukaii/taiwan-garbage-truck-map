@@ -20,6 +20,7 @@ import WelcomeApp from '../src/welcome/WelcomeApp';
 import { parseStreetBins, type StreetBin } from '../src/utils/streetBins';
 import { renderRecyclingSection, renderTodaySection, toPlaces, type SourceLink } from './collectionDays';
 import { DROPOFF_URL, formatOpeningHours, parseDropoffSites, type DropoffItem, type DropoffSite } from '../src/utils/dropoff';
+import { HWMS_COUNTIES, HWMS_ROUTE_URL } from './data/hwms';
 import { PRIVACY_PATH, PRIVACY_UPDATED, renderPrivacyPage } from './privacy';
 
 const origin = 'https://garbage.yukai.dev';
@@ -31,7 +32,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
  * the date its data last changed, never the build date: a date that moves on every deploy
  * teaches Google to ignore <lastmod> altogether.
  */
-export const PAGES_UPDATED = '2026-12-12';
+export const PAGES_UPDATED = '2026-12-15';
 const collator = new Intl.Collator('zh-TW');
 const types = { garbage: '垃圾', recycling: '資源回收', foodscraps: '廚餘' } as const;
 
@@ -216,7 +217,7 @@ export function renderSchedulePage(
 ): string {
   const adapter = cityRegistry.getAdapter(cityId);
   const city = adapter.displayName;
-  const place = district ? `${city}${district}` : city;
+  const place = district && district !== city ? `${city}${district}` : city;
   const path = `/${cityId}/${district ? `${districtSlugs[cityId][district]}/` : ''}`;
   const title = meta?.title ?? `${district || city}垃圾車時間表｜${city}垃圾車與資源回收車停靠點`;
   const description = meta?.description ?? `查詢${place}垃圾車與資源回收車停靠點、路線、里別、抵達時間及來源提供的清運星期。免 JavaScript 瀏覽時間表，也可開啟互動地圖搜尋附近站點。`;
@@ -690,8 +691,7 @@ export const SCHEDULE_SOURCES: Partial<Record<City, SourceLink>> = {
   tainan: { name: '臺南市垃圾清運點資料', url: 'https://data.tainan.gov.tw/DataSet/Detail/57aaa860-bb03-43c2-a797-73971d6cc73d' },
   kaohsiung: { name: '高雄市垃圾車到點時間預估', url: 'https://data.gov.tw/dataset/117726' },
   yilan: { name: '宜蘭垃圾車APP清運點', url: 'https://data.gov.tw/dataset/128901' },
-  changhua: { name: '全國垃圾車清運路線查詢網', url: 'https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE' },
-  yunlin: { name: '全國垃圾車清運路線查詢網', url: 'https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE' },
+  ...Object.fromEntries(Object.keys(HWMS_COUNTIES).map(city => [city, { name: '全國垃圾車清運路線查詢網', url: HWMS_ROUTE_URL }])),
 };
 
 /** The "今天有垃圾車嗎" and "資源回收車時間" sections for a city or district page. */
@@ -704,7 +704,10 @@ export function scheduleLead(
   const options = { citywideRule: adapter.citywideSchedule, districtUnit };
   // Per location (visits to the same address merged), matching the section's table
   const summary = describeWeekdayCoverage(place, summarizeWeekdayCoverage(toPlaces(stops)), adapter.displayName.endsWith('縣'));
-  return renderTodaySection(place, adapter.displayName, stops, summary, options)
+  const coverage = adapter.cityId in HWMS_COUNTIES
+    ? `<p>僅列出可定位的站點，地圖位置可能有誤差。完整班表請查閱<a href="${HWMS_ROUTE_URL}">環境部全國垃圾車清運路線查詢網</a>。</p>`
+    : '';
+  return coverage + renderTodaySection(place, adapter.displayName, stops, summary, options)
     + renderRecyclingSection(place, adapter.displayName, stops, options, SCHEDULE_SOURCES[adapter.cityId as City]);
 }
 
@@ -781,7 +784,8 @@ export async function prerender(): Promise<void> {
     }
     const source = Bun.file(`public${adapter.dataUrl}`);
     if (!await source.exists()) {
-      if (cityId === 'keelung' || cityId === 'taoyuan' || cityId === 'hsinchu' || cityId === 'tainan' || cityId === 'yilan' || cityId === 'changhua' || cityId === 'yunlin') {
+      // The original cities must exist; newer ones are skipped until their first refresh is published
+      if (!['taipei', 'new-taipei', 'taichung', 'kaohsiung'].includes(cityId)) {
         console.warn(`Skipping ${cityId}: ${source.name} not published yet`);
         continue;
       }
@@ -803,9 +807,9 @@ export async function prerender(): Promise<void> {
     const cityLastmod = lastmod(cityId, ...(cityId === 'taipei' ? ['taipei-dropoff', 'taipei-bins'] : []));
     renderedCities.push(cityId);
     for (const [district, points] of entries) {
-      const place = `${adapter.displayName}${district}`;
+      const place = district === adapter.displayName ? district : `${adapter.displayName}${district}`;
       await writePage(`/${cityId}/${slugs[district]}/`, renderSchedulePage(cityId, district,
-        `${districtStatusNote(cityId, adapter.displayName)}${dropoffNote(cityId, district)}${binsNote(cityId, district)}<p>共 ${points.length} 筆停靠時段；同站不同路線或時間分列，重複星期與清運類型合併顯示。</p>${table(points, `${adapter.displayName}${district}停靠點時間表`)}`,
+        `${districtStatusNote(cityId, adapter.displayName)}${dropoffNote(cityId, district)}${binsNote(cityId, district)}<p>共 ${points.length} 筆停靠時段；同站不同路線或時間分列，重複星期與清運類型合併顯示。</p>${table(points, `${place}停靠點時間表`)}`,
         undefined, undefined, scheduleLead(adapter, place, points)), cityLastmod);
     }
     const links = entries.map(([district, points]) => `<li><a href="/${cityId}/${slugs[district]}/">${escapeHtml(district)}垃圾車時間表</a>（${points.length} 筆）</li>`).join('');

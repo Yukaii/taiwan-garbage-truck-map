@@ -148,3 +148,12 @@ describe('runSearch', () => {
     expect(search('').matches).toHaveLength(ENTRIES.length);
   });
 });
+
+test('addresses distinguish city and county names and recognize Matsu', () => {
+  expect(parseQuery('新竹縣竹北市文田街').cities).toEqual(['hsinchu-county']);
+  expect(parseQuery('新竹市東區').cities).toEqual(['hsinchu']);
+  expect(parseQuery('嘉義市民生南路').cities).toEqual(['chiayi-city']);
+  expect(parseQuery('嘉義縣民雄鄉').cities).toEqual(['chiayi-county']);
+  expect(parseQuery('臺東縣臺東市').cities).toEqual(['taitung']);
+  expect(parseQuery('馬祖南竿鄉').cities).toEqual(['lienchiang']);
+});

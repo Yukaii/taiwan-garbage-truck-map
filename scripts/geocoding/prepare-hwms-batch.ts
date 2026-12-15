@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 /**
  * Generate TGOS batch geocoding CSV template(s) from hwms.moenv.gov.tw
- * for Changhua County (changhua) and/or Yunlin County (yunlin).
+ * for the counties sourced from HWMS (HWMS_COUNTIES in scripts/data/hwms.ts).
  *
  * Output:
  *   data/<city>-tgos-batch.csv
@@ -10,11 +10,12 @@
  * Format: id,Address,Response_Address,Response_X,Response_Y
  *
  * Usage:
- *   bun scripts/geocoding/prepare-hwms-batch.ts [changhua|yunlin|all]
+ *   bun scripts/geocoding/prepare-hwms-batch.ts [<city>[,<city>…]|all]
  */
 
 import {
   buildHwmsGeocodeQuery,
+  hwmsDistrict,
   extractEmbeddedCoords,
   fetchHwmsCountyStops,
   HWMS_COUNTIES,
@@ -69,7 +70,7 @@ async function prepareCity(city: HwmsCity): Promise<void> {
       continue;
     }
 
-    const fullAddress = buildHwmsGeocodeQuery(countyName, stop.district, stop.location);
+    const fullAddress = buildHwmsGeocodeQuery(countyName, hwmsDistrict(countyName, stop.district).query, stop.location);
     if (!fullAddress) {
       emptySkipped++;
       continue;
@@ -125,14 +126,11 @@ async function prepareCity(city: HwmsCity): Promise<void> {
 
 async function main() {
   const target = (Bun.argv[2] ?? 'all').toLowerCase();
-  const cities: HwmsCity[] =
-    target === 'all'
-      ? ['changhua', 'yunlin']
-      : target === 'changhua' || target === 'yunlin'
-        ? [target]
-        : (() => {
-            throw new Error(`Unknown city "${target}". Use changhua, yunlin, or all.`);
-          })();
+  const all = Object.keys(HWMS_COUNTIES) as HwmsCity[];
+  const cities: HwmsCity[] = target === 'all' ? all : target.split(',').map(city => {
+    if (!all.includes(city as HwmsCity)) throw new Error(`Unknown city "${city}". Use one of ${all.join(', ')}, a comma-separated list, or all.`);
+    return city as HwmsCity;
+  });
 
   for (const city of cities) {
     await prepareCity(city);

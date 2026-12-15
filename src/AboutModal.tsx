@@ -39,6 +39,17 @@ const SOURCE_LINKS: { city: City; href: string }[] = [
   { city: 'yilan', href: 'https://data.gov.tw/dataset/128901' },
   { city: 'changhua', href: 'https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE' },
   { city: 'yunlin', href: 'https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE' },
+  { city: 'hsinchu-county', href: 'https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE' },
+  { city: 'miaoli', href: 'https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE' },
+  { city: 'nantou', href: 'https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE' },
+  { city: 'chiayi-city', href: 'https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE' },
+  { city: 'chiayi-county', href: 'https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE' },
+  { city: 'pingtung', href: 'https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE' },
+  { city: 'hualien', href: 'https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE' },
+  { city: 'taitung', href: 'https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE' },
+  { city: 'penghu', href: 'https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE' },
+  { city: 'kinmen', href: 'https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE' },
+  { city: 'lienchiang', href: 'https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE' },
 ];
 
 const LINK = 'font-medium text-sky-600 underline-offset-4 hover:underline dark:text-sky-400';

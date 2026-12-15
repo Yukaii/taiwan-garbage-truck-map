@@ -27,8 +27,8 @@ describe('MCP handler', () => {
       clientInfo: { name: 'test', version: '1.0' },
     });
     expect(status).toBe(200);
-    expect(body.result.instructions).toContain(`${cityRegistry.getCityIds().length} Taiwan cities`);
-    for (const name of ['Keelung', 'Tainan', 'Yilan', 'Yunlin']) expect(body.result.instructions).toContain(name);
+    expect(body.result.instructions).toContain(`all ${cityRegistry.getCityIds().length} Taiwan cities and counties`);
+    for (const name of ['Taipei', 'Tainan', 'Kinmen', 'Matsu', 'list_cities']) expect(body.result.instructions).toContain(name);
   });
 
   test('list_cities returns compact text summary alongside structuredContent', async () => {
@@ -39,6 +39,13 @@ describe('MCP handler', () => {
     expect(structuredContent.cities).toHaveLength(count);
     expect(content[0].text).toContain(`${count} supported cities`);
     expect(content[0].text).not.toContain('{"cities"');
+  });
+
+  test('find_nearby_points accepts the northernmost stops in Matsu', async () => {
+    const { body } = await rpc('tools/list');
+    const nearby = body.result.tools.find((tool: { name: string }) => tool.name === 'find_nearby_points');
+    expect(nearby.inputSchema.properties.lat.maximum).toBeGreaterThanOrEqual(cityRegistry.getCityBounds('lienchiang').north);
+    expect(nearby.inputSchema.properties.lng.minimum).toBeLessThanOrEqual(cityRegistry.getCityBounds('kinmen').west);
   });
 
   test('get_live_trucks rejects partial coordinates (lat without lng)', async () => {

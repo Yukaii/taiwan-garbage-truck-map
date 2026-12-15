@@ -1,7 +1,7 @@
 import { CityDataAdapter } from './BaseAdapter';
 import { stablePointId } from '../pointId';
 import { parseCompactDays } from '../schedule';
-import type { CollectionSchedule, HwmsTrashCollectionPoint, UnifiedTrashCollectionPoint } from '../../types';
+import type { CollectionSchedule, HwmsCityId, HwmsTrashCollectionPoint, UnifiedTrashCollectionPoint } from '../../types';
 
 function buildHwmsSchedule(point: HwmsTrashCollectionPoint): CollectionSchedule | undefined {
   const garbage = point.garbageDays ? parseCompactDays(point.garbageDays) : undefined;
@@ -22,7 +22,7 @@ function buildHwmsSchedule(point: HwmsTrashCollectionPoint): CollectionSchedule 
  */
 export abstract class HwmsCityAdapter extends CityDataAdapter<HwmsTrashCollectionPoint> {
   readonly dataType = 'static' as const;
-  abstract override readonly cityId: 'changhua' | 'yunlin';
+  abstract override readonly cityId: HwmsCityId;
 
   async fetchRawData(): Promise<HwmsTrashCollectionPoint[]> {
     return this.fetchJson<HwmsTrashCollectionPoint[]>(this.dataUrl);

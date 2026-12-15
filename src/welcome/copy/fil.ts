@@ -70,7 +70,7 @@ export const fil: WelcomeCopy = {
   },
   cities: {
     eyebrow: 'Sakop na lugar',
-    title: 'Sakop ang 11 lungsod at lalawigan sa Taiwan',
+    title: 'Sakop ang 22 lungsod at lalawigan sa Taiwan',
     subtitle: 'Mahigit 90,000 opisyal na oras ng hintuan, lingguhang ina-update mula sa open data ng gobyerno, kasama ang mga talahanayan ng iskedyul bawat distrito (sa Chinese).',
     scheduleCta: 'Iskedyul',
     mapCta: 'Tingnan lahat ng hintuan sa mapa',

@@ -70,7 +70,7 @@ export const vi: WelcomeCopy = {
   },
   cities: {
     eyebrow: 'Phạm vi hỗ trợ',
-    title: 'Hỗ trợ 11 thành phố & huyện tại Đài Loan',
+    title: 'Hỗ trợ 22 thành phố & huyện tại Đài Loan',
     subtitle: 'Hơn 90.000 khung giờ điểm dừng chính thức, tự động cập nhật hàng tuần từ dữ liệu mở của chính phủ, kèm bảng giờ theo quận (tiếng Trung).',
     scheduleCta: 'Xem lịch trình',
     mapCta: 'Khám phá tất cả điểm dừng trên bản đồ',

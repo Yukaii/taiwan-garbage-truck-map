@@ -70,7 +70,7 @@ export const id: WelcomeCopy = {
   },
   cities: {
     eyebrow: 'Wilayah cakupan',
-    title: 'Mencakup 11 kota & kabupaten di Taiwan',
+    title: 'Mencakup 22 kota & kabupaten di Taiwan',
     subtitle: 'Lebih dari 90.000 jadwal henti resmi yang disinkronkan tiap minggu dari data terbuka pemerintah, plus jadwal per distrik (Mandarin).',
     scheduleCta: 'Lihat jadwal',
     mapCta: 'Jelajahi semua titik di peta',

@@ -136,9 +136,9 @@ export function registerTools(server: McpServer): void {
     {
       title: 'Find nearby collection points',
       description:
-        'Find garbage-truck stops near WGS84 coordinates across 9 supported Taiwan cities, nearest first, with HH:MM arrival/departure times (Asia/Taipei) and weekly schedules. Searches all overlapping cities unless `city` is given.',
+        'Find garbage-truck stops near WGS84 coordinates across Taiwan’s cities and counties, nearest first, with HH:MM arrival/departure times (Asia/Taipei) and weekly schedules. Searches all overlapping cities unless `city` is given.',
       inputSchema: z.object({
-        lat: z.number().min(21).max(26),
+        lat: z.number().min(21).max(26.5), // Includes Matsu, north of 26°N
         lng: z.number().min(118).max(123),
         radiusMeters: z.number().int().min(50).max(2000).default(500),
         limit: z.number().int().min(1).max(20).default(10),

@@ -27,7 +27,8 @@ import { positionOnRoute, snapStopsToLine, type StopSnap } from './utils/routeLi
 import type { TaipeiClock } from './utils/taipeiTime';
 import { nextServiceDay, typesOn } from './cities/schedule';
 import { useI18n } from './i18n';
-import type { City } from './cities/cityRegistry';
+import { cityRegistry, type City } from './cities/cityRegistry';
+import { HwmsCityAdapter } from './cities/adapters/HwmsAdapter';
 import { useStopText } from './i18n/stopTranslations';
 import { SearchResults } from './SearchResults';
 import { StopTextLine } from './StopTextLine';
@@ -1282,6 +1283,9 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
                   className="m-0 mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-300"
                   originalClassName="text-[11px] text-neutral-500 dark:text-neutral-400"
                 />
+                {cityRegistry.getAdapter(popupInfo.source) instanceof HwmsCityAdapter && (
+                  <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{t.stop.approximateLocation}</p>
+                )}
 
                 {(() => {
                   const label = (

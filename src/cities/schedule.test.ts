@@ -167,4 +167,16 @@ test('viewport and share helpers include keelung, taoyuan, hsinchu, changhua and
   expect(getCitiesInViewport({ north: 24.12, south: 24.02, east: 120.6, west: 120.48 }, 8)).toEqual([]);
   expect(getCityFromPointId('changhua-abc123')).toBe('changhua');
   expect(getCityFromPointId('yunlin-xyz789')).toBe('yunlin');
+  expect(getCityFromPointId('hsinchu-county-sabc')).toBe('hsinchu-county');
+  expect(getCityFromPointId('chiayi-city-sabc')).toBe('chiayi-city');
+  expect(getCityFromPointId('new-taipei-sabc')).toBe('new-taipei');
+});
+
+test('HWMS cities load at the minimum zoom, including overlapping Chiayi bounds and the islands', () => {
+  const chiayi = { north: 23.49, south: 23.47, east: 120.46, west: 120.44 };
+  expect(getCitiesInViewport(chiayi, 10)).toEqual(expect.arrayContaining(['chiayi-city', 'chiayi-county']));
+  expect(getCitiesInViewport(chiayi, 9)).toEqual([]);
+  expect(getCitiesInViewport({ north: 26.17, south: 26.16, east: 119.96, west: 119.95 }, 12)).toContain('lienchiang');
+  expect(getCitiesInViewport({ north: 24.44, south: 24.43, east: 118.33, west: 118.31 }, 12)).toContain('kinmen');
+  expect(getCitiesInViewport({ north: 23.58, south: 23.56, east: 119.61, west: 119.60 }, 12)).toContain('penghu');
 });

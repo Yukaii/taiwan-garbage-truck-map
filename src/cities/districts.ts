@@ -84,4 +84,68 @@ export const districtSlugs: Record<City, Record<string, string>> = {
     東勢鄉: 'dongshi', 林內鄉: 'linnei', 水林鄉: 'shuilin', 莿桐鄉: 'citong',
     虎尾鎮: 'huwei', 褒忠鄉: 'baozhong', 西螺鎮: 'xiluo', 麥寮鄉: 'mailiao',
   },
+  'hsinchu-county': {
+    五峰鄉: 'wufeng', 北埔鄉: 'beipu', 寶山鄉: 'baoshan', 尖石鄉: 'jianshi',
+    峨眉鄉: 'emei', 新埔鎮: 'xinpu', 新豐鄉: 'xinfeng', 橫山鄉: 'hengshan',
+    湖口鄉: 'hukou', 竹北市: 'zhubei', 竹東鎮: 'zhudong', 芎林鄉: 'qionglin',
+    關西鎮: 'guanxi',
+  },
+  miaoli: {
+    三灣鄉: 'sanwan', 三義鄉: 'sanyi', 公館鄉: 'gongguan', 卓蘭鎮: 'zhuolan',
+    南庄鄉: 'nanzhuang', 大湖鄉: 'dahu', 後龍鎮: 'houlong', 泰安鄉: 'tai-an',
+    獅潭鄉: 'shitan', 竹南鎮: 'zhunan', 苑裡鎮: 'yuanli', 苗栗市: 'miaoli',
+    西湖鄉: 'xihu', 通霄鎮: 'tongxiao', 造橋鄉: 'zaoqiao', 銅鑼鄉: 'tongluo',
+    頭份市: 'toufen', 頭屋鄉: 'touwu',
+  },
+  nantou: {
+    中寮鄉: 'zhongliao', 仁愛鄉: 'ren-ai', 信義鄉: 'xinyi', 南投市: 'nantou',
+    名間鄉: 'mingjian', 國姓鄉: 'guoxing', 埔里鎮: 'puli', 水里鄉: 'shuili',
+    竹山鎮: 'zhushan', 草屯鎮: 'caotun', 集集鎮: 'jiji', 魚池鄉: 'yuchi',
+    鹿谷鄉: 'lugu',
+  },
+  'chiayi-city': {
+    // HWMS files every route under 嘉義市環保局 (scripts/data/hwms.ts hwmsDistrict)
+    嘉義市: 'chiayi',
+  },
+  'chiayi-county': {
+    中埔鄉: 'zhongpu', 六腳鄉: 'liujiao', 大埔鄉: 'dapu', 大林鎮: 'dalin',
+    太保市: 'taibao', 布袋鎮: 'budai', 新港鄉: 'xingang', 朴子市: 'puzi',
+    東石鄉: 'dongshi', 梅山鄉: 'meishan', 民雄鄉: 'minxiong', 水上鄉: 'shuishang',
+    溪口鄉: 'xikou', 番路鄉: 'fanlu', 竹崎鄉: 'zhuqi', 義竹鄉: 'yizhu',
+    阿里山鄉: 'alishan', 鹿草鄉: 'lucao',
+  },
+  pingtung: {
+    三地門鄉: 'sandimen', 九如鄉: 'jiuru', 佳冬鄉: 'jiadong', 來義鄉: 'laiyi',
+    內埔鄉: 'neipu', 南州鄉: 'nanzhou', 屏東市: 'pingtung', 崁頂鄉: 'kanding',
+    恆春鎮: 'hengchun', 新園鄉: 'xinyuan', 新埤鄉: 'xinpi', 春日鄉: 'chunri',
+    東港鎮: 'donggang', 枋寮鄉: 'fangliao', 枋山鄉: 'fangshan', 林邊鄉: 'linbian',
+    泰武鄉: 'taiwu', 滿州鄉: 'manzhou', 潮州鎮: 'chaozhou', 牡丹鄉: 'mudan',
+    獅子鄉: 'shizi', 琉球鄉: 'liuqiu', 瑪家鄉: 'majia', 竹田鄉: 'zhutian',
+    萬丹鄉: 'wandan', 萬巒鄉: 'wanluan', 車城鄉: 'checheng', 里港鄉: 'ligang',
+    長治鄉: 'changzhi', 霧臺鄉: 'wutai', 高樹鄉: 'gaoshu', 鹽埔鄉: 'yanpu',
+    麟洛鄉: 'linluo',
+  },
+  hualien: {
+    光復鄉: 'guangfu', 卓溪鄉: 'zhuoxi', 吉安鄉: 'ji-an', 壽豐鄉: 'shoufeng',
+    富里鄉: 'fuli', 新城鄉: 'xincheng', 玉里鎮: 'yuli', 瑞穗鄉: 'ruisui',
+    秀林鄉: 'xiulin', 花蓮市: 'hualien', 萬榮鄉: 'wanrong', 豐濱鄉: 'fengbin',
+    鳳林鎮: 'fenglin',
+  },
+  taitung: {
+    卑南鄉: 'beinan', 台東市: 'taitung', 大武鄉: 'dawu', 太麻里鄉: 'taimali',
+    延平鄉: 'yanping', 成功鎮: 'chenggong', 東河鄉: 'donghe', 池上鄉: 'chishang',
+    海端鄉: 'haiduan', 綠島鄉: 'lyudao', 蘭嶼鄉: 'lanyu', 達仁鄉: 'daren',
+    金峰鄉: 'jinfeng', 長濱鄉: 'changbin', 關山鎮: 'guanshan', 鹿野鄉: 'luye',
+  },
+  penghu: {
+    七美鄉: 'qimei', 望安鄉: 'wang-an', 湖西鄉: 'huxi', 白沙鄉: 'baisha',
+    西嶼鄉: 'xiyu', 馬公市: 'magong',
+  },
+  kinmen: {
+    烈嶼鄉: 'lieyu', 烏坵鄉: 'wuqiu', 金城鎮: 'jincheng', 金寧鄉: 'jinning',
+    金沙鎮: 'jinsha', 金湖鎮: 'jinhu',
+  },
+  lienchiang: {
+    北竿鄉: 'beigan', 南竿鄉: 'nangan', 東引鄉: 'dongyin', 莒光鄉: 'juguang',
+  },
 };

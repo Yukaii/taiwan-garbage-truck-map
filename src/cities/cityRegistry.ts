@@ -1,4 +1,5 @@
 import type { CityDataAdapter } from './adapters/BaseAdapter';
+import type { CityId } from '../types';
 import { TaipeiAdapter } from './adapters/TaipeiAdapter';
 import { NewTaipeiAdapter } from './adapters/NewTaipeiAdapter';
 import { KeelungAdapter } from './adapters/KeelungAdapter';
@@ -10,23 +11,13 @@ import { KaohsiungAdapter } from './adapters/KaohsiungAdapter';
 import { YilanAdapter } from './adapters/YilanAdapter';
 import { ChanghuaAdapter } from './adapters/ChanghuaAdapter';
 import { YunlinAdapter } from './adapters/YunlinAdapter';
+import { HWMS_COUNTY_ADAPTERS } from './adapters/HwmsCountyAdapters';
 
 /**
  * City identifier type
  * Add new city IDs here when expanding support
  */
-export type City =
-  | 'taipei'
-  | 'new-taipei'
-  | 'keelung'
-  | 'taoyuan'
-  | 'hsinchu'
-  | 'taichung'
-  | 'tainan'
-  | 'kaohsiung'
-  | 'yilan'
-  | 'changhua'
-  | 'yunlin';
+export type City = CityId;
 
 /**
  * Central registry of all supported cities
@@ -55,6 +46,7 @@ class CityRegistry {
     this.register(new YilanAdapter());
     this.register(new ChanghuaAdapter());
     this.register(new YunlinAdapter());
+    for (const Adapter of HWMS_COUNTY_ADAPTERS) this.register(new Adapter());
   }
 
   /**

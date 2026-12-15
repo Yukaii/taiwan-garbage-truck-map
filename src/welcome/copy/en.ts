@@ -70,7 +70,7 @@ export const en: WelcomeCopy = {
   },
   cities: {
     eyebrow: 'Coverage',
-    title: '11 Taiwanese cities & counties covered',
+    title: '22 Taiwanese cities & counties covered',
     subtitle: 'Over 90,000 official stop times, synced weekly from open government data, plus district timetables (in Traditional Chinese).',
     scheduleCta: 'Timetable',
     mapCta: 'Explore all stops on the map',
