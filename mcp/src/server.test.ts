@@ -1,6 +1,8 @@
 import { cityRegistry } from '../../src/cities/cityRegistry';
 import { describe, expect, test } from 'bun:test';
 import { POST } from '../handler';
+import manifest from '../server.json';
+import card from '../public/server-card.json';
 
 async function rpc(method: string, params: Record<string, unknown> = {}) {
   const res = await POST(
@@ -27,8 +29,28 @@ describe('MCP handler', () => {
       clientInfo: { name: 'test', version: '1.0' },
     });
     expect(status).toBe(200);
+    expect(body.result.serverInfo).toMatchObject({ name: manifest.name, version: manifest.version });
+    expect(card).toMatchObject({ name: manifest.name, version: manifest.version, description: manifest.description });
+    expect(manifest.description.length).toBeLessThanOrEqual(100);
     expect(body.result.instructions).toContain(`all ${cityRegistry.getCityIds().length} Taiwan cities and counties`);
     for (const name of ['Taipei', 'Tainan', 'Kinmen', 'Matsu', 'list_cities']) expect(body.result.instructions).toContain(name);
+  });
+
+  test('the registry and landing page describe the current cities and tools', async () => {
+    const publishers = manifest._meta['io.modelcontextprotocol.registry/publisher-provided'];
+    expect(Object.keys(publishers)).toEqual([manifest.name]);
+    const [meta] = Object.values(publishers);
+    const cities = cityRegistry.getCityIds();
+    expect(meta.cities).toEqual(cities);
+    expect(manifest.description).toContain(String(cities.length));
+
+    const { body } = await rpc('tools/list');
+    const tools = body.result.tools.map((tool: { name: string }) => tool.name).sort();
+    expect([...meta.tools].sort()).toEqual(tools);
+    const html = await Bun.file(new URL('../public/index.html', import.meta.url)).text();
+    const pageTools = [...html.matchAll(/<th><code>(\w+)<\/code><\/th>/g)].map(match => match[1]);
+    expect(pageTools.sort()).toEqual(tools);
+    expect(html.match(/<meta name="description" content="([^"]+)"/)?.[1]).toContain(String(cities.length));
   });
 
   test('list_cities returns compact text summary alongside structuredContent', async () => {

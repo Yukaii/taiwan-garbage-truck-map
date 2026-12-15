@@ -24,21 +24,21 @@
 | LLM 導覽 | https://mcp.garbage.yukai.dev/llms.txt |
 | 原始碼 | https://github.com/Yukaii/taiwan-garbage-truck-map （MCP 原始碼在 `mcp/`） |
 | 授權 | MIT |
-| 伺服器版本 | `0.5.0` |
+| 伺服器版本 | `0.8.0` |
 | 支援縣市 | 全台 22 縣市（ID 以 `list_cities` 為準） |
 | 時區 | `Asia/Taipei`（所有時間皆為台北時間） |
 
 ### 0.2 簡短描述（一句話）
 
-- **繁體中文**：查詢全台 22 縣市垃圾車與資源回收車的停靠點、路線、抵達時間與即時位置，以及台北市的垃圾自行送交地點與路邊垃圾桶。
-- **English**：Find garbage and recycling truck stops, routes, arrival times and live positions in all 22 Taiwan cities and counties, plus Taipei's household-waste drop-off sites and street bins.
+- **繁體中文**：查詢全台 22 縣市垃圾車與資源回收車的站點和班表、新北市與台中市的即時 GPS，以及台北市的垃圾自行送交地點和路邊垃圾桶。
+- **English**：Find garbage and recycling truck schedules across Taiwan’s 22 cities and counties, live GPS in New Taipei and Taichung, and household waste drop-off sites and street bins in Taipei.
 
 ### 0.3 完整描述
 
 - **繁體中文**：
-  台灣垃圾車地圖的官方 MCP 伺服器（唯讀、免金鑰）。以全台 22 縣市政府及環境部開放資料為基礎，提供垃圾車與資源回收車的停靠點、清運路線與預計抵達／離開時間查詢，資料每週自動同步。內建七個工具：`list_cities`（支援的縣市與範圍）、`find_nearby_points`（依經緯度找 50–2,000 公尺內的停靠點，由近而遠）、`search_points`（以行政區、里別、路名、路線關鍵字搜尋，繁體中文）、`get_schedule`（取得單一停靠點與同一路線上所有站點的抵達順序，含每週收運日）、`get_live_trucks`（新北市與台中市垃圾車的即時 GPS 位置）、`find_street_bins`（台北市路邊行人專用清潔箱）、`find_dropoff_sites`（台北市清潔隊限時收受點與週三、週日廚餘收受點：開放時間、現在是否開放、可收項目）。所有時間皆為 Asia/Taipei 台北時間。
+  台灣垃圾車地圖的官方 MCP 伺服器（唯讀、免金鑰）。以全台 22 縣市政府及環境部開放資料為基礎，提供垃圾車與資源回收車的停靠點、清運路線與預計抵達／離開時間查詢，每週檢查資料更新。環境部路線僅列出能定位的站點，部分地標與路口的位置為估算值。內建七個工具：`list_cities`（支援的縣市與範圍）、`find_nearby_points`（依經緯度找 50–2,000 公尺內的停靠點，由近而遠）、`search_points`（以行政區、里別、路名、路線關鍵字搜尋，繁體中文）、`get_schedule`（取得單一停靠點與同一路線的停靠順序，可分頁查詢，含每週收運日）、`get_live_trucks`（新北市與台中市垃圾車的即時 GPS 位置）、`find_street_bins`（台北市路邊行人專用清潔箱）、`find_dropoff_sites`（台北市清潔隊限時收受點與週三、週日廚餘收受點：開放時間、現在是否開放、可收項目）。所有時間皆為 Asia/Taipei 台北時間。
 - **English**：
-  The official MCP server for the Taiwan Garbage Truck Map — read-only and no API key required. Built on the open-data portals of all 22 cities and counties of Taiwan, it answers "when does the garbage truck reach my street?" with garbage and recycling truck stops, collection routes, and scheduled arrival/departure times, checked weekly against the source portals. Seven tools are exposed: `list_cities` (supported cities and their bounding boxes), `find_nearby_points` (stops within 50–2,000 m of a coordinate, nearest first), `search_points` (search a city's stops by district, village, road, or route keyword in Traditional Chinese), `get_schedule` (one stop plus every stop on the same route in arrival order, including weekly collection days), `get_live_trucks` (live GPS positions of New Taipei and Taichung trucks), `find_street_bins` (Taipei's public street bins), and `find_dropoff_sites` (Taipei's sanitation-team sites where residents drop off household waste themselves, with weekly hours, open-now status and what each takes). All times are in `Asia/Taipei` local time.
+  The official MCP server for the Taiwan Garbage Truck Map — read-only and no API key required. It covers all 22 cities and counties of Taiwan using local government and Ministry of Environment data checked weekly. Ministry routes include only stops we could locate. Positions for landmarks and intersections may be approximate. Seven tools are exposed: `list_cities` (supported cities and their bounding boxes), `find_nearby_points` (stops within 50–2,000 m of a coordinate, nearest first), `search_points` (search a city's stops by district, village, road, or route keyword in Traditional Chinese), `get_schedule` (one stop and a paginated list of stops in route order, including weekly collection days), `get_live_trucks` (live GPS positions of New Taipei and Taichung trucks), `find_street_bins` (Taipei's public street bins), and `find_dropoff_sites` (Taipei's sanitation-team sites where residents drop off household waste themselves, with weekly hours, open-now status and what each takes). All times are in `Asia/Taipei` local time.
 
 ### 0.4 工具清單
 
@@ -47,7 +47,7 @@
 | `list_cities` | 列出支援的縣市、ID 與經緯度範圍 | （無） |
 | `find_nearby_points` | 依座標找附近停靠點，由近而遠排序，含抵達時間 | `lat`、`lng`、`radiusMeters`（50–2000，預設 500）、`limit`（1–20，預設 10）、`city`（選填） |
 | `search_points` | 以行政區／里別／地點／路線關鍵字搜尋（繁體中文，空白分隔的詞必須全部符合） | `city`、`query`、`limit` |
-| `get_schedule` | 取得單一停靠點，以及同一路線上所有站點（依抵達順序） | `pointId`（來自上面兩個工具） |
+| `get_schedule` | 取得單一停靠點，依路線順序分頁列出沿途站點 | `pointId`（來自上面兩個工具）、`limit`（1–50，預設 30）、`offset`（省略時以該站為中心） |
 | `get_live_trucks` | 新北市、台中市垃圾車的即時 GPS 位置（10 分鐘內的定位），可依座標篩選最近的車 | `city`（`new-taipei`／`taichung`）、`lat`、`lng`、`radiusMeters`（100–10000，預設 3000）、`limit`（1–100，預設 20） |
 | `find_street_bins` | 台北市路邊行人專用清潔箱與捷運站、公園等場域清潔箱，由近而遠（只收小型垃圾，嚴禁家用垃圾） | `lat`、`lng`、`radiusMeters`（50–2000，預設 500）、`limit`（1–20，預設 5）、`kind`（`street`／`venue`） |
 | `find_dropoff_sites` | 台北市可自行送交家用垃圾的清潔隊限時收受點與週三、週日廚餘收受點：每週開放時間、現在是否開放、可收項目、環保局備註原文 | `lat`、`lng`、`radiusMeters`（100–10000，預設 3000）、`limit`（1–20，預設 5）、`accepts`（`garbage`／`recycling`／`foodscraps`）、`openNow` |
@@ -68,7 +68,7 @@ English：
 
 1. When will the garbage truck reach 25.0330, 121.5654 in Taipei?
 2. List the recycling stops on 安和路 in 新北市 (new-taipei).
-3. Show me the full route and stop order for point `taipei-12345`.
+3. Show me the full route and stop order for the first stop you found.
 4. Does Taichung collect general waste in 西屯區 on Wednesdays?
 5. What Kaohsiung general-waste stops are near 22.6150, 120.3014?
 
@@ -95,7 +95,7 @@ curl -s https://mcp.garbage.yukai.dev/mcp/server-card
 
 - **瀏覽器來源限制**：伺服器會拒絕帶有 `Origin` 標頭、且該來源不在 `MCP_ALLOWED_ORIGINS` 白名單內的請求（回 `403`）。原生 / 伺服器端客戶端不會送 `Origin`，因此 Smithery、Glama 等掃描器不受影響；但若希望**在瀏覽器內**使用（例如 Glama Inspector、Claude 網頁版）能連線，需把該來源加入 Vercel 專案的 `MCP_ALLOWED_ORIGINS` 環境變數（見第 8 節）。
 - **速率限制**：每 IP 每分鐘 60 次請求（Vercel Firewall 規則 `mcp-rate-limit`）。
-- **冷啟動**：台中市資料約 50 MB，首次載入約需 1 秒、記憶體約 400 MB。
+- **冷啟動**：台中市資料精簡後約 8 MB，伺服器在首次查詢時載入。
 - **協定版本**：本機與線上端點已於 2026-10-20 實測 `initialize`，支援 `2025-11-25`、`2025-06-18`、`2025-03-26`，Server Card 同步列出這三個版本。請求 `2026-07-28` 時會協商回 `2025-11-25`，因此不宣稱支援該版本。現有 handler 不提供 `server/discover`；以 `initialize` 回應檢查伺服器名稱及版本。
 
 ---
@@ -170,7 +170,7 @@ mcp-publisher publish mcp/server.json
 - 同一個 remote URL 可以掛在多個 server name 上（Registry 以 remote URL 查詢時「may match multiple server names」），所以改名時新舊名稱可以並存，不必先刪除舊名稱。
 - 純遠端（remote-only）伺服器**不需要** `packages`，也不需要 npm 上的 `mcpName` 驗證。
 - `description` 上限 100 字元；`mcp/server.json` 與 server card 的描述必須完全一致。
-- 發布新版本時，修改 `mcp/server.json` 的 `version`（並同步 `mcp/public/server-card.json` 與 `mcp/handler.ts` 的 `serverInfo.version`）後重新 publish。
+- [已發布的版本與中繼資料無法覆寫](https://modelcontextprotocol.io/registry/versioning)。更新目錄內容時，在 `mcp/server.json`、`mcp/public/server-card.json` 和 `mcp/handler.ts` 同步升版，並更新本頁版本。執行 `mcp-publisher validate mcp/server.json`，待正式站的 `initialize` 和 Server Card 都回傳新版後，再發布到 Registry。
 - 若要自動發布，可用 GitHub Actions OIDC（`mcp-publisher login github-oidc`）或 DNS 驗證 + `MCP_PRIVATE_KEY` secret（https://modelcontextprotocol.io/docs/.../github-actions）。
 
 ### 1.5 舊名稱 `dev.yukai/taipei-trash`（2026-12 改名）
@@ -338,7 +338,7 @@ mcp.so 為**付費提交**：一次性發布費 **US$39**。可選加購項目�
 ```markdown
 - [Taiwan Garbage Truck Map](https://garbage.yukai.dev) `https://mcp.garbage.yukai.dev/mcp`
   [![Taiwan Garbage Truck Map MCP connector](https://glama.ai/mcp/connectors/dev.yukai/taiwan-garbage-truck-map/badges/score.svg)](https://glama.ai/mcp/connectors/dev.yukai/taiwan-garbage-truck-map)
-  🔓 - Garbage and recycling truck stops, routes and arrival times for all 22 Taiwan cities and counties, with live truck GPS in New Taipei and Taichung.
+  🔓 - Garbage truck schedules across Taiwan’s 22 cities and counties, with live GPS in New Taipei and Taichung.
 ```
 
 > badge 的 `NAMESPACE/NAME` 要與 Glama Connector 網址一致；本案的識別代號為 `dev.yukai/taiwan-garbage-truck-map`（也就是 `serverInfo.name`）。請在 Glama 建立 Connector 後，**複製它實際顯示的網址**再貼進 README，CI 會驗證 badge 指向的 Connector 存在。

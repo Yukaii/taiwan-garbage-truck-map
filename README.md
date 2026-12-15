@@ -46,7 +46,7 @@
 
 ## MCP Server
 
-提供免金鑰、唯讀的 [MCP](https://modelcontextprotocol.io) 伺服器，讓 AI 助理可直接查詢附近站點、班表、即時位置、台北限時收受點與路邊垃圾桶：
+透過免金鑰、唯讀的 [MCP](https://modelcontextprotocol.io) 伺服器，AI 助理可查詢全台 22 縣市的垃圾車站點和班表。新北市、台中市另有即時 GPS，台北市另可查詢垃圾自行送交地點與路邊垃圾桶。
 
 ```json
 {

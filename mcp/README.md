@@ -2,13 +2,15 @@
 
 Read-only [Model Context Protocol](https://modelcontextprotocol.io) server for the garbage-truck dataset powering [garbage.yukai.dev](https://garbage.yukai.dev). Built on `mcp-handler` 2.x and `@modelcontextprotocol/server` 2.x, exposing a single stateless Streamable HTTP endpoint supporting MCP protocol versions `2025-11-25`, `2025-06-18`, and `2025-03-26`.
 
+The server covers schedules in all 22 cities and counties of Taiwan. Live GPS is available only in New Taipei and Taichung. Taipei also has household waste drop-off sites and public street bins. For Ministry of Environment routes, the server omits stops without coordinates and returns approximate positions for geocoded addresses.
+
 The server reuses the web app's city adapters (`../src/cities`), keeping field mappings identical across the site and MCP responses. Data is fetched from the published JSON files (`DATA_BASE_URL`, defaulting to `https://garbage.yukai.dev`) and cached in memory for one hour per warm instance. Cities load lazily on demand (Taichung's compacted dataset is ~8 MB raw / ~0.64 MB gzipped).
 
 ## Tools
 
 | Tool | Purpose |
 |---|---|
-| `list_cities` | List supported cities, their IDs, and geographic bounding boxes |
+| `list_cities` | List supported cities and counties, their IDs, and geographic bounds |
 | `find_nearby_points` | Find stops within 50–2,000 m of a coordinate, sorted nearest first |
 | `search_points` | Search stops in a city by district, village, road, or route keyword (`台`/`臺` normalized) |
 | `get_schedule` | Retrieve a stop along with stops on its route in order (paginated via `limit`/`offset`, centered on the target stop by default), with a map link for the stop |
