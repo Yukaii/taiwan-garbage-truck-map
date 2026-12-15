@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState, useMemo } from 'react';
-import { MessageSquarePlus, RotateCw } from 'lucide-react';
+import { ChevronUp, MessageSquarePlus, RotateCw } from 'lucide-react';
 import type { TimeFilterMode } from './TimeFilter';
 import {
   fetchMultipleCities,
@@ -568,78 +568,82 @@ function App() {
         </aside>
       )}
 
-      <footer className="hidden border-t border-neutral-200/80 bg-neutral-50 px-4 py-2.5 text-xs text-neutral-500 dark:border-neutral-800/80 dark:bg-neutral-950 dark:text-neutral-400 md:block md:px-6" style={{ paddingLeft: 'max(1.5rem, env(safe-area-inset-left))', paddingRight: 'max(1.5rem, env(safe-area-inset-right))', paddingBottom: 'max(0.625rem, env(safe-area-inset-bottom))' }}>
-        {/* Crawlable links to the static city schedules (scripts/prerender.ts): Google
-            renders this page with JS, so the <noscript> copies in index.html don't count
-            as internal links, and city queries were landing on this page instead. */}
-        {/* Kept in Chinese in every language: the schedule pages are Chinese-only, and these
-            links are what search engines follow to them */}
-        <nav aria-label="各縣市垃圾車時間表" lang="zh-Hant-TW" className="mx-auto mb-1.5 flex flex-wrap gap-x-3 gap-y-1">
-          <a
-            href="/live/"
-            className="underline-offset-4 hover:text-sky-600 hover:underline dark:hover:text-sky-400"
+      <footer className="hidden flex-wrap items-center justify-between gap-x-5 gap-y-1 border-t border-neutral-200/80 bg-neutral-50 py-2 text-xs text-neutral-500 dark:border-neutral-800/80 dark:bg-neutral-950 dark:text-neutral-400 md:flex" style={{ paddingLeft: 'max(1.5rem, env(safe-area-inset-left))', paddingRight: 'max(1.5rem, env(safe-area-inset-right))', paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}>
+        <nav aria-label="各縣市垃圾車時間表" lang="zh-Hant-TW" className="group flex items-center gap-4">
+          <button
+            type="button"
+            popoverTarget="city-schedules"
+            className="inline-flex min-h-6 cursor-pointer items-center gap-1 font-medium text-neutral-700 [anchor-name:--schedule-toggle] hover:text-sky-600 dark:text-neutral-300 dark:hover:text-sky-400"
           >
+            各縣市垃圾車時間表
+            <ChevronUp aria-hidden="true" className="size-3.5 group-has-[:popover-open]:rotate-180" />
+          </button>
+          {/* Keep every Chinese schedule link in the initial DOM for crawlers that render JS
+              and skip index.html's noscript links. The native popover controls visibility only. */}
+          <div
+            id="city-schedules"
+            popover="auto"
+            className="fixed top-auto right-auto bottom-24 left-[max(1.5rem,var(--safe-left))] m-0 max-h-[60dvh] overflow-y-auto overscroll-contain rounded-xl border border-neutral-200 bg-white p-2 text-neutral-700 shadow-xl supports-[bottom:anchor(top)]:bottom-[calc(anchor(--schedule-toggle_top,5.25rem)+0.75rem)] dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200"
+          >
+            <div className="grid grid-cols-3 gap-x-1">
+              {cityRegistry.getAllAdapters().map(adapter => (
+                <a
+                  key={adapter.cityId}
+                  href={`/${adapter.cityId}/`}
+                  className="rounded-lg px-3 py-2 text-sm hover:bg-neutral-100 focus-visible:outline-offset-[-2px] dark:hover:bg-neutral-800"
+                >
+                  {adapter.displayName}垃圾車時間表
+                </a>
+              ))}
+            </div>
+          </div>
+          <a href="/live/" className="underline-offset-4 hover:text-sky-600 hover:underline dark:hover:text-sky-400">
             各縣市即時動態
           </a>
-          {/* Static street-bin pages (/bins/, scripts/prerender.ts) */}
-          <a
-            href="/bins/taipei/"
-            className="underline-offset-4 hover:text-sky-600 hover:underline dark:hover:text-sky-400"
-          >
+          <a href="/bins/taipei/" className="underline-offset-4 hover:text-sky-600 hover:underline dark:hover:text-sky-400">
             台北市垃圾桶位置
           </a>
-          {cityRegistry.getAllAdapters().map(adapter => (
-            <a
-              key={adapter.cityId}
-              href={`/${adapter.cityId}/`}
-              className="underline-offset-4 hover:text-sky-600 hover:underline dark:hover:text-sky-400"
-            >
-              {adapter.displayName}垃圾車時間表
-            </a>
-          ))}
         </nav>
-        <div className="mx-auto flex flex-wrap items-center justify-between gap-2">
-          <span>
-            {t.app.dataSource}
-            {dataUpdatedAt && t.app.dataUpdatedAt(dataUpdatedAt)}
-            {t.app.dataDisclaimer}
-            <button
-              onClick={() => {
-                setScrollToSupport(false);
-                setIsAboutOpen(true);
-              }}
-              className="ml-1 font-medium text-sky-600 underline-offset-4 hover:underline dark:text-sky-400"
-              type="button"
-            >
-              {t.app.readMore}
-            </button>
-          </span>
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => {
-                setScrollToSupport(true);
-                setIsAboutOpen(true);
-              }}
-              className="font-medium text-sky-600 underline-offset-4 hover:underline dark:text-sky-400"
-              type="button"
-            >
-              {t.app.buyCoffee}
-            </button>
-            <a
-              href="https://github.com/yukaii/garbage/issues"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-sky-600 underline-offset-4 hover:underline dark:text-sky-400"
-            >
-              {t.app.reportIssue}
-            </a>
-            <a
-              href={privacyPath(locale)}
-              className="underline-offset-4 hover:text-neutral-700 hover:underline dark:hover:text-neutral-200"
-            >
-              {t.menu.privacy}
-            </a>
-          </div>
+        <span className="order-last basis-full xl:order-none xl:flex-1 xl:text-center">
+          {t.app.dataSource}
+          {dataUpdatedAt && t.app.dataUpdatedAt(dataUpdatedAt)}
+          {t.app.dataDisclaimer}
+          <button
+            onClick={() => {
+              setScrollToSupport(false);
+              setIsAboutOpen(true);
+            }}
+            className="ml-1 font-medium text-sky-600 underline-offset-4 hover:underline dark:text-sky-400"
+            type="button"
+          >
+            {t.app.readMore}
+          </button>
+        </span>
+        <div className="flex items-center gap-4">
+          <button
+            onClick={() => {
+              setScrollToSupport(true);
+              setIsAboutOpen(true);
+            }}
+            className="font-medium text-sky-600 underline-offset-4 hover:underline dark:text-sky-400"
+            type="button"
+          >
+            {t.app.buyCoffee}
+          </button>
+          <a
+            href="https://github.com/yukaii/garbage/issues"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-sky-600 underline-offset-4 hover:underline dark:text-sky-400"
+          >
+            {t.app.reportIssue}
+          </a>
+          <a
+            href={privacyPath(locale)}
+            className="underline-offset-4 hover:text-neutral-700 hover:underline dark:hover:text-neutral-200"
+          >
+            {t.menu.privacy}
+          </a>
         </div>
       </footer>
 
