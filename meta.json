@@ -63,5 +63,60 @@
     "updatedAt": "2026-12-09T16:26:43.237Z",
     "checkedAt": "2026-12-14T02:09:56.414Z",
     "records": 14190
+  },
+  "chiayi-city": {
+    "updatedAt": "2026-12-15T03:27:37.762Z",
+    "checkedAt": "2026-12-15T03:27:37.762Z",
+    "records": 939
+  },
+  "chiayi-county": {
+    "updatedAt": "2026-12-15T03:27:37.762Z",
+    "checkedAt": "2026-12-15T03:27:37.762Z",
+    "records": 1502
+  },
+  "hsinchu-county": {
+    "updatedAt": "2026-12-15T03:27:37.762Z",
+    "checkedAt": "2026-12-15T03:27:37.762Z",
+    "records": 1293
+  },
+  "hualien": {
+    "updatedAt": "2026-12-15T03:27:37.762Z",
+    "checkedAt": "2026-12-15T03:27:37.762Z",
+    "records": 1632
+  },
+  "kinmen": {
+    "updatedAt": "2026-12-15T03:27:37.762Z",
+    "checkedAt": "2026-12-15T03:27:37.762Z",
+    "records": 89
+  },
+  "lienchiang": {
+    "updatedAt": "2026-12-15T03:27:37.762Z",
+    "checkedAt": "2026-12-15T03:27:37.762Z",
+    "records": 30
+  },
+  "miaoli": {
+    "updatedAt": "2026-12-15T03:27:37.762Z",
+    "checkedAt": "2026-12-15T03:27:37.762Z",
+    "records": 1195
+  },
+  "nantou": {
+    "updatedAt": "2026-12-15T03:27:37.762Z",
+    "checkedAt": "2026-12-15T03:27:37.762Z",
+    "records": 2132
+  },
+  "penghu": {
+    "updatedAt": "2026-12-15T03:27:37.762Z",
+    "checkedAt": "2026-12-15T03:27:37.762Z",
+    "records": 440
+  },
+  "pingtung": {
+    "updatedAt": "2026-12-15T03:27:37.762Z",
+    "checkedAt": "2026-12-15T03:27:37.762Z",
+    "records": 2476
+  },
+  "taitung": {
+    "updatedAt": "2026-12-15T03:27:37.762Z",
+    "checkedAt": "2026-12-15T03:27:37.762Z",
+    "records": 200
   }
 }
