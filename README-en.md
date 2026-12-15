@@ -46,7 +46,7 @@ Data is refreshed weekly from city and Ministry of Environment open-data sources
 
 ## MCP Server
 
-A read-only, keyless [MCP](https://modelcontextprotocol.io) server is hosted for querying nearby stops, schedules, live truck positions, Taipei drop-off sites, and street bins:
+The read-only [MCP](https://modelcontextprotocol.io) server provides stops and schedules for all 22 cities and counties of Taiwan. Live GPS covers New Taipei and Taichung. Taipei also has household waste drop-off sites and street bins. No API key is required.
 
 ```json
 {
