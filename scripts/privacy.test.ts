@@ -61,6 +61,11 @@ test('privacy page describes analytics after the location/search fix (#83)', () 
   // Directions and calendar links are not recorded as outbound clicks
   expect(en).toContain('Directions and "add to Google Calendar" links are not recorded');
   expect(zh).toContain('「導航」和「加到 Google 日曆」的連結不會被記錄');
+  // Community reports: the one server-side store, what it keeps, and that the IP itself isn't kept
+  expect(en).toContain('The IP address itself is never stored');
+  expect(zh).toContain('IP 位址本身不會被保存');
+  expect(en).not.toContain('has no database of its own');
+  expect(zh).not.toContain('本站沒有自己的資料庫');
   // Tab-only sessionStorage is listed among what stays on the device
   for (const text of [zh, en]) expect(text).toContain('<code>sessionStorage</code>');
   // And it is honest about what was sent before the update

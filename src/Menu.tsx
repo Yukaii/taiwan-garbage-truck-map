@@ -12,7 +12,10 @@ import {
   ChevronRight,
   ChevronLeft,
   Check,
+  MapPinPlus,
 } from 'lucide-react';
+import { COMMUNITY_ENABLED } from './community/api';
+import { startPlaceReport } from './community/events';
 import { track } from './utils/analytics';
 import { shareSite } from './utils/share';
 import { showToast } from './utils/toast';
@@ -142,6 +145,20 @@ export function Menu({
             <GitHubMark className="h-4 w-4 shrink-0 text-neutral-500 dark:text-neutral-400" />
             {t.menu.reportIssue}
           </a>
+
+          {COMMUNITY_ENABLED && (
+            <button
+              type="button"
+              className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+              onClick={() => {
+                onClose();
+                startPlaceReport();
+              }}
+            >
+              <MapPinPlus className="h-4 w-4 shrink-0 text-neutral-500 dark:text-neutral-400" aria-hidden="true" />
+              {t.menu.reportPoint}
+            </button>
+          )}
 
           <button
             type="button"

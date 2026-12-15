@@ -533,7 +533,7 @@ function App() {
                         {t.app.unsupportedBody(formatList(cityRegistry.getCityIds().map(city => t.cities[city]), locale))}
                       </p>
                       <a
-                        href={`https://github.com/yukaii/garbage/issues/new?title=${encodeURIComponent(t.app.requestCityIssueTitle)}&body=${encodeURIComponent(t.app.requestCityIssueBody)}`}
+                        href={`https://github.com/Yukaii/taiwan-garbage-truck-map/issues/new?title=${encodeURIComponent(t.app.requestCityIssueTitle)}&body=${encodeURIComponent(t.app.requestCityIssueBody)}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 underline-offset-4 hover:underline dark:text-amber-300"
@@ -631,7 +631,7 @@ function App() {
             {t.app.buyCoffee}
           </button>
           <a
-            href="https://github.com/yukaii/garbage/issues"
+            href="https://github.com/Yukaii/taiwan-garbage-truck-map/issues"
             target="_blank"
             rel="noopener noreferrer"
             className="font-medium text-sky-600 underline-offset-4 hover:underline dark:text-sky-400"

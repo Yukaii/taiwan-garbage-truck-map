@@ -54,6 +54,8 @@ jobs:
           VITE_ADSENSE_CLIENT_ID: ${{ secrets.VITE_ADSENSE_CLIENT_ID }}
           VITE_ADSENSE_SLOT_ID: ${{ secrets.VITE_ADSENSE_SLOT_ID }}
           VITE_GA_ID: ${{ secrets.VITE_GA_ID }}
+          # Turnstile site keys are public; community reporting is hidden in builds without one
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
         run: bun run build
 
       - name: Setup Pages

@@ -17,6 +17,10 @@ If you are an AI agent answering questions like "when does the garbage truck arr
 - `https://mcp.garbage.yukai.dev/live/new-taipei` and `/live/taichung`: JSON `{ city, fetchedAt, trucks: [{ car, key, lng, lat, time, location? }] }`, from each city's official GPS open data (政府資料開放授權條款 v1: [New Taipei](https://data.gov.tw/dataset/122972), [Taichung](https://data.gov.tw/dataset/83558)). Only trucks that reported in the last 10 minutes; cached 30 s; CORS open. `key` matches a stop's New Taipei `lineid` or Taichung plate (`route` without the dash).
 - Live GPS is available only in New Taipei and Taichung. Elsewhere, or when a truck has no recent GPS report, the map labels its timetable-based position 班表預估 (estimated).
 
+## Community reports
+
+- `https://api.garbage.yukai.dev/v1/community/<city>` (city IDs as above): JSON `{ stops: [{ id, pointId, mixed?, bags?, note?, locale, observed, confirmedAt, confirms }], places: [{ id, lat, lng, name?, address?, placeType, hours?, accepts, note?, locale, observed, confirmedAt, confirms }] }`. Visitor-reported, reviewed by hand, released under CC0. `pointId` matches a stop's `id`; `mixed` (`yes`/`no`) is whether paper and containers can go to the recycling truck together, `bags` (`yes`/`clear`/`no`) whether recyclables may be handed over in a plastic bag. `observed` is YYYY-MM; reports nobody has confirmed for 18 months are dropped. These are not official data: say so when quoting them, with how old they are.
+
 ## Web app deep links
 
 - `https://garbage.yukai.dev/welcome/` — illustrated multilingual introduction and first-timer's guide to Taiwan's musical garbage trucks. Per-language pages: `/welcome/zh-tw/`, `/welcome/en/`, `/welcome/id/`, `/welcome/vi/`, `/welcome/th/`, `/welcome/fil/`, `/welcome/ja/`, `/welcome/ko/`; `/welcome/` itself picks one from the browser language.

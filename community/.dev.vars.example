@@ -1,0 +1,6 @@
+# Copy to .dev.vars for `bun run dev`. These are Cloudflare's Turnstile test keys (always pass).
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+HASH_SECRET=local-dev-only
+ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+# Skips Cloudflare Access on /admin, only for requests to localhost
+DEV_ADMIN_EMAIL=dev@localhost
