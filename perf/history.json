@@ -1190,5 +1190,36 @@
       "speedIndexMs": 2085,
       "lcpElement": null
     }
+  },
+  {
+    "date": "2026-12-16T06:47:32.703Z",
+    "sha": "97000c4b1a16ae19ffeac89ad1b48a71d0e15bce",
+    "shortSha": "97000c4",
+    "trigger": "push",
+    "bundle": {
+      "initialJsBytes": 400140,
+      "initialJsGzipBytes": 134453,
+      "initialCssBytes": 89550,
+      "initialCssGzipBytes": 15479,
+      "mapChunkGzipBytes": 349704,
+      "mapCssGzipBytes": 10250,
+      "workerBytes": 523961,
+      "initialJsFiles": [
+        "/assets/main-C2pJX6Tn.js",
+        "/assets/theme-Dtvz411G.js"
+      ],
+      "initialCssFiles": [
+        "/assets/main-uZncb80p.css"
+      ]
+    },
+    "lighthouse": {
+      "score": 78,
+      "fcpMs": 1503,
+      "lcpMs": 1574,
+      "cls": 0.0062,
+      "tbtMs": 914,
+      "speedIndexMs": 1957,
+      "lcpElement": null
+    }
   }
 ]
