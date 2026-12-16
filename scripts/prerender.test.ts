@@ -347,3 +347,47 @@ test('HWMS schedules disclose partial coverage and avoid doubling the Chiayi Cit
   expect(lead).toContain('https://hwms.moenv.gov.tw/');
   expect(renderSchedulePage('chiayi-city', '嘉義市', '')).not.toContain('嘉義市嘉義市');
 });
+
+test('Taichung and Kaohsiung city meta surface fixed-point collection honestly', () => {
+  const tc = cityMeta('taichung', '台中市', [['大甲區', 30], ['西屯區', 50]]);
+  expect(tc.title).toContain('即時動態');
+  expect(tc.title).toContain('定時定點');
+  expect(tc.title.length).toBeLessThanOrEqual(60);
+  expect(tc.description).toContain('即時 GPS');
+  expect(tc.description.length).toBeLessThanOrEqual(160);
+
+  const coverage = summarizeWeekdayCoverage([{ schedule: { garbage: MON_TUE_THU_FRI_SAT } }]);
+  const kh = cityMeta('kaohsiung', '高雄市', [['小港區', 40], ['三民區', 60]], coverage);
+  expect(kh.title).toContain('定點清運');
+  expect(kh.title).not.toContain('即時');
+  expect(kh.title.length).toBeLessThanOrEqual(60);
+  expect(kh.description).toContain('週三、週日停收');
+  expect(kh.description).toContain('班表預估');
+  expect(kh.description.length).toBeLessThanOrEqual(160);
+});
+
+test('fixed-point stops render a dedicated section on district and city pages without inventing data', () => {
+  const tcAdapter = cityRegistry.getAdapter('taichung');
+  const mixed = [
+    { ...stop, location: '中山路321號', arrivalTime: '0712', departureTime: '0720', fixedPoint: true },
+    { ...stop, location: '中華路143號', arrivalTime: '1525', departureTime: '1525' },
+  ];
+  const districtLead = scheduleLead(tcAdapter, '台中市大甲區', mixed);
+  expect(districtLead).toContain('<h2>台中市大甲區定點垃圾車（定時定點收運）</h2>');
+  expect(districtLead).toContain('<td>中山路321號</td><td>07:12–07:20</td>');
+  expect(districtLead).not.toContain('<td>中華路143號</td>');
+
+  const cityLead = scheduleLead(tcAdapter, '台中市', mixed, '區');
+  expect(cityLead).toContain('資料中標示為定點清運的站點共有 1 處');
+
+  const khAdapter = cityRegistry.getAdapter('kaohsiung');
+  const allFixed = [{ ...stop, source: 'kaohsiung' as const, city: '高雄市', district: '小港區', fixedPoint: true }];
+  const khLead = scheduleLead(khAdapter, '高雄市小港區', allFixed);
+  expect(khLead).toContain('全數為<strong>定點清運</strong>站點');
+  expect(khLead).not.toContain('<table><caption>高雄市小港區定點垃圾車');
+});
+
+test('static page footer links /dropoff/taipei/ and /guide/ site-wide for crawl discovery', () => {
+  const html = renderSchedulePage('new-taipei', undefined, '<p>index</p>', undefined, '');
+  expect(html).toMatch(/<footer>.*<a href="\/guide\/">.*<a href="\/dropoff\/taipei\/">.*<\/footer>/);
+});

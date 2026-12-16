@@ -83,6 +83,7 @@ export class KaohsiungAdapter extends CityDataAdapter<KaohsiungTrashCollectionPo
       source: 'kaohsiung',
       // Citywide: no collection on Wednesday or Sunday
       schedule: { [point.collectionType === 'recycling' ? 'recycling' : 'garbage']: MON_TUE_THU_FRI_SAT },
+      ...(point.type === '定點' ? { fixedPoint: true } : {}),
     };
   }
 

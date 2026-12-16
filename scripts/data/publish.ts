@@ -49,6 +49,7 @@ interface TaichungRow {
   village: string;
   route: string;
   location: string;
+  type?: string;
   arrivalTime: string;
   departureTime: string;
   longitude: string;
@@ -69,6 +70,7 @@ export function compactTaichung(rows: Array<TaichungRow | Row>): Row[] {
       visit = { area, village, route, location, arrivalTime, departureTime, longitude, latitude, days: {} };
       visits.set(key, visit);
     }
+    if (r.type === '定點') visit.type = '定點';
     visit.days[r.collectionType] ??= new Set();
     visit.days[r.collectionType].add(r.dayOfWeek);
   }

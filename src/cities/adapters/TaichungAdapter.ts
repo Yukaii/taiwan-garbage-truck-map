@@ -56,6 +56,7 @@ export class TaichungAdapter extends CityDataAdapter<TaichungTrashCollectionPoin
       latitude: point.latitude,
       source: 'taichung',
       schedule: taichungSchedule(point),
+      ...(point.type === '定點' ? { fixedPoint: true } : {}),
     };
   }
 
@@ -129,7 +130,11 @@ export class TaichungAdapter extends CityDataAdapter<TaichungTrashCollectionPoin
         const union = new Set([...(nextSchedule[type] ?? []), ...days]);
         nextSchedule[type] = [...union].sort((a, b) => a - b);
       }
-      merged.set(key, { ...existing, schedule: nextSchedule });
+      merged.set(key, {
+        ...existing,
+        schedule: nextSchedule,
+        ...(existing.fixedPoint || point.fixedPoint ? { fixedPoint: true } : {}),
+      });
     }
 
     console.log(`TaichungAdapter: ${unified.length} rows → ${merged.size} stops (all days)`);

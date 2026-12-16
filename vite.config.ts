@@ -132,6 +132,7 @@ export default defineConfig({
         // navigations after the PWA takes control, rather than receiving the map shell.
         navigateFallbackDenylist: [
           /^\/welcome(?:\/|$)/,
+          /^\/guide(?:\/|$)/,
           /^\/live(?:\/|$)/,
           /^\/bins(?:\/|$)/,
           /^\/dropoff(?:\/|$)/,

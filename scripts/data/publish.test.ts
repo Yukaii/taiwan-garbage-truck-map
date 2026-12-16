@@ -14,12 +14,12 @@ describe('compactTaichung', () => {
     tc({ dayOfWeek: 1 }),
     tc({ dayOfWeek: 4 }),
     tc({ dayOfWeek: 2, collectionType: 'recycling' }),
-    tc({ dayOfWeek: 6, arrivalTime: '1900', departureTime: '1905' }),
+    tc({ dayOfWeek: 6, type: '沿街', arrivalTime: '1900', departureTime: '1905' }),
   ];
 
-  test('one row per visit with compact weekdays per type', () => {
+  test('one row per visit with compact weekdays per type, keeping fixed-point type only', () => {
     expect(compactTaichung(rows)).toEqual([
-      { area: '中區', village: '中華里', route: 'KEQ-0315', location: '中山路321號', arrivalTime: '0712', departureTime: '0720', longitude: '120.67', latitude: '24.14', garbageDays: '14', recyclingDays: '2' },
+      { area: '中區', village: '中華里', route: 'KEQ-0315', location: '中山路321號', type: '定點', arrivalTime: '0712', departureTime: '0720', longitude: '120.67', latitude: '24.14', garbageDays: '14', recyclingDays: '2' },
       { area: '中區', village: '中華里', route: 'KEQ-0315', location: '中山路321號', arrivalTime: '1900', departureTime: '1905', longitude: '120.67', latitude: '24.14', garbageDays: '6' },
     ]);
   });
@@ -31,10 +31,12 @@ describe('compactTaichung', () => {
 
   test('the adapter reads both shapes the same way', () => {
     const adapter = new TaichungAdapter();
-    const strip = (points: ReturnType<typeof adapter.mapToUnified>[]) => points.map(({ id, arrivalTime, schedule }) => ({ id, arrivalTime, schedule }));
+    const strip = (points: ReturnType<typeof adapter.mapToUnified>[]) =>
+      points.map(({ id, arrivalTime, schedule, fixedPoint }) => ({ id, arrivalTime, schedule, fixedPoint }));
     const fromRaw = adapter.postprocessData(rows.map(r => adapter.mapToUnified(r as never)), { allDays: true });
     const fromCompact = adapter.postprocessData(compactTaichung(rows).map(r => adapter.mapToUnified(r as never)), { allDays: true });
     expect(strip(fromCompact)).toEqual(strip(fromRaw));
+    expect(fromCompact.map(p => p.fixedPoint)).toEqual([true, undefined]);
   });
 });
 

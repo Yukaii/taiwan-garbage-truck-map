@@ -77,7 +77,7 @@ export interface TaichungTrashCollectionPoint {
   village: string; // Village (里)
   route: string; // Vehicle license (KEQ-0315)
   location: string; // Location address
-  type?: string; // 定點 (fixed point) or 沿街 (street route); not published
+  type?: string; // '定點' when fixed-point; omitted for 沿街 when compacted
   arrivalTime: string; // Start time (HHMM)
   departureTime: string; // End time (HHMM)
   longitude: string;
@@ -239,6 +239,8 @@ export interface UnifiedTrashCollectionPoint {
    * citywide Wed/Sun-off rule for Taipei and Kaohsiung. Absent from Taichung's today-only map data.
    */
   schedule?: CollectionSchedule;
+  /** True when the source explicitly marks this stop as a fixed-point stop (定點清運). */
+  fixedPoint?: boolean;
 }
 
 // Legacy alias for backward compatibility
