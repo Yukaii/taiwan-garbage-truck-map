@@ -9,7 +9,7 @@
 
 export const PRIVACY_PATH = '/privacy/';
 /** Change only when the wording changes (not on every build). */
-export const PRIVACY_UPDATED = '2026-12-15';
+export const PRIVACY_UPDATED = '2026-12-16';
 
 const REPO = 'https://github.com/Yukaii/taiwan-garbage-truck-map';
 /** Privacy questions and deletion requests (the owner approved publishing this address). */
@@ -31,7 +31,7 @@ const a = (href: string, text: string) => `<a href="${href}">${text}</a>`;
 const zh = `
 <article id="zh" lang="zh-Hant-TW">
 <h1>隱私權政策</h1>
-<p class="meta">最後更新：<time datetime="${PRIVACY_UPDATED}">2026 年 12 月 15 日</time> · <a href="#en" lang="en">English</a></p>
+<p class="meta">最後更新：<time datetime="${PRIVACY_UPDATED}">2026 年 12 月 16 日</time> · <a href="#en" lang="en">English</a></p>
 <p>垃圾車地圖（garbage.yukai.dev）是個人維護的${a(REPO, '開源專案')}。這一頁說明使用本站時有哪些資料被收集、誰會收到、用來做什麼，以及你可以怎麼拒絕或刪除。</p>
 
 <section class="summary" aria-labelledby="zh-summary">
@@ -46,7 +46,7 @@ const zh = `
 
 <section aria-labelledby="zh-ga">
 <h2 id="zh-ga">Google Analytics（使用統計）</h2>
-<p>用來了解有多少人使用、哪些功能有用、搜尋是否找得到結果，以改善網站。互動地圖、介紹頁（/welcome/），以及各縣市時間表、即時動態、垃圾桶與自行送交地點的說明頁會載入 Google Analytics；這一頁不會。</p>
+<p>用來了解有多少人使用、哪些功能有用、搜尋是否找得到結果，以改善網站。互動地圖、介紹頁（/welcome/）、規則指南（/guide/），以及各縣市時間表、即時動態、垃圾桶與自行送交地點的說明頁會載入 Google Analytics；這一頁不會。</p>
 <p>Google Analytics 會設定 Cookie（例如 <code>_ga</code>），並收到：</p>
 <ul>
 <li>你開啟的網頁網址和標題（從廣告或活動連結進來時，包含網址上的活動標記）、從哪個網頁連過來、裝置、瀏覽器、螢幕大小與語言，以及 Google 依網路連線推估的大致地區。</li>
@@ -137,7 +137,7 @@ const zh = `
 const en = `
 <article id="en" lang="en">
 <h1>Privacy policy</h1>
-<p class="meta">Last updated: <time datetime="${PRIVACY_UPDATED}">15 December 2026</time> · <a href="#zh" lang="zh-Hant-TW">中文版</a></p>
+<p class="meta">Last updated: <time datetime="${PRIVACY_UPDATED}">16 December 2026</time> · <a href="#zh" lang="zh-Hant-TW">中文版</a></p>
 <p>Taiwan Garbage Truck Map (garbage.yukai.dev) is an ${a(REPO, 'open-source project')} run by one person. This page explains what data is collected when you use it, who receives it and why, and how to refuse or delete it. If the two versions differ, the Chinese version above applies.</p>
 
 <section class="summary" aria-labelledby="en-summary">
@@ -152,7 +152,7 @@ const en = `
 
 <section aria-labelledby="en-ga">
 <h2 id="en-ga">Google Analytics (usage statistics)</h2>
-<p>Used to learn how many people use the site, which features help, and whether searches find anything, so the site can be improved. The interactive map, the introduction page (/welcome/) and the city schedule, live-status, trash-bin and drop-off pages load Google Analytics; this page doesn't.</p>
+<p>Used to learn how many people use the site, which features help, and whether searches find anything, so the site can be improved. The interactive map, the introduction page (/welcome/), the practical rule guides (/guide/), and the city schedule, live-status, trash-bin and drop-off pages load Google Analytics; this page doesn't.</p>
 <p>Google Analytics sets cookies (such as <code>_ga</code>) and receives:</p>
 <ul>
 <li>The address and title of the page you open (including campaign tags if you arrived from an ad or campaign link), the page that linked to it, your device, browser, screen size and language, and an approximate region Google infers from your connection.</li>

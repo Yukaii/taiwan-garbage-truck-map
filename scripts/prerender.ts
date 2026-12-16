@@ -18,9 +18,10 @@ import {
 } from '../src/welcome/i18n';
 import WelcomeApp from '../src/welcome/WelcomeApp';
 import { parseStreetBins, type StreetBin } from '../src/utils/streetBins';
-import { renderRecyclingSection, renderTodaySection, toPlaces, type SourceLink } from './collectionDays';
+import { renderFixedPointSection, renderRecyclingSection, renderTodaySection, toPlaces, type SourceLink } from './collectionDays';
 import { DROPOFF_URL, formatOpeningHours, parseDropoffSites, type DropoffItem, type DropoffSite } from '../src/utils/dropoff';
 import { HWMS_COUNTIES, HWMS_ROUTE_URL } from './data/hwms';
+import { allGuidePages, GUIDE_UPDATED } from './guides';
 import { PRIVACY_PATH, PRIVACY_UPDATED, renderPrivacyPage } from './privacy';
 
 const origin = 'https://garbage.yukai.dev';
@@ -32,7 +33,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
  * the date its data last changed, never the build date: a date that moves on every deploy
  * teaches Google to ignore <lastmod> altogether.
  */
-export const PAGES_UPDATED = '2026-12-15';
+export const PAGES_UPDATED = '2026-12-16';
 const collator = new Intl.Collator('zh-TW');
 const types = { garbage: '垃圾', recycling: '資源回收', foodscraps: '廚餘' } as const;
 
@@ -56,6 +57,7 @@ export function aggregateStops(points: UnifiedTrashCollectionPoint[]): UnifiedTr
       existing.schedule ??= {};
       existing.schedule[type] = [...new Set([...(existing.schedule[type] ?? []), ...days])].sort((a, b) => a - b);
     }
+    if (point.fixedPoint) existing.fixedPoint = true;
   }
   return [...stops.values()].sort((a, b) => collator.compare(a.route, b.route)
     || a.arrivalTime.localeCompare(b.arrivalTime) || collator.compare(a.location, b.location));
@@ -135,6 +137,13 @@ export function cityMeta(
   // Counties (彰化縣, 雲林縣) are divided into townships, not 區.
   const unit = city.endsWith('縣') ? '鄉鎮市' : '區';
   const areaLabel = city.endsWith('縣') ? '鄉鎮市' : '行政區';
+  if (cityId === 'taichung') {
+    return {
+      title: `${city}垃圾車即時動態與時間表｜${districts.length} ${unit}定時定點、路線查詢`,
+      description: `依${areaLabel}查詢${city}垃圾車、資源回收車與定時定點收運時間表：${top.join('、')}等 ${districts.length} ${unit}的停靠地點、路線、里別與抵達時間；開啟互動地圖可查看官方即時 GPS 垃圾車動態。`,
+      heading: `${city}垃圾車即時動態與時間表`,
+    };
+  }
   if (isLiveCity(cityId)) {
     return {
       title: `${city}垃圾車即時動態與時間表｜${districts.length} ${unit}即時位置、路線查詢`,
@@ -147,6 +156,14 @@ export function cityMeta(
     return {
       title: `${city}垃圾車時間表｜${districts.length} ${unit}停靠點、路線與班表預估動態`,
       description: `依${areaLabel}查詢${city}垃圾車與資源回收車時間表${offNote}：${top.join('、')}等 ${districts.length} ${unit}的停靠點、路線與抵達時間。${city}未公開即時 GPS，互動地圖以班表預估車輛動態。`,
+      heading: `${city}垃圾車時間表`,
+    };
+  }
+  if (cityId === 'kaohsiung') {
+    const offNote = coverage?.uniform && coverage.offDays.length ? `（${formatDayList(coverage.offDays)}停收）` : '';
+    return {
+      title: `${city}垃圾車時間表｜${districts.length} ${unit}定點清運、路線與班表預估動態`,
+      description: `依${areaLabel}查詢${city}垃圾車定點清運時間表${offNote}：${top.join('、')}等 ${districts.length} ${unit}的停靠點、路線與抵達時間。互動地圖以班表預估車輛動態。`,
       heading: `${city}垃圾車時間表`,
     };
   }
@@ -163,7 +180,7 @@ const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003
 // Skipped when VITE_GA_ID is empty; no UTM params on internal links (they reset attribution).
 // A map link's `data-open-map` value, when set (the /welcome/ pages give the language slug they
 // are shown in, which can change after load), is sent as `page_language`.
-export function analyticsTag(gaId: string | undefined, city?: City, district?: string, from?: 'bins_page' | 'dropoff_page' | 'welcome_page'): string {
+export function analyticsTag(gaId: string | undefined, city?: City, district?: string, from?: 'bins_page' | 'dropoff_page' | 'welcome_page' | 'guide_page'): string {
   const id = gaId?.trim();
   if (!id) return '';
   const page = from ?? (city ? 'schedule_page' : 'live_page');
@@ -186,7 +203,7 @@ function renderDocument(
   ga = '',
 ): string {
   const head = `<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><link rel="canonical" href="${origin}${path}"><link rel="alternate" type="text/plain" href="/llms.txt" title="AI 網站指南"><style>body{font:1rem/1.7 system-ui,sans-serif;color:#17212b;background:#fff;max-width:76rem;margin:auto;padding:1.25rem}a{color:#0756a0}h1{line-height:1.3}nav ul{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;padding-left:1.25rem}.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}caption{text-align:left;font-weight:bold;padding:.75rem 0}th,td{border:1px solid #cbd5e1;padding:.4rem .6rem;text-align:left;vertical-align:top}th{background:#edf2f7}td:nth-child(4){white-space:nowrap}footer{margin-top:2rem}</style><script type="application/ld+json">${safeJson(jsonLd)}</script>${ga}</head>`;
-  return `<!doctype html><html lang="zh-TW">${head}<body><header><nav aria-label="麵包屑">${crumbs.map(crumb => `<a href="${crumb.path}">${escapeHtml(crumb.name)}</a>`).join(' › ')}</nav></header><main>${mainHtml}</main><footer><a href="/">互動垃圾車地圖</a> · <a href="/welcome/">多語言指南（EN / ID / VI / TH / FIL / JA / KO）</a> · <a href="/live/">各縣市即時動態</a> · <a href="/bins/">公共垃圾桶位置</a> · <a href="/llms.txt">AI 網站指南（llms.txt）</a> · <a href="https://mcp.garbage.yukai.dev/mcp">唯讀 MCP 伺服器</a> · <a href="${PRIVACY_PATH}">隱私權政策</a></footer></body></html>`;
+  return `<!doctype html><html lang="zh-TW">${head}<body><header><nav aria-label="麵包屑">${crumbs.map(crumb => `<a href="${crumb.path}">${escapeHtml(crumb.name)}</a>`).join(' › ')}</nav></header><main>${mainHtml}</main><footer><a href="/">互動垃圾車地圖</a> · <a href="/guide/">倒垃圾規則指南</a> · <a href="/welcome/">多語言指南（EN / ID / VI / TH / FIL / JA / KO）</a> · <a href="/live/">各縣市即時動態</a> · <a href="/dropoff/taipei/">台北市自行送交點</a> · <a href="/bins/">公共垃圾桶位置</a> · <a href="/llms.txt">AI 網站指南（llms.txt）</a> · <a href="https://mcp.garbage.yukai.dev/mcp">唯讀 MCP 伺服器</a> · <a href="${PRIVACY_PATH}">隱私權政策</a></footer></body></html>`;
 }
 
 function cityStatusSection(cityId: City, city: string): string {
@@ -707,8 +724,10 @@ export function scheduleLead(
   const coverage = adapter.cityId in HWMS_COUNTIES
     ? `<p>僅列出可定位的站點，地圖位置可能有誤差。完整班表請查閱<a href="${HWMS_ROUTE_URL}">環境部全國垃圾車清運路線查詢網</a>。</p>`
     : '';
+  const source = SCHEDULE_SOURCES[adapter.cityId as City];
   return coverage + renderTodaySection(place, adapter.displayName, stops, summary, options)
-    + renderRecyclingSection(place, adapter.displayName, stops, options, SCHEDULE_SOURCES[adapter.cityId as City]);
+    + renderRecyclingSection(place, adapter.displayName, stops, options, source)
+    + renderFixedPointSection(place, adapter.displayName, stops, { districtUnit, source });
 }
 
 export interface SitemapEntry { path: string; lastmod: string }
@@ -850,6 +869,8 @@ export async function prerender(): Promise<void> {
     await writePage('/dropoff/taipei/', renderDropoffCityPage('taipei', dropoffSites), lastmod('taipei-dropoff'));
     console.log(`dropoff taipei: ${dropoffSites.length} sites`);
   }
+  const guideGa = analyticsTag(process.env.VITE_GA_ID, undefined, undefined, 'guide_page');
+  for (const { path, html } of allGuidePages(guideGa)) await writePage(path, html, GUIDE_UPDATED);
   await writePage(PRIVACY_PATH, renderPrivacyPage(), PRIVACY_UPDATED);
   await Bun.write('dist/sitemap.xml', sitemapXml(urls));
   console.log(`Prerendered ${prerenderedPages} pages (${(totalBytes / 1024 / 1024).toFixed(2)} MiB HTML); sitemap contains ${urls.length} URLs.`);

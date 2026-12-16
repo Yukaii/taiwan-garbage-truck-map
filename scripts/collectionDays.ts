@@ -288,3 +288,70 @@ export function renderRecyclingSection(place: string, city: string, stops: Stop[
   }
   return `<section aria-label="資源回收車時間"><h2>${esc(place)}資源回收車時間</h2>${parts.map(p => `<p>${p}</p>`).join('')}</section>`;
 }
+
+type FixedStop = Pick<
+  UnifiedTrashCollectionPoint,
+  'district' | 'village' | 'location' | 'route' | 'arrivalTime' | 'departureTime' | 'schedule' | 'fixedPoint'
+>;
+
+export function isFixedPointStop(stop: Pick<UnifiedTrashCollectionPoint, 'fixedPoint' | 'location' | 'route'>): boolean {
+  return Boolean(stop.fixedPoint) || /定點/.test(stop.location) || /定點/.test(stop.route);
+}
+
+function formatClock(value: string): string {
+  return /^\d{3,4}$/.test(value) ? value.padStart(4, '0').replace(/^(\d{2})(\d{2})$/, '$1:$2') : value || '未提供';
+}
+
+function formatTimeWindow(arrival: string, departure: string): string {
+  const a = formatClock(arrival);
+  const d = formatClock(departure);
+  return d && d !== '未提供' && d !== a ? `${a}–${d}` : a;
+}
+
+function formatFixedDays(schedule?: UnifiedTrashCollectionPoint['schedule']): string {
+  if (!schedule) return '依路線班表';
+  const days = [...new Set(KINDS.flatMap(kind => schedule[kind] ?? []))].sort((a, b) => a - b);
+  return days.length ? dayList(days) : '依路線班表';
+}
+
+/**
+ * "X定點垃圾車（定時定點收運）": surfaces explicit fixed-point collection stops from the city's
+ * own open data (e.g. Taichung's `type === '定點'`, Kaohsiung's fixed-point dataset, and stops
+ * labelled 定點 in route/location names). Returns empty string when the data marks none.
+ */
+export function renderFixedPointSection(
+  place: string,
+  city: string,
+  stops: FixedStop[],
+  options: { districtUnit?: '區' | '鄉鎮市'; source?: SourceLink } = {},
+): string {
+  const fixed = stops.filter(isFixedPointStop);
+  if (!fixed.length) return '';
+
+  const places = toPlaces(fixed);
+  const allFixed = fixed.length === stops.length;
+  const heading = `<h2>${esc(place)}定點垃圾車（定時定點收運）</h2>`;
+
+  if (allFixed) {
+    return `<section aria-label="定點垃圾車">${heading}<p>${esc(city)}公開的清運資料全數為<strong>定點清運</strong>站點，${esc(place)}共收錄 ${num(places.length)} 個定點位置（${num(fixed.length)} 筆停靠時段），每個停靠點皆標示抵達與離開時間。${options.districtUnit ? `完整定點位置與時間請點選下方各${options.districtUnit}時間表，或開啟互動地圖查詢。` : '詳細地址與停留時段請見下方時間表，或開啟互動地圖搜尋附近定點。'}</p></section>`;
+  }
+
+  const districts = new Set(fixed.map(s => s.district)).size;
+  if (options.districtUnit) {
+    const unit = options.districtUnit === '區' ? '行政區' : options.districtUnit;
+    const extra = options.source
+      ? `（資料來源：<a href="${esc(options.source.url)}">${esc(options.source.name)}</a>；部分縣市另有清潔隊公告的定點收運專區，未列入路線資料者請以環保局公告為準。）`
+      : '';
+    return `<section aria-label="定點垃圾車">${heading}<p>資料中標示為定點清運的站點共有 ${num(places.length)} 處（${num(fixed.length)} 筆停靠時段，分布於 ${num(districts)} 個${unit}）。請點選下方各${unit}時間表查看該區定點垃圾車地點與停留時段。${extra}</p></section>`;
+  }
+
+  const sorted = [...fixed].sort((a, b) => a.arrivalTime.localeCompare(b.arrivalTime) || a.location.localeCompare(b.location, 'zh-Hant'));
+  const shown = sorted.slice(0, 80);
+  const rows = shown
+    .map(s => `<tr><td>${esc(s.village || '未提供')}</td><td>${esc(s.location)}</td><td>${esc(formatTimeWindow(s.arrivalTime, s.departureTime))}</td><td>${esc(formatFixedDays(s.schedule))}</td></tr>`)
+    .join('');
+  const truncated = sorted.length > shown.length ? `（以下先列出前 ${num(shown.length)} 筆，完整站點請見下方時間表）` : '';
+  return `<section aria-label="定點垃圾車">${heading}`
+    + `<p>${esc(place)}資料中標示為定點清運的共有 ${num(places.length)} 個地點、${num(fixed.length)} 筆停靠時段${truncated}。定點垃圾車會在指定位置停留一段時間，方便無法追沿街車的民眾倒垃圾。</p>`
+    + `<div class="table-scroll" role="region" aria-label="${esc(place)}定點垃圾車時間表" tabindex="0"><table><caption>${esc(place)}定點垃圾車停靠地點與時段</caption><thead><tr><th scope="col">里別</th><th scope="col">定點位置</th><th scope="col">停留時段</th><th scope="col">清運星期</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+}
