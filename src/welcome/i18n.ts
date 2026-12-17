@@ -560,23 +560,43 @@ export function localeFromPath(pathname: string): Locale | null {
 }
 
 /**
- * Locale precedence: the `/welcome/<slug>/` path, then a legacy `?lang=`, then the
- * browser languages (only on the bare `/welcome/` x-default page), then zh-TW.
+ * The language a welcome URL is shown in: the `/welcome/<slug>/` path, then a legacy `?lang=`
+ * (whose link is rewritten to its `/welcome/<slug>/` page), then zh-TW. Never the browser's
+ * language: `/welcome/` is the zh-TW x-default and must render the same for every visitor and
+ * crawler. Googlebot renders as en-US, and when `/welcome/` switched to English in place it became
+ * a duplicate of `/welcome/en/`, which Google then dropped from the index in its favour.
  */
-export function detectInitialLocale(
+export function pageLocale(pathname: string, search: string): Locale {
+  return localeFromPath(pathname) ?? parseLocaleTag(new URLSearchParams(search).get('lang')) ?? 'zh-TW';
+}
+
+/**
+ * On the bare `/welcome/` page, the language to offer a link to (the visitor's saved choice, else
+ * their browser's), when it isn't the zh-TW the page is shown in. A link, never an in-place switch.
+ */
+export function suggestedLocale(
   pathname: string,
   search: string,
+  savedLocale: string | null,
   navigatorLanguages: readonly string[] = [],
   navigatorLanguage?: string,
-): Locale {
-  const fromPath = localeFromPath(pathname);
-  if (fromPath) return fromPath;
-
-  const fromQuery = parseLocaleTag(new URLSearchParams(search).get('lang'));
-  if (fromQuery) return fromQuery;
-
-  return localeFromNavigator(navigatorLanguages, navigatorLanguage) ?? 'zh-TW';
+): Locale | null {
+  if (localeFromPath(pathname) || parseLocaleTag(new URLSearchParams(search).get('lang'))) return null;
+  const preferred = parseLocaleTag(savedLocale) ?? localeFromNavigator(navigatorLanguages, navigatorLanguage);
+  return preferred && preferred !== 'zh-TW' ? preferred : null;
 }
+
+/** The suggestion link's text, written in the language it offers. */
+export const LOCALE_SUGGESTION: Record<Locale, string> = {
+  'zh-TW': '以繁體中文閱讀這一頁',
+  en: 'Read this page in English',
+  id: 'Baca halaman ini dalam Bahasa Indonesia',
+  vi: 'Đọc trang này bằng tiếng Việt',
+  th: 'อ่านหน้านี้เป็นภาษาไทย',
+  fil: 'Basahin ang pahinang ito sa Filipino',
+  ja: 'このページを日本語で読む',
+  ko: '이 페이지를 한국어로 보기',
+};
 
 /** The `/welcome/<slug>/` URL for `locale`, dropping `?lang=` but keeping other params and the hash. */
 export function buildUrlWithLocale(currentHref: string, locale: Locale): string {

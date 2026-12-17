@@ -33,7 +33,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
  * the date its data last changed, never the build date: a date that moves on every deploy
  * teaches Google to ignore <lastmod> altogether.
  */
-export const PAGES_UPDATED = '2026-12-16';
+export const PAGES_UPDATED = '2026-12-17';
 const collator = new Intl.Collator('zh-TW');
 const types = { garbage: '垃圾', recycling: '資源回收', foodscraps: '廚餘' } as const;
 
@@ -639,8 +639,8 @@ export function addWelcomeAnalytics(html: string, gaId: string | undefined = pro
 }
 
 /**
- * Every /welcome/ page: one per locale, then /welcome/ itself (x-default: the zh-TW page; the
- * browser switches to the visitor's language after loading). All carry the GA tag.
+ * Every /welcome/ page: one per locale, then /welcome/ itself (x-default: the zh-TW page, which
+ * stays zh-TW in the browser and only links to the visitor's language). All carry the GA tag.
  */
 export async function welcomePages(template: string, gaId: string | undefined = process.env.VITE_GA_ID): Promise<{ path: string; html: string }[]> {
   const tagged = addWelcomeAnalytics(template, gaId);

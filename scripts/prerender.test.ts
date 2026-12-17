@@ -341,6 +341,19 @@ test('every /welcome/ page carries the static pages\' GA tag, and its map links 
   for (const { html } of await welcomePages(template, '')) expect(html).not.toContain('googletagmanager.com');
 });
 
+test('/welcome/ (the zh-TW x-default) carries the same title and description as /welcome/zh-tw/', async () => {
+  // Both are the zh-TW page; welcome/index.html's hard-coded head is what /welcome/ ships
+  const template = await Bun.file(new URL('../welcome/index.html', import.meta.url)).text();
+  const pages = await welcomePages(template, '');
+  const base = pages.find(page => page.path === '/welcome/')!.html;
+  const zh = pages.find(page => page.path === '/welcome/zh-tw/')!.html;
+  const pick = (html: string, pattern: RegExp) => [...html.matchAll(pattern)].map(match => match[1]);
+  for (const pattern of [/<title>([^<]*)<\/title>/g, /<meta\s+(?:name|property)="(?:description|og:description|twitter:description|og:title|twitter:title)"\s+content="([^"]*)"/g]) {
+    expect(pick(base, pattern)).toEqual(pick(zh, pattern));
+  }
+  expect(base).toContain('<html lang="zh-Hant-TW">');
+});
+
 test('HWMS schedules disclose partial coverage and avoid doubling the Chiayi City name', () => {
   const lead = scheduleLead(cityRegistry.getAdapter('chiayi-city'), '嘉義市', []);
   expect(lead).toContain('僅列出可定位的站點');
