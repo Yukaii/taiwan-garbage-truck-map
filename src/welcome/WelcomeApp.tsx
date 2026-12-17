@@ -17,17 +17,19 @@ import {
 import { hasLoadedMessages, loadMessages } from '../i18n';
 import {
   buildUrlWithLocale,
-  detectInitialLocale,
   getLoadedWelcomeCopy,
   hasLoadedWelcomeCopy,
   loadWelcomeCopy,
   LOCALE_HREFLANG,
   LOCALE_LABELS,
   LOCALE_OG,
+  LOCALE_SUGGESTION,
   LOCALE_SLUGS,
   localeFromPath,
   localePath,
+  pageLocale,
   SUPPORTED_LOCALES,
+  suggestedLocale,
   WELCOME_BASE_PATH,
   WELCOME_CITIES,
   type Locale,
@@ -43,7 +45,15 @@ const ORIGIN = 'https://garbage.yukai.dev';
 const THEME_COLOR = { light: '#fffbf2', dark: '#0b1120' } as const;
 
 function currentLocale(): Locale {
-  return detectInitialLocale(window.location.pathname, window.location.search, navigator.languages, navigator.language);
+  return pageLocale(window.location.pathname, window.location.search);
+}
+
+function readSavedLocale(): string | null {
+  try {
+    return localStorage.getItem('locale');
+  } catch {
+    return null;
+  }
 }
 
 function setMeta(selector: string, content: string) {
@@ -153,8 +163,9 @@ function applyLocale(
 /**
  * The page is rendered to HTML at build time (scripts/prerender.ts) and hydrated in the browser, so
  * the first render must not read browser-only state: it uses the page's own language (the
- * /welcome/<slug>/ path, or zh-TW for /welcome/), and picks up the saved theme, reduced motion and
- * the browser's language right after mounting. The theme class itself is set before paint by the
+ * /welcome/<slug>/ path, or zh-TW for /welcome/), and picks up the saved theme and reduced motion
+ * right after mounting. The content never follows the browser's language (see pageLocale): on
+ * /welcome/ a visitor whose saved or browser language differs gets a link to that language's page. The theme class itself is set before paint by the
  * inline script in welcome/index.html, so there's no flash.
  */
 export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }) {
@@ -163,13 +174,23 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
   );
   const [themeState, setThemeState] = useState<{ dark: boolean; manual: boolean } | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [suggestion, setSuggestion] = useState<Locale | null>(null);
   const localeReqRef = useRef(0);
 
   useEffect(() => {
     setThemeState(getInitialTheme());
     setReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    // /welcome/ (no language in the path) follows ?lang= or the browser once it's running
+    // A legacy ?lang= link shows that language (its URL becomes /welcome/<slug>/ below)
     applyLocale(currentLocale(), localeReqRef, setLocale);
+    setSuggestion(
+      suggestedLocale(
+        window.location.pathname,
+        window.location.search,
+        readSavedLocale(),
+        navigator.languages,
+        navigator.language,
+      ),
+    );
   }, []);
 
   const copy = getLoadedWelcomeCopy(locale);
@@ -250,6 +271,7 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
   }, []);
 
   const handleSelectLocale = (next: Locale) => {
+    setSuggestion(null);
     applyLocale(next, localeReqRef, setLocale);
     // A choice made here is the visitor's choice for the map too (same key the app reads)
     writeSavedLocale(next);
@@ -273,6 +295,24 @@ export default function WelcomeApp({ initialLocale }: { initialLocale?: Locale }
       <a href="#main-content" className="welcome-skip-link">
         {copy.skipToContent}
       </a>
+
+      {/* On /welcome/ only: a link to the visitor's language, never an in-place switch (see pageLocale) */}
+      {suggestion && (
+        <div className="border-b border-[var(--w-border)] bg-[var(--w-surface-soft)]" data-locale-suggestion={LOCALE_SLUGS[suggestion]}>
+          <div className="mx-auto flex max-w-5xl items-center justify-center px-4 py-2 sm:px-6">
+            <a
+              href={localePath(suggestion)}
+              lang={LOCALE_HREFLANG[suggestion]}
+              hrefLang={LOCALE_HREFLANG[suggestion]}
+              className="inline-flex items-center gap-1.5 rounded-full text-sm font-bold text-teal-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500 dark:text-teal-300"
+            >
+              <Languages className="h-4 w-4" aria-hidden="true" />
+              {LOCALE_SUGGESTION[suggestion]}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      )}
 
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-[var(--w-border)] bg-[var(--w-bg)]/90 backdrop-blur-md">
