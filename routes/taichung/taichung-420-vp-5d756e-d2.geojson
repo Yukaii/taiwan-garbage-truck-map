@@ -1449,7 +1449,7 @@
         "city": "taichung",
         "source_file": "taichung/taichung-420-vp-5d756e-d2.geojson",
         "distance_km": 14.337,
-        "duration_min": 22.984416666666664,
+        "duration_min": 22.984266666666667,
         "valhalla_config": "valhalla.json"
       }
     }

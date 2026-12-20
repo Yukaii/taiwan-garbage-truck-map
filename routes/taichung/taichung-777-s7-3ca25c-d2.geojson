@@ -3813,7 +3813,7 @@
         "city": "taichung",
         "source_file": "taichung/taichung-777-s7-3ca25c-d2.geojson",
         "distance_km": 40.145,
-        "duration_min": 86.91215000000001,
+        "duration_min": 86.912,
         "valhalla_config": "valhalla.json"
       }
     }

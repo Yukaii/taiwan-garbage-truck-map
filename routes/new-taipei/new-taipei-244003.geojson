@@ -5880,8 +5880,8 @@
         "routeId": "new-taipei-244003",
         "city": "new-taipei",
         "source_file": "new-taipei/new-taipei-244003.geojson",
-        "distance_km": 46.231,
-        "duration_min": 59.4622,
+        "distance_km": 46.232,
+        "duration_min": 59.462999999999994,
         "valhalla_config": "valhalla.json"
       }
     }

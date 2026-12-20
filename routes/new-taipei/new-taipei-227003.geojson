@@ -12220,8 +12220,8 @@
         "routeId": "new-taipei-227003",
         "city": "new-taipei",
         "source_file": "new-taipei/new-taipei-227003.geojson",
-        "distance_km": 59.428,
-        "duration_min": 95.65788333333333,
+        "distance_km": 59.429,
+        "duration_min": 95.6579,
         "valhalla_config": "valhalla.json"
       }
     }

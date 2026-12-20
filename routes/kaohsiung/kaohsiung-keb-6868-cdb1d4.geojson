@@ -527,8 +527,8 @@
             22.670475
           ],
           [
-            120.293062,
-            22.670383
+            120.293021,
+            22.670417
           ],
           [
             120.293119,
@@ -2548,8 +2548,8 @@
         "routeId": "kaohsiung-keb-6868-cdb1d4",
         "city": "kaohsiung",
         "source_file": "kaohsiung/kaohsiung-keb-6868-cdb1d4.geojson",
-        "distance_km": 15.270999999999999,
-        "duration_min": 29.52585,
+        "distance_km": 15.27,
+        "duration_min": 29.52385,
         "valhalla_config": "valhalla.json"
       }
     }

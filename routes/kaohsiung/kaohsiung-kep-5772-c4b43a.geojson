@@ -2573,7 +2573,7 @@
         "city": "kaohsiung",
         "source_file": "kaohsiung/kaohsiung-kep-5772-c4b43a.geojson",
         "distance_km": 19.648,
-        "duration_min": 29.54388333333333,
+        "duration_min": 29.540733333333332,
         "valhalla_config": "valhalla.json"
       }
     }

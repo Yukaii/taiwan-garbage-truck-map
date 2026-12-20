@@ -2881,7 +2881,7 @@
         "city": "taichung",
         "source_file": "taichung/taichung-kee-6305-c7d772-d1.geojson",
         "distance_km": 17.349,
-        "duration_min": 30.257333333333335,
+        "duration_min": 30.346133333333334,
         "valhalla_config": "valhalla.json"
       }
     }

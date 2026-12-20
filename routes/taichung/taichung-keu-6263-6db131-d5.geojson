@@ -31,6 +31,10 @@
             24.151409
           ],
           [
+            120.622017,
+            24.151119
+          ],
+          [
             120.621964,
             24.150799
           ],
@@ -2709,7 +2713,7 @@
         "city": "taichung",
         "source_file": "taichung/taichung-keu-6263-6db131-d5.geojson",
         "distance_km": 20.13,
-        "duration_min": 40.268566666666665,
+        "duration_min": 40.267633333333336,
         "valhalla_config": "valhalla.json"
       }
     }

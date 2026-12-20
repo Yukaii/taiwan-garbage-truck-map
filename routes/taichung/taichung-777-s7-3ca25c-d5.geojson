@@ -3629,7 +3629,7 @@
         "city": "taichung",
         "source_file": "taichung/taichung-777-s7-3ca25c-d5.geojson",
         "distance_km": 37.103,
-        "duration_min": 82.57005000000001,
+        "duration_min": 82.5699,
         "valhalla_config": "valhalla.json"
       }
     }

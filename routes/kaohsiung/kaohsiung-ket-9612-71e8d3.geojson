@@ -3812,8 +3812,8 @@
         "routeId": "kaohsiung-ket-9612-71e8d3",
         "city": "kaohsiung",
         "source_file": "kaohsiung/kaohsiung-ket-9612-71e8d3.geojson",
-        "distance_km": 47.358,
-        "duration_min": 51.06931666666666,
+        "distance_km": 47.357,
+        "duration_min": 51.07111666666666,
         "valhalla_config": "valhalla.json"
       }
     }

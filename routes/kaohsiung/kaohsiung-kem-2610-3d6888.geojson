@@ -1921,7 +1921,7 @@
         "city": "kaohsiung",
         "source_file": "kaohsiung/kaohsiung-kem-2610-3d6888.geojson",
         "distance_km": 20.404,
-        "duration_min": 31.581349999999997,
+        "duration_min": 31.854466666666667,
         "valhalla_config": "valhalla.json"
       }
     }

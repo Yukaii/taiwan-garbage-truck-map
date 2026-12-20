@@ -535,10 +535,6 @@
             22.650824
           ],
           [
-            120.295632,
-            22.65081
-          ],
-          [
             120.29553,
             22.650767
           ],
@@ -1715,10 +1711,6 @@
             22.650824
           ],
           [
-            120.295632,
-            22.65081
-          ],
-          [
             120.29553,
             22.650767
           ],
@@ -2760,8 +2752,8 @@
         "routeId": "kaohsiung-keh-6238-aae206",
         "city": "kaohsiung",
         "source_file": "kaohsiung/kaohsiung-keh-6238-aae206.geojson",
-        "distance_km": 18.214,
-        "duration_min": 32.681,
+        "distance_km": 18.212,
+        "duration_min": 32.6774,
         "valhalla_config": "valhalla.json"
       }
     }

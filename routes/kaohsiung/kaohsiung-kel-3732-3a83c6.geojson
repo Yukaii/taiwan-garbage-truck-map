@@ -1729,7 +1729,7 @@
         "city": "kaohsiung",
         "source_file": "kaohsiung/kaohsiung-kel-3732-3a83c6.geojson",
         "distance_km": 14.427,
-        "duration_min": 29.894533333333335,
+        "duration_min": 29.895550000000004,
         "valhalla_config": "valhalla.json"
       }
     }
