@@ -2717,7 +2717,7 @@
         "city": "kaohsiung",
         "source_file": "kaohsiung/kaohsiung-416-bu-71d985.geojson",
         "distance_km": 30.659,
-        "duration_min": 46.139716666666665,
+        "duration_min": 46.11571666666667,
         "valhalla_config": "valhalla.json"
       }
     }

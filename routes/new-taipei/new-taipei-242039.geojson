@@ -1265,7 +1265,7 @@
         "city": "new-taipei",
         "source_file": "new-taipei/new-taipei-242039.geojson",
         "distance_km": 8.869,
-        "duration_min": 21.521849999999997,
+        "duration_min": 21.5226,
         "valhalla_config": "valhalla.json"
       }
     }

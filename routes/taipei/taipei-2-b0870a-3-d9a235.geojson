@@ -2336,8 +2336,8 @@
         "routeId": "taipei-2-b0870a-3-d9a235",
         "city": "taipei",
         "source_file": "taipei/taipei-2-b0870a-3-d9a235.geojson",
-        "distance_km": 12.843,
-        "duration_min": 18.607383333333335,
+        "distance_km": 12.844,
+        "duration_min": 18.6094,
         "valhalla_config": "valhalla.json"
       }
     }

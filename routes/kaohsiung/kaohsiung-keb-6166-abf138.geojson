@@ -627,6 +627,10 @@
             22.685228
           ],
           [
+            120.294175,
+            22.684616
+          ],
+          [
             120.294422,
             22.684378
           ],
@@ -2429,7 +2433,7 @@
         "city": "kaohsiung",
         "source_file": "kaohsiung/kaohsiung-keb-6166-abf138.geojson",
         "distance_km": 15.206999999999999,
-        "duration_min": 30.220916666666668,
+        "duration_min": 30.22125,
         "valhalla_config": "valhalla.json"
       }
     }

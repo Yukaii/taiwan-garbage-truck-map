@@ -11752,8 +11752,8 @@
         "routeId": "taichung-437-vp-218c45-d2",
         "city": "taichung",
         "source_file": "taichung/taichung-437-vp-218c45-d2.geojson",
-        "distance_km": 97.653,
-        "duration_min": 164.2462,
+        "distance_km": 97.652,
+        "duration_min": 164.25311666666664,
         "valhalla_config": "valhalla.json"
       }
     }

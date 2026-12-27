@@ -127,12 +127,16 @@
             24.182401
           ],
           [
+            120.70064,
+            24.182431
+          ],
+          [
             120.700569,
-            24.182447
+            24.182448
           ],
           [
             120.699916,
-            24.1826
+            24.182601
           ],
           [
             120.699624,
@@ -7101,7 +7105,7 @@
         "city": "taichung",
         "source_file": "taichung/taichung-kel-2285-f5a955-d5.geojson",
         "distance_km": 58.031,
-        "duration_min": 114.33241666666666,
+        "duration_min": 114.33255000000001,
         "valhalla_config": "valhalla.json"
       }
     }

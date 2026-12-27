@@ -1591,6 +1591,10 @@
             25.13787
           ],
           [
+            121.545036,
+            25.137954
+          ],
+          [
             121.545009,
             25.137979
           ],
@@ -4181,7 +4185,7 @@
         "city": "taipei",
         "source_file": "taipei/taipei-1-f6159a-1-ebe684.geojson",
         "distance_km": 29.534,
-        "duration_min": 45.21116666666667,
+        "duration_min": 45.214866666666666,
         "valhalla_config": "valhalla.json"
       }
     }

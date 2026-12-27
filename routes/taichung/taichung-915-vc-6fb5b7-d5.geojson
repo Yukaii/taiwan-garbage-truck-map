@@ -4509,7 +4509,7 @@
         "city": "taichung",
         "source_file": "taichung/taichung-915-vc-6fb5b7-d5.geojson",
         "distance_km": 38.861,
-        "duration_min": 64.71438333333334,
+        "duration_min": 64.44731666666667,
         "valhalla_config": "valhalla.json"
       }
     }

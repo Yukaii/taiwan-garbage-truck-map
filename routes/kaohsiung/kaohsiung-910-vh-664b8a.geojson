@@ -915,16 +915,8 @@
             22.798552
           ],
           [
-            120.300657,
-            22.798777
-          ],
-          [
-            120.300615,
-            22.799118
-          ],
-          [
-            120.301087,
-            22.799171
+            120.301566,
+            22.798647
           ],
           [
             120.301509,
@@ -1900,8 +1892,8 @@
         "routeId": "kaohsiung-910-vh-664b8a",
         "city": "kaohsiung",
         "source_file": "kaohsiung/kaohsiung-910-vh-664b8a.geojson",
-        "distance_km": 17.54,
-        "duration_min": 46.62206666666667,
+        "distance_km": 17.539,
+        "duration_min": 46.67831666666667,
         "valhalla_config": "valhalla.json"
       }
     }

@@ -4617,7 +4617,7 @@
         "city": "taichung",
         "source_file": "taichung/taichung-keg-8203-a68e8a-d2.geojson",
         "distance_km": 48.032000000000004,
-        "duration_min": 69.4929,
+        "duration_min": 69.4524,
         "valhalla_config": "valhalla.json"
       }
     }
