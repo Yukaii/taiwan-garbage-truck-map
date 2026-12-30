@@ -11,6 +11,7 @@ Static React + Vite + MapLibre PWA showing garbage-truck collection points for a
 - `bun run test` — `bun test` over `src/` and `scripts/` (the MCP has its own in `mcp/`)
 - `COMPILER_REPORT=1 bun run build` — also lists which components/hooks React Compiler compiled or skipped
 - `bun run build` — Vite production build, then `scripts/prerender.ts` writes static city/district schedules and a dated sitemap into `dist/` (requires `bun run dump-data` first)
+- `bun run holiday set|check` — record a city's holiday collection change, or list what still needs confirming (see Holiday collection)
 - `bun run perf` — measure initial bundle sizes and mobile Lighthouse Web Vitals (`scripts/perf/measure.ts`, run in `.github/workflows/perf.yml`; history tracked in `data:perf/history.json`)
 
 ## Data pipeline
@@ -38,6 +39,15 @@ Taipei's sanitation-team sites where residents bring their own household waste (
 - **App**: on by default in Taipei (`localStorage['layers.dropoff']`, `?dropoff=1` forces it on for one visit); blue tiles, solid while open and outlined while closed (redrawn with the minute clock); `DropoffCard.tsx` shows open-now, weekly hours, what it takes, the note verbatim and a call-ahead hint (holidays and typhoons aren't in the data). `useDropoffSites` fetches only when Taipei is in view and the layer is on.
 - **SEO**: `/dropoff/taipei/` (one page: tables per kind, FAQ), linked from the Taipei schedule pages and the homepage `<noscript>`.
 - **MCP**: `find_dropoff_sites` (`mcp/src/dropoff.ts`), with `openNow` and `accepts` filters.
+
+## Holiday collection
+
+`src/holidays/holidays.json` holds what differs from the weekly schedule on public holidays (and typhoon days), read from each city's announcement by hand. A city listed under an event has announced its plan (`changes: []` = as usual); one that isn't listed shows as "尚未確認" on the event's `days`. Never record "normal" without an announcement for that year.
+
+- **Updating**: the "Update holiday collection" workflow (a form on GitHub, one city per run: validates, commits to `main`, deploys) or `bun run holiday set`. For a typhoon, give a new event ID and name. `holiday-reminder.yml` runs daily and keeps one `holiday-data` issue open with the cities still unconfirmed for holidays in the next 21 days, plus likely notices found on the bureaus' home pages; it also says when the next year's holidays need adding.
+- **Statuses**: `off`, `replaced` (regular stops not served; Taichung's 定時定點) and `partial` (the data can't tell which stops, so the timetable stays and only the note shows).
+- **Readers**: `src/holidays/holidays.ts` (dependency-free; the MCP imports it). `getPointStatus`/`isServedToday` and `nextCollectionDay` apply closures, so use them rather than `servesOn` for "today" (`TaipeiClock` carries the date). The file is bundled and also published as `/holidays.json`, which the app and the MCP fetch for newer data. `HolidayNotice.tsx` has the stop-card note and the map banner (today and tomorrow); notes stay Chinese.
+- **SEO**: `scripts/holidayPage.ts` writes `/holiday/` (holidays in the next 60 days) and the section on city and district pages (next 21 days); the "today" script swaps in the change by date.
 
 ## Community reports
 

@@ -39,6 +39,16 @@ export const ko: Messages = {
     past: '오늘 종료',
     off: '오늘 휴무',
   },
+  /** Collection changes on public holidays (src/holidays); `d` is a date like 1/1 */
+  holiday: {
+    off: (d: string) => `${d} 수거 없음`,
+    replaced: (d: string) => `${d} 기존 정류장 수거 중단, 임시 지정 장소로 변경`,
+    partial: (d: string) => `${d} 일부 수거 변경`,
+    unconfirmed: (d: string) => `${d}은 공휴일이며 정상 수거 여부가 아직 확인되지 않았어요`,
+    source: '공지 보기',
+    allCities: '지역별 공휴일 수거',
+    close: '공휴일 알림 닫기',
+  },
   countdown: {
     hour: '시간',
     minute: '분',

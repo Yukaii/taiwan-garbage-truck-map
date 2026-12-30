@@ -5,6 +5,7 @@ import {
   findNearby,
   formatTime,
   haversineMeters,
+  holidayNotices,
   routeScheduleWindow,
   routeStops,
   searchPoints,
@@ -154,5 +155,16 @@ describe('toDto schedule', () => {
   });
   test('drops empty weekday arrays from schedule', () => {
     expect(toDto(pt({ schedule: { garbage: [1], foodscraps: [] } }), undefined, monday).schedule).toEqual({ garbage: [1] });
+  });
+});
+
+describe('holiday changes', () => {
+  const newYear = new Date('2027-01-01T04:00:00Z');
+  test('servesToday is false on a closure, and notices explain it', () => {
+    const tainan = pt({ source: 'tainan', city: '台南市', district: '東區', schedule: { garbage: [5] } });
+    expect(toDto(tainan, undefined, newYear).servesToday).toBe(false);
+    expect(toDto(tainan, undefined, new Date('2027-01-08T04:00:00Z')).servesToday).toBe(true);
+    expect(holidayNotices([tainan, tainan], newYear)).toMatchObject([{ city: '台南市', date: '2027-01-01', status: 'off' }]);
+    expect(holidayNotices([tainan], new Date('2027-01-08T04:00:00Z'))).toEqual([]);
   });
 });

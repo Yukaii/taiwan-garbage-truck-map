@@ -10,6 +10,7 @@
     "indexnow": "bun scripts/indexnow.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test ./src ./scripts",
+    "holiday": "bun scripts/holiday.ts",
     "update-data": "bun scripts/data/update.ts",
     "icons": "bun scripts/generate-icons.ts",
     "lint": "biome lint",

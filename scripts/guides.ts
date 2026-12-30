@@ -11,7 +11,7 @@ import { LOCALE_HTML_LANG, LOCALE_LABELS } from '../src/i18n/locales';
 import { WELCOME_CITIES } from '../src/welcome/i18n';
 
 const ORIGIN = 'https://garbage.yukai.dev';
-export const GUIDE_UPDATED = '2026-12-16';
+export const GUIDE_UPDATED = '2026-12-30';
 export const GUIDE_BASE_PATH = '/guide/';
 
 export const GUIDE_LOCALES = ['zh-TW', 'en', 'vi', 'id', 'th'] as const;
@@ -363,7 +363,7 @@ function holidaysCopy(locale: GuideLocale): GuideCopy {
         hubLabel: '倒垃圾指南',
         otherGuideLabel: '延伸閱讀',
         otherGuideTitle: '台灣倒垃圾規則：專用垃圾袋、資源回收與廚餘分類',
-        disclaimer: '農曆春節、國定假日與颱風停收安排每年依各縣市政府最新公告為準；本站地圖依每週固定班表顯示，無法即時反映臨時停收或加班車。',
+        disclaimer: '農曆春節、國定假日與颱風停收安排每年依各縣市政府最新公告為準；本站會標示已查證的假日異動，但無法即時反映臨時停收或加班車。',
         faqHeading: '常見問題',
         sections: [
           {
@@ -386,7 +386,7 @@ function holidaysCopy(locale: GuideLocale): GuideCopy {
           {
             heading: '三、國定假日與颱風天有垃圾車嗎？',
             html: `<ul>
-<li><strong>一般國定假日（元旦、228、清明、端午、中秋、國慶）：</strong>多數都會區只要不是原本的週三或週日休息日，垃圾車仍照常收運；但部分鄉鎮市清潔隊在特定連假會調整或停收，建議先看當地清潔隊公告。</li>
+<li><strong>一般國定假日（元旦、228、清明、端午、中秋、國慶）：</strong>多數都會區只要不是原本的週三或週日休息日，垃圾車仍照常收運；但台中市元旦改為定時定點、台南市元旦停收，部分鄉鎮市也會調整。請先看<a href="/holiday/">各縣市假日收運整理</a>與當地清潔隊公告。</li>
 <li><strong>颱風停班停課：</strong>只要縣市政府宣布「停止上班上課」，為確保清潔隊員與民眾安全，當天通常全面<strong>暫停垃圾收運</strong>（包含夜間車次與限時收受點）。颱風過後若累積大量垃圾，環保局通常會公告隔日加派清運或加班車。</li>
 <li><strong>千萬別把垃圾丟進路邊垃圾桶：</strong>連假或颱風停收期間，行人清潔箱仍嚴禁投入家用垃圾，違者最高罰 6,000 元。</li>
 </ul>`,
@@ -413,7 +413,7 @@ function holidaysCopy(locale: GuideLocale): GuideCopy {
         hubLabel: 'Guides',
         otherGuideLabel: 'Related guide',
         otherGuideTitle: 'Taiwan trash rules: official bags, recycling & food scraps',
-        disclaimer: 'Holiday and typhoon changes are announced by each city’s Environmental Protection Bureau. The map follows regular weekly schedules and does not reflect emergency suspensions.',
+        disclaimer: 'Holiday and typhoon changes are announced by each city’s Environmental Protection Bureau. The map marks holiday changes we have confirmed, but does not reflect emergency suspensions in real time.',
         faqHeading: 'Frequently Asked Questions',
         sections: [
           {
@@ -436,7 +436,7 @@ function holidaysCopy(locale: GuideLocale): GuideCopy {
           {
             heading: '3. National holidays & typhoons',
             html: `<ul>
-<li><strong>Regular national holidays:</strong> Major cities generally collect as normal on public holidays unless the holiday falls on a regular Wednesday or Sunday rest day. Smaller townships may pause—check local notices.</li>
+<li><strong>Regular national holidays:</strong> Major cities generally collect as normal on public holidays unless the holiday falls on a regular Wednesday or Sunday rest day. Some cities and townships differ (on 1 January 2027 Taichung switches to fixed points and Tainan pauses): see <a href="/holiday/">holiday collection by city</a> (Chinese) and local notices.</li>
 <li><strong>Typhoon work/school closures (停班停課):</strong> When a city declares a typhoon closure, garbage trucks and drop-off stations normally suspend service for crew safety and resume once the storm passes.</li>
 <li><strong>Never use street bins for household trash:</strong> Even during holidays or typhoons, dumping household garbage in pedestrian street bins can bring a fine up to NT$6,000.</li>
 </ul>`,

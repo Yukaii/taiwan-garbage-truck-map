@@ -39,6 +39,16 @@ export const id: Messages = {
     past: 'Sudah selesai',
     off: 'Libur hari ini',
   },
+  /** Collection changes on public holidays (src/holidays); `d` is a date like 1/1 */
+  holiday: {
+    off: (d: string) => `Tidak ada pengangkutan pada ${d}`,
+    replaced: (d: string) => `${d}: titik biasa diliburkan, diganti titik kumpul sementara`,
+    partial: (d: string) => `${d}: sebagian pengangkutan berubah`,
+    unconfirmed: (d: string) => `${d} hari libur nasional; jadwal pengangkutan belum dipastikan`,
+    source: 'Pengumuman',
+    allCities: 'Jadwal libur per kota',
+    close: 'Tutup pemberitahuan libur',
+  },
   countdown: {
     hour: 'jam',
     minute: 'mnt',

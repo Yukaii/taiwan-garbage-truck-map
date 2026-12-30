@@ -25,7 +25,9 @@ import { dropoffGeoJson, type DropoffSite } from './utils/dropoff';
 import { DropoffCard } from './DropoffCard';
 import { positionOnRoute, snapStopsToLine, type StopSnap } from './utils/routeLine';
 import type { TaipeiClock } from './utils/taipeiTime';
-import { nextServiceDay, typesOn } from './cities/schedule';
+import { typesOn } from './cities/schedule';
+import { isClosedOn, nextCollectionDay } from './holidays/holidays';
+import { HolidayBanner, HolidayNote } from './HolidayNotice';
 import { useI18n } from './i18n';
 import { cityRegistry, type City } from './cities/cityRegistry';
 import { HwmsCityAdapter } from './cities/adapters/HwmsAdapter';
@@ -97,6 +99,8 @@ interface MapComponentProps {
   selectedRoute?: string | null; // routeKey to highlight
   onRouteSelect?: (routeKey: string | null) => void;
   onViewportChange?: (bounds: { north: number; south: number; east: number; west: number }, zoom: number) => void;
+  /** Nothing else is using the top of the map (search status, load errors) */
+  holidayBanner?: boolean;
   /** Taiwan time and weekday (App owns the clock; debug time overrides its minutes). */
   clock: TaipeiClock;
   // Favorites feature props
@@ -130,7 +134,7 @@ const CLUSTER_MAX_TARGET_ZOOM = 16;
 // First-time visitors at street level in Taipei are offered the (off by default) bin layer
 const BIN_DISCOVERY_ZOOM = 14;
 
-export default function MapComponent({ points, focusBounds = null, searchActive = false, focusPoint = null, searchResults = null, onCloseSearchResults, darkMode, onMapLoaded, selectedRoute, onRouteSelect, onViewportChange, clock, starredPointIds = [], onToggleStar, isStarredListOpen = false, onCloseStarredList, allPoints = [], loadedCities }: MapComponentProps) {
+export default function MapComponent({ points, focusBounds = null, searchActive = false, focusPoint = null, searchResults = null, onCloseSearchResults, darkMode, onMapLoaded, selectedRoute, onRouteSelect, onViewportChange, clock, starredPointIds = [], onToggleStar, isStarredListOpen = false, onCloseStarredList, allPoints = [], loadedCities, holidayBanner = false }: MapComponentProps) {
   const isDesktop = useIsDesktop();
   const { t, locale } = useI18n();
   // Full loaded dataset (independent of search/time/starred filters) for route index, ID lookup and live feeds
@@ -417,7 +421,7 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
   const routeTruck = isRouteOffToday ? null : truckStop(routeStops, currentTimeMinutes);
   const routeOffDayText = (() => {
     if (!isRouteOffToday) return undefined;
-    const nextDay = nextServiceDay(routeStops[0].schedule, clock.weekday);
+    const nextDay = nextCollectionDay(routeStops[0], clock.date);
     return nextDay ? t.route.offTodayNext(t.weekday(nextDay)) : t.route.offToday;
   })();
   const [sheetHeight, setSheetHeight] = useState(0);
@@ -463,7 +467,9 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
   const liveTruck = routeFeed
     ? findRouteTruck(routeStops, routeFeed.trucks, truckPosition ? [truckPosition.lng, truckPosition.lat] : null)
     : null;
-  const liveStop = liveTruck ? liveTruckStop(routeStops, liveTruck, routeTruck?.index ?? 0) : null;
+  // On a holiday closure the truck may be out, but on another run (Taichung's 定時定點): not at these stops
+  const isHolidayClosure = routeStops.length > 0 && routeStops.every(stop => isClosedOn(stop, clock.date));
+  const liveStop = liveTruck && !isHolidayClosure ? liveTruckStop(routeStops, liveTruck, routeTruck?.index ?? 0) : null;
   // GPS away from every stop (a long hop, or done and heading back): keep the timetable's
   // progress, but it isn't collecting at a stop, whatever the timetable says
   const shownTruck = liveStop ?? (liveTruck && routeTruck?.atStop ? { ...routeTruck, atStop: false } : routeTruck);
@@ -1324,7 +1330,7 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
       {popupInfo && (() => {
         const timeStatus = getPointStatus(popupInfo, clock);
         const statusColor = STATUS_COLORS[timeStatus];
-        const todaysTypes = typesOn(popupInfo.schedule, clock.weekday);
+        const todaysTypes = timeStatus === 'off' ? [] : typesOn(popupInfo.schedule, clock.weekday);
         const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${popupInfo.latitude},${popupInfo.longitude}`;
         const isPointStarred = starredSet.has(popupInfo.id);
         const arrival = formatTime(popupInfo.arrivalTime);
@@ -1363,6 +1369,8 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
                   {t.stop.arriveLeave(arrival, departure)}
                 </div>
               </div>
+
+              <HolidayNote point={popupInfo} date={clock.date} />
 
               <div className="px-4 pt-3 pb-4">
                 <StopTextLine
@@ -1685,6 +1693,11 @@ export default function MapComponent({ points, focusBounds = null, searchActive 
 
       <NavigationControl position="top-right" />
     </MapLibre>
+
+    {/* The stop card and route view say it themselves */}
+    {viewportBounds && currentZoom >= MIN_DATA_LOAD_ZOOM && (
+      <HolidayBanner points={sourcePoints} bounds={viewportBounds} date={clock.date} hidden={!holidayBanner || !!popupInfo || !!selectedRoute} />
+    )}
 
     {/* What the overview's dots mean, so an estimate is never mistaken for GPS, nor a bin for a stop */}
     {!selectedRoute && ((truckKinds.size > 0 && currentZoom >= TRUCK_MIN_ZOOM) || showBinLegend || showDropoffLegend) && (

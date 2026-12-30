@@ -1,5 +1,6 @@
 import { cityRegistry, type City } from '../../src/cities/cityRegistry';
 import { setDataBaseUrl } from '../../src/cities/adapters/BaseAdapter';
+import { refreshHolidays } from '../../src/holidays/holidays';
 import type { UnifiedTrashCollectionPoint } from '../../src/types';
 
 const DATA_BASE_URL = process.env.DATA_BASE_URL ?? 'https://garbage.yukai.dev';
@@ -30,6 +31,18 @@ export function loadCity(city: City): Promise<UnifiedTrashCollectionPoint[]> {
     if (cache.get(city)?.points === points) cache.delete(city);
   });
   return points;
+}
+
+let holidaysExpire = 0;
+let holidays: Promise<boolean> = Promise.resolve(false);
+
+/** Holiday changes as published now (checked every 10 minutes); the bundled copy if that fails. */
+export async function loadHolidays(): Promise<void> {
+  if (holidaysExpire < Date.now()) {
+    holidaysExpire = Date.now() + 10 * 60 * 1000;
+    holidays = refreshHolidays(`${DATA_BASE_URL}/holidays.json`);
+  }
+  await holidays;
 }
 
 /** Resolve the city a point id belongs to from its prefix (ids look like `<city>-...`). */

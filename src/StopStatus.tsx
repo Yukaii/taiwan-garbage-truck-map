@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { UnifiedTrashCollectionPoint } from './types';
 import { formatTime, getPointStatus, getTimeDifferenceInMinutes, type PointStatus } from './api';
-import { nextServiceDay } from './cities/schedule';
+import { nextCollectionDay } from './holidays/holidays';
 import type { TaipeiClock } from './utils/taipeiTime';
 import { useI18n } from './i18n';
 
@@ -92,7 +92,7 @@ export function StopHeadline({
     content = left > 0 ? <Countdown minutes={left} kind="leave" size={size} /> : <span className={sizes.text}>{t.countdown.leavingNow}</span>;
   } else {
     // Stops without a weekly schedule (Taichung's today-only data) have no next day to show
-    const nextDay = nextServiceDay(point.schedule, clock.weekday);
+    const nextDay = nextCollectionDay(point, clock.date);
     content = (
       <span className={muted}>
         {nextDay ? (

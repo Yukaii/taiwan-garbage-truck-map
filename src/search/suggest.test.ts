@@ -78,7 +78,7 @@ describe('buildSuggestions', () => {
 });
 
 describe('ordering', () => {
-  const clock = { minutes: 19 * 60, weekday: 1 };
+  const clock = { minutes: 19 * 60, weekday: 1, date: '2026-11-16' };
 
   test('soonest first: collecting now, then by arrival, then passed and days off', () => {
     const points = [

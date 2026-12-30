@@ -36,17 +36,6 @@ export function typesOn(schedule: CollectionSchedule | undefined, weekday: numbe
     .map(([type]) => type);
 }
 
-/** The next weekday after `weekday` the stop is served, or null if it has no service days. */
-export function nextServiceDay(schedule: CollectionSchedule | undefined, weekday: number): number | null {
-  if (!schedule) return null;
-  const days = new Set(Object.values(schedule).flat());
-  for (let offset = 1; offset <= 7; offset++) {
-    const day = ((weekday - 1 + offset) % 7) + 1;
-    if (days.has(day)) return day;
-  }
-  return null;
-}
-
 const ALL_WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 
 export interface WeekdayCoverage {

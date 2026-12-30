@@ -24,6 +24,7 @@
     "dev.ts",
     "../src/cities",
     "../src/live",
+    "../src/holidays",
     "../src/types.ts"
   ],
   "exclude": [

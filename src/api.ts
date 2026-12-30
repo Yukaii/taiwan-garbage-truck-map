@@ -7,6 +7,7 @@
 import type { UnifiedTrashCollectionPoint, RouteGeometry, RouteManifest } from './types';
 import { cityRegistry, type City } from './cities/cityRegistry';
 import { servesOn } from './cities/schedule';
+import { isClosedOn } from './holidays/holidays';
 import { taipeiClock, taipeiIsoWeekday, type TaipeiClock } from './utils/taipeiTime';
 
 // Each city's stops, kept for the session. The set of cities in view changes as the map pans, and
@@ -148,11 +149,16 @@ export function getTimeDifferenceInMinutes(targetTime: string, currentMinutes: n
 
 export type TimeStatus = 'active' | 'upcoming' | 'past';
 
-/** A stop's status today: its time status, or 'off' when it isn't served on this weekday. */
+/** A stop's status today: its time status, or 'off' when it isn't served on this weekday or holiday. */
 export type PointStatus = TimeStatus | 'off';
 
+/** Whether the stop is collected today: its weekly schedule, minus holiday closures. */
+export function isServedToday(point: UnifiedTrashCollectionPoint, clock: TaipeiClock): boolean {
+  return servesOn(point, clock.weekday) && !isClosedOn(point, clock.date);
+}
+
 export function getPointStatus(point: UnifiedTrashCollectionPoint, clock: TaipeiClock): PointStatus {
-  if (!servesOn(point, clock.weekday)) return 'off';
+  if (!isServedToday(point, clock)) return 'off';
   return getTimeStatus(point.arrivalTime, point.departureTime, clock.minutes);
 }
 

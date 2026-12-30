@@ -134,6 +134,7 @@ export default defineConfig({
           /^\/welcome(?:\/|$)/,
           /^\/guide(?:\/|$)/,
           /^\/live(?:\/|$)/,
+          /^\/holiday(?:\/|$)/,
           /^\/bins(?:\/|$)/,
           /^\/dropoff(?:\/|$)/,
           /^\/privacy(?:\/|$)/,

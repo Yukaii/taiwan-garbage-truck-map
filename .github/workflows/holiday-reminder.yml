@@ -1,0 +1,41 @@
+name: Holiday reminder
+
+# Keeps one open issue listing the cities whose plan for a holiday in the next three weeks isn't
+# in src/holidays/holidays.json yet, with likely announcements found on the bureaus' home pages.
+# Closes it when everything is confirmed or the holiday is over.
+
+on:
+  schedule:
+    - cron: '0 1 * * *' # 09:00 Taipei
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.3
+      - run: bun install --frozen-lockfile
+      - name: Update the reminder issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bun scripts/holiday.ts check --scan > report.md
+          gh label create holiday-data --color FBCA04 --description 'Holiday collection plans to confirm' 2>/dev/null || true
+          issue=$(gh issue list --label holiday-data --state open --json number --jq '.[0].number // empty')
+          if [ ! -s report.md ] || ! grep -q '[^[:space:]]' report.md; then
+            [ -z "$issue" ] || gh issue close "$issue" --comment '都確認完了，或假日已經結束。'
+            exit 0
+          fi
+          printf '\n---\n更新方式：[執行 Update holiday collection](%s/%s/actions/workflows/holiday-update.yml)，或 `bun run holiday set`。\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" >> report.md
+          if [ -n "$issue" ]; then
+            gh issue edit "$issue" --body-file report.md
+          else
+            gh issue create --title '待確認：國定假日垃圾收運' --label holiday-data --body-file report.md
+          fi

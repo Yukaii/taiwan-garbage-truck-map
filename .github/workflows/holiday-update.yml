@@ -1,0 +1,80 @@
+name: Update holiday collection
+
+# A form (Actions → Update holiday collection → Run workflow, works on a phone) for one city's
+# holiday or typhoon change. Validates it, commits src/holidays/holidays.json and redeploys;
+# open maps and the MCP server read the published /holidays.json, so nothing else needs a release.
+
+on:
+  workflow_dispatch:
+    inputs:
+      city:
+        description: 縣市
+        type: choice
+        required: true
+        options: [taipei, new-taipei, keelung, taoyuan, hsinchu, taichung, tainan, kaohsiung, yilan, changhua, yunlin, hsinchu-county, miaoli, nantou, chiayi-city, chiayi-county, pingtung, hualien, taitung, penghu, kinmen, lienchiang]
+      status:
+        description: normal 照常／off 停收／replaced 改定時定點／partial 部分異動
+        type: choice
+        required: true
+        options: [normal, 'off', replaced, partial]
+      event:
+        description: 假日 ID（見 src/holidays/holidays.json，例 2027-lunar-new-year；颱風可自訂新 ID）
+        required: true
+      source:
+        description: 公告網址
+        required: true
+      dates:
+        description: 異動日期 YYYY-MM-DD，逗號分隔（normal 留空）
+      note:
+        description: 公告內容摘要（normal 留空）
+      districts:
+        description: 只有部分行政區時填寫，逗號分隔
+      name:
+        description: 新假日 ID 的名稱（例：颱風停班停課）
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: holiday-update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.3
+      - run: bun install --frozen-lockfile
+      # Inputs go through the environment, never into the script text
+      - name: Apply the change
+        env:
+          CITY: ${{ inputs.city }}
+          STATUS: ${{ inputs.status }}
+          EVENT: ${{ inputs.event }}
+          SOURCE: ${{ inputs.source }}
+          DATES: ${{ inputs.dates }}
+          NOTE: ${{ inputs.note }}
+          DISTRICTS: ${{ inputs.districts }}
+          NAME: ${{ inputs.name }}
+        run: |
+          bun run holiday set "$CITY" "$STATUS" --event="$EVENT" --source="$SOURCE" \
+            --dates="$DATES" --note="$NOTE" --districts="$DISTRICTS" --name="$NAME"
+          bun test src/holidays scripts/holiday.test.ts
+      - name: Commit and deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CITY: ${{ inputs.city }}
+          EVENT: ${{ inputs.event }}
+        run: |
+          if git diff --quiet; then echo "Nothing changed"; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am "data(holiday): $CITY for $EVENT"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # Pushes made with the workflow token don't trigger other workflows
+          gh workflow run deploy.yml --ref main

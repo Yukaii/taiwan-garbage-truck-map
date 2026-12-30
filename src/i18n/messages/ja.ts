@@ -39,6 +39,16 @@ export const ja: Messages = {
     past: '本日終了',
     off: '本日運休',
   },
+  /** Collection changes on public holidays (src/holidays); `d` is a date like 1/1 */
+  holiday: {
+    off: (d: string) => `${d}は収集休み`,
+    replaced: (d: string) => `${d}は通常の停車場所での収集を休止し、臨時の定点収集に変更`,
+    partial: (d: string) => `${d}は一部の収集に変更あり`,
+    unconfirmed: (d: string) => `${d}は祝日です。通常どおり収集されるか未確認です`,
+    source: '公式のお知らせ',
+    allCities: '各県市の祝日収集',
+    close: '祝日のお知らせを閉じる',
+  },
   countdown: {
     hour: '時間',
     minute: '分',

@@ -1,0 +1,226 @@
+{
+  "events": [
+    {
+      "id": "2027-new-year",
+      "name": "元旦",
+      "days": [
+        "2027-01-01"
+      ],
+      "cities": {
+        "taipei": {
+          "source": "https://www.dep.gov.taipei/News_Content.aspx?n=CB6D5C560DE4D2DD&sms=72544237BBE4C5F6&s=F388CBDB1F310883",
+          "checkedAt": "2026-12-30",
+          "changes": []
+        },
+        "new-taipei": {
+          "source": "https://www.facebook.com/share/p/1D4rYqRtZw/",
+          "checkedAt": "2026-12-30",
+          "changes": []
+        },
+        "taoyuan": {
+          "source": "https://www.ctee.com.tw/news/20261223700875-431401",
+          "checkedAt": "2026-12-30",
+          "changes": []
+        },
+        "kaohsiung": {
+          "source": "https://ksepb.kcg.gov.tw/AuditAnnouncement/news?PageType=1&id=e8630974-2289-43a7-bd2b-1b4df154e3c1",
+          "checkedAt": "2026-12-30",
+          "changes": []
+        },
+        "taichung": {
+          "source": "https://www.epb.taichung.gov.tw/3430095/post",
+          "checkedAt": "2026-12-30",
+          "changes": [
+            {
+              "dates": [
+                "2027-01-01"
+              ],
+              "status": "replaced",
+              "note": "1/1 暫停沿街收運，改為全市 710 處定時定點收運，每處停留約 5 至 30 分鐘；地點與時間請看環保局各區定點表。1/2 恢復正常。"
+            }
+          ]
+        },
+        "tainan": {
+          "source": "https://www.cdns.com.tw/articles/1512104",
+          "checkedAt": "2026-12-30",
+          "changes": [
+            {
+              "dates": [
+                "2027-01-01"
+              ],
+              "status": "off",
+              "note": "1/1 全市暫停垃圾收運，1/2 恢復正常。"
+            }
+          ]
+        },
+        "changhua": {
+          "source": "https://n.yam.com/Article/20261224136160",
+          "checkedAt": "2026-12-30",
+          "changes": [
+            {
+              "dates": [
+                "2027-01-01"
+              ],
+              "status": "off",
+              "districts": [
+                "秀水鄉",
+                "溪湖鎮",
+                "溪州鄉"
+              ],
+              "note": "1/1 沿線與定點收運都暫停。"
+            },
+            {
+              "dates": [
+                "2027-01-01"
+              ],
+              "status": "partial",
+              "districts": [
+                "彰化市",
+                "花壇鄉",
+                "竹塘鄉"
+              ],
+              "note": "1/1 沿線收運暫停。"
+            },
+            {
+              "dates": [
+                "2027-01-01"
+              ],
+              "status": "partial",
+              "districts": [
+                "伸港鄉",
+                "社頭鄉",
+                "永靖鄉",
+                "埔心鄉",
+                "大村鄉",
+                "田中鎮",
+                "北斗鎮"
+              ],
+              "note": "1/1 定點收運暫停。"
+            },
+            {
+              "dates": [
+                "2027-01-02"
+              ],
+              "status": "partial",
+              "districts": [
+                "大村鄉"
+              ],
+              "note": "1/2 沿線收運暫停。"
+            },
+            {
+              "dates": [
+                "2027-01-02"
+              ],
+              "status": "partial",
+              "districts": [
+                "花壇鄉"
+              ],
+              "note": "1/2 上午補收星期五路線，下午收星期六路線。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "2027-lunar-new-year",
+      "name": "農曆春節",
+      "days": [
+        "2027-02-04",
+        "2027-02-05",
+        "2027-02-06",
+        "2027-02-07",
+        "2027-02-08",
+        "2027-02-09",
+        "2027-02-10"
+      ],
+      "cities": {}
+    },
+    {
+      "id": "2027-peace-memorial-day",
+      "name": "和平紀念日",
+      "days": [
+        "2027-02-28",
+        "2027-03-01"
+      ],
+      "cities": {}
+    },
+    {
+      "id": "2027-tomb-sweeping",
+      "name": "兒童節與清明節",
+      "days": [
+        "2027-04-04",
+        "2027-04-05",
+        "2027-04-06"
+      ],
+      "cities": {}
+    },
+    {
+      "id": "2027-labour-day",
+      "name": "勞動節",
+      "days": [
+        "2027-04-30",
+        "2027-05-01"
+      ],
+      "cities": {}
+    },
+    {
+      "id": "2027-dragon-boat",
+      "name": "端午節",
+      "days": [
+        "2027-06-09"
+      ],
+      "cities": {}
+    },
+    {
+      "id": "2027-mid-autumn",
+      "name": "中秋節",
+      "days": [
+        "2027-09-15"
+      ],
+      "cities": {}
+    },
+    {
+      "id": "2027-teachers-day",
+      "name": "教師節",
+      "days": [
+        "2027-09-28"
+      ],
+      "cities": {}
+    },
+    {
+      "id": "2027-national-day",
+      "name": "國慶日",
+      "days": [
+        "2027-10-10",
+        "2027-10-11"
+      ],
+      "cities": {}
+    },
+    {
+      "id": "2027-retrocession-day",
+      "name": "光復節",
+      "days": [
+        "2027-10-25"
+      ],
+      "cities": {}
+    },
+    {
+      "id": "2027-constitution-day",
+      "name": "行憲紀念日",
+      "days": [
+        "2027-12-24",
+        "2027-12-25"
+      ],
+      "cities": {}
+    },
+    {
+      "id": "2028-new-year",
+      "name": "元旦",
+      "days": [
+        "2027-12-31",
+        "2028-01-01"
+      ],
+      "cities": {}
+    }
+  ]
+}
