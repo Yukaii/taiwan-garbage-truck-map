@@ -9,6 +9,9 @@
 import type { CollectionType, UnifiedTrashCollectionPoint } from '../src/types';
 import { summarizeWeekdayCoverage } from '../src/cities/schedule';
 import { weekdayLabel } from '../src/utils/taipeiTime';
+import type { HolidayNotice } from '../src/holidays/holidays';
+import { isoWeekdayOf } from '../src/holidays/holidays';
+import { noticeText } from './holidayPage';
 
 type Stop = Pick<UnifiedTrashCollectionPoint, 'schedule' | 'arrivalTime' | 'district'> & { location?: string };
 
@@ -26,6 +29,8 @@ export interface PlaceOptions {
   citywideRule: boolean;
   /** City index: also count districts served each day. */
   districtUnit?: '區' | '鄉鎮市';
+  /** Upcoming holiday changes for the place (scripts/holidayPage.ts) */
+  holidays?: HolidayNotice[];
 }
 
 /**
@@ -173,13 +178,29 @@ export function dayAnswers(profile: WeekProfile, options: PlaceOptions): [status
 }
 
 /**
+ * Per date, the answer that replaces the weekly one (`off`, `replaced`) or follows it (`partial`,
+ * `unconfirmed`). Dates the place is never collected on anyway keep the weekly answer.
+ */
+export function holidayAnswers(notices: HolidayNotice[], profile: WeekProfile): Record<string, [replace: 0 | 1, text: string]> {
+  const answers: Record<string, [0 | 1, string]> = {};
+  for (const notice of notices) {
+    if (profile.days[isoWeekdayOf(notice.date)].served === 0) continue;
+    const closed = !notice.districts && (notice.status === 'off' || notice.status === 'replaced');
+    const text = `${notice.event}${notice.districts ? '：' : ''}${noticeText(notice)}`;
+    const previous = answers[notice.date];
+    answers[notice.date] = previous ? [previous[0] || closed ? 1 : 0, `${previous[1]}；${text}`] : [closed ? 1 : 0, text];
+  }
+  return answers;
+}
+
+/**
  * Inline, runs as the page parses (before first paint). Taiwan has no daylight saving, so
  * UTC+8 gives the Taipei weekday whatever the device's time zone. Re-runs when a page is
  * restored from the back/forward cache or shown again, so it doesn't carry yesterday's answer.
  */
-export const TODAY_SCRIPT = `(function(){var p=document.getElementById('today-answer');if(!p)return;var a=JSON.parse(p.getAttribute('data-answers')),w='一二三四五六日';function r(){var d=(new Date(Date.now()+288e5).getUTCDay()+6)%7,t=(d+1)%7,s=document.createElement('strong');s.textContent='今天（週'+w[d]+'）：'+a[d][0];p.textContent='';p.appendChild(s);p.appendChild(document.createTextNode((a[d][1]?'，'+a[d][1]:'')+'。'));p.appendChild(document.createElement('br'));p.appendChild(document.createTextNode('明天（週'+w[t]+'）：'+a[t][0]+'。'));var rows=document.querySelectorAll('tr[data-weekday]');for(var i=0;i<rows.length;i++)rows[i].style.background=rows[i].getAttribute('data-weekday')==String(d+1)?'#fff3c4':''}r();addEventListener('pageshow',r);document.addEventListener('visibilitychange',function(){if(!document.hidden)r()})})();`;
+export const TODAY_SCRIPT = `(function(){var p=document.getElementById('today-answer');if(!p)return;var a=JSON.parse(p.getAttribute('data-answers')),h=JSON.parse(p.getAttribute('data-holidays')||'{}'),w='一二三四五六日';function g(o){return h[new Date(Date.now()+288e5+o*864e5).toISOString().slice(0,10)]}function r(){var d=(new Date(Date.now()+288e5).getUTCDay()+6)%7,t=(d+1)%7,x=g(0),y=g(1),s=document.createElement('strong');s.textContent='今天（週'+w[d]+'）：'+(x?x[0]?x[1]:a[d][0]+'；'+x[1]:a[d][0]);p.textContent='';p.appendChild(s);p.appendChild(document.createTextNode((a[d][1]&&!(x&&x[0])?'，'+a[d][1]:'')+'。'));p.appendChild(document.createElement('br'));p.appendChild(document.createTextNode('明天（週'+w[t]+'）：'+(y?y[0]?y[1]:a[t][0]+'；'+y[1]:a[t][0])+'。'));var rows=document.querySelectorAll('tr[data-weekday]');for(var i=0;i<rows.length;i++)rows[i].style.background=rows[i].getAttribute('data-weekday')==String(d+1)?'#fff3c4':''}r();addEventListener('pageshow',r);document.addEventListener('visibilitychange',function(){if(!document.hidden)r()})})();`;
 
-export const HOLIDAY_NOTE = '以上依每週固定班表推算，不含國定假日、春節、選舉日或颱風等停收與補收；遇假日或天災請以當地清潔隊公告為準。';
+export const HOLIDAY_NOTE = '以上依每週固定班表推算，表格不含國定假日、春節、選舉日或颱風等停收與補收；已知的假日異動另見「假日收運」，仍請以當地清潔隊公告為準。';
 
 function weekTable(profile: WeekProfile, place: string): string {
   const columns = kindColumns(profile);
@@ -206,8 +227,10 @@ export function renderTodaySection(place: string, city: string, stops: Stop[], s
   const missing = profile.unscheduled
     ? `另有 ${num(profile.unscheduled)} 個停靠地點來源未提供星期，未列入下表。` : '';
   const answers = esc(JSON.stringify(dayAnswers(profile, options)));
+  const holidays = holidayAnswers(options.holidays ?? [], profile);
+  const holidayData = Object.keys(holidays).length ? ` data-holidays="${esc(JSON.stringify(holidays))}"` : '';
   return `<section aria-label="今天有沒有收垃圾">${heading}`
-    + `<p id="today-answer" data-answers="${answers}" style="min-height:3.4em">依台灣時間的星期對照下表，就能知道今天、明天有沒有收垃圾。</p><script>${TODAY_SCRIPT}</script>`
+    + `<p id="today-answer" data-answers="${answers}"${holidayData} style="min-height:3.4em">依台灣時間的星期對照下表，就能知道今天、明天有沒有收垃圾。</p><script>${TODAY_SCRIPT}</script>`
     + `<p><strong>清運星期與休息日：</strong>${rule}${esc(summary)}${missing}</p>`
     + weekTable(profile, place)
     + `<p>同一地址有多個停靠時段時合併為一個地點；「全部」表示每個地點當天都收。${esc(HOLIDAY_NOTE)}開啟互動地圖後，當天停收的站點會以灰階顯示。</p></section>`;

@@ -1,5 +1,6 @@
 import type { UnifiedTrashCollectionPoint } from '../../src/types';
-import { taipeiIsoWeekday } from '../../src/utils/taipeiTime';
+import { taipeiClock, taipeiIsoWeekday } from '../../src/utils/taipeiTime';
+import { isClosedOn, noticesOn, shiftDate, type HolidayNotice } from '../../src/holidays/holidays';
 
 export interface PointDto {
   id: string;
@@ -17,7 +18,7 @@ export interface PointDto {
   distanceMeters?: number;
   /** Weekdays served per collection type, ISO (Mon=1 .. Sun=7). Absent when the city publishes no weekly schedule. */
   schedule?: Record<string, number[]>;
-  /** Whether any collection type is served today in Asia/Taipei; absent when no schedule is published. */
+  /** Whether any collection type is served today in Asia/Taipei, holiday closures included; absent when no schedule is published. */
   servesToday?: boolean;
 }
 
@@ -96,9 +97,28 @@ function cleanSchedule(raw: UnifiedTrashCollectionPoint['schedule']): Record<str
   return entries.length > 0 ? Object.fromEntries(entries) : undefined;
 }
 
+/** Weekly schedule minus holiday closures, for today in Taiwan. */
+function servedToday(p: UnifiedTrashCollectionPoint, schedule: Record<string, number[]>, now?: Date): boolean {
+  const { weekday, date } = taipeiClock(now);
+  return Object.values(schedule).some(days => days.includes(weekday)) && !isClosedOn(p, date);
+}
+
+export type HolidayNoticeDto = HolidayNotice & { city: string };
+
+/** Holiday changes over the next week for the cities and districts in a result. */
+export function holidayNotices(points: Pick<UnifiedTrashCollectionPoint, 'source' | 'city' | 'district'>[], now?: Date): HolidayNoticeDto[] {
+  const { date } = taipeiClock(now);
+  const found = new Map<string, HolidayNoticeDto>();
+  for (const { source, city, district } of new Map(points.map(p => [`${p.source}|${p.district}`, p])).values()) {
+    for (let offset = 0; offset < 7; offset++) {
+      for (const notice of noticesOn(source, shiftDate(date, offset), district)) found.set(JSON.stringify([city, notice]), { city, ...notice });
+    }
+  }
+  return [...found.values()].sort((a, b) => a.date.localeCompare(b.date));
+}
+
 export function toDto(p: UnifiedTrashCollectionPoint, distanceMeters?: number, now?: Date): PointDto {
   const schedule = cleanSchedule(p.schedule);
-  const today = taipeiIsoWeekday(now);
   return {
     id: p.id,
     city: p.city,
@@ -112,13 +132,12 @@ export function toDto(p: UnifiedTrashCollectionPoint, distanceMeters?: number, n
     latitude: Number(p.latitude),
     longitude: Number(p.longitude),
     ...(distanceMeters === undefined ? {} : { distanceMeters: Math.round(distanceMeters) }),
-    ...(schedule ? { schedule, servesToday: Object.values(schedule).some(days => days.includes(today)) } : {}),
+    ...(schedule ? { schedule, servesToday: servedToday(p, schedule, now) } : {}),
   };
 }
 
 function toRouteStopDto(p: UnifiedTrashCollectionPoint, baseDistrict: string, now?: Date): RouteStopDto {
   const schedule = cleanSchedule(p.schedule);
-  const today = taipeiIsoWeekday(now);
   return {
     id: p.id,
     ...(p.district !== baseDistrict ? { district: p.district } : {}),
@@ -128,7 +147,7 @@ function toRouteStopDto(p: UnifiedTrashCollectionPoint, baseDistrict: string, no
     departureTime: formatTime(p.departureTime),
     latitude: Number(p.latitude),
     longitude: Number(p.longitude),
-    ...(schedule ? { schedule, servesToday: Object.values(schedule).some(days => days.includes(today)) } : {}),
+    ...(schedule ? { schedule, servesToday: servedToday(p, schedule, now) } : {}),
   };
 }
 

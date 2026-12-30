@@ -7,10 +7,12 @@ import {
   haversineMeters,
   routeScheduleWindow,
   searchPoints,
+  holidayNotices,
+  type HolidayNoticeDto,
   type PointDto,
   type RouteStopDto,
 } from './query';
-import { cityOfPointId, loadCity } from './data';
+import { cityOfPointId, loadCity, loadHolidays } from './data';
 import { stopLink } from './links';
 import { cachedLiveForMcp } from '../live';
 import { LIVE_CITIES, LIVE_SOURCES } from '../../src/live/feeds';
@@ -55,6 +57,21 @@ const routeStopSchema = z.object({
   servesToday: z.boolean().optional(),
 });
 
+const noticesSchema = z
+  .array(
+    z.object({
+      city: z.string(),
+      date: z.string(),
+      event: z.string(),
+      status: z.enum(['off', 'replaced', 'partial', 'unconfirmed']),
+      districts: z.array(z.string()).optional(),
+      note: z.string().optional(),
+      source: z.string().optional(),
+    }),
+  )
+  .optional()
+  .describe('Holiday changes in the next 7 days; they override `schedule`');
+
 const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true } as const;
 
 function ok<T extends Record<string, unknown>>(data: T, text: string) {
@@ -73,6 +90,13 @@ function formatScheduleText(schedule?: Record<string, number[]>, servesToday?: b
   const parts = Object.entries(schedule).map(([k, days]) => `${k}:${days.join('')}`);
   if (parts.length === 0) return '';
   return `${parts.join(' ')}${servesToday === undefined ? '' : servesToday ? ' (today)' : ' (not today)'}`;
+}
+
+/** Holiday notices as structured data and text; both empty when nothing changes this week. */
+function withNotices(notices: HolidayNoticeDto[]): { data: { holidayNotices?: HolidayNoticeDto[] }; text: string } {
+  if (notices.length === 0) return { data: {}, text: '' };
+  const lines = notices.map(n => `- ${n.date} ${n.city}${n.districts?.join('、') ?? ''} ${n.event}: ${n.status}${n.note ? `. ${n.note}` : ''}${n.source ? ` ${n.source}` : ''}`);
+  return { data: { holidayNotices: notices }, text: `\nHoliday changes (override the weekly schedule; unconfirmed = check with the city):\n${lines.join('\n')}` };
 }
 
 function formatPointLine(p: PointDto): string {
@@ -144,7 +168,7 @@ export function registerTools(server: McpServer): void {
         limit: z.number().int().min(1).max(20).default(10),
         city: citySchema.optional(),
       }),
-      outputSchema: z.object({ points: z.array(pointSchema) }),
+      outputSchema: z.object({ points: z.array(pointSchema), holidayNotices: noticesSchema }),
       annotations: readOnly,
     },
     async ({ lat, lng, radiusMeters, limit, city }) => {
@@ -155,9 +179,11 @@ export function registerTools(server: McpServer): void {
 
       try {
         const perCity = await Promise.all(candidates.map(c => loadCity(c)));
+        await loadHolidays();
         const points = findNearby(perCity.flat(), lat, lng, radiusMeters, limit);
         const header = `${points.length} collection point(s) within ${radiusMeters} m.`;
-        return ok({ points }, points.length ? `${header}\n${points.map(formatPointLine).join('\n')}` : header);
+        const notices = withNotices(holidayNotices(points.map(p => ({ ...p, source: cityOfPointId(p.id)! }))));
+        return ok({ points, ...notices.data }, `${[header, ...points.map(formatPointLine)].join('\n')}${notices.text}`);
       } catch (error) {
         return fail(`Could not load collection data: ${error instanceof Error ? error.message : String(error)}`);
       }
@@ -175,14 +201,17 @@ export function registerTools(server: McpServer): void {
         query: z.string().min(1).max(100),
         limit: z.number().int().min(1).max(20).default(10),
       }),
-      outputSchema: z.object({ points: z.array(pointSchema) }),
+      outputSchema: z.object({ points: z.array(pointSchema), holidayNotices: noticesSchema }),
       annotations: readOnly,
     },
     async ({ city, query, limit }) => {
       try {
-        const points = searchPoints(await loadCity(city), query, limit);
+        const all = await loadCity(city);
+        await loadHolidays();
+        const points = searchPoints(all, query, limit);
         const header = `${points.length} match(es) in ${city}.`;
-        return ok({ points }, points.length ? `${header}\n${points.map(formatPointLine).join('\n')}` : header);
+        const notices = withNotices(holidayNotices(points.map(p => ({ ...p, source: cityOfPointId(p.id)! }))));
+        return ok({ points, ...notices.data }, `${[header, ...points.map(formatPointLine)].join('\n')}${notices.text}`);
       } catch (error) {
         return fail(`Could not load collection data: ${error instanceof Error ? error.message : String(error)}`);
       }
@@ -207,6 +236,7 @@ export function registerTools(server: McpServer): void {
         offset: z.number().int(),
         hasMore: z.boolean(),
         routeStops: z.array(routeStopSchema),
+        holidayNotices: noticesSchema,
       }),
       annotations: readOnly,
     },
@@ -215,6 +245,7 @@ export function registerTools(server: McpServer): void {
       if (!city) return fail(`Unrecognised point id "${pointId}". Ids come from find_nearby_points or search_points.`);
       try {
         const all = await loadCity(city);
+        await loadHolidays();
         const point = all.find(p => p.id === pointId);
         if (!point) return fail(`No collection point with id "${pointId}".`);
         const data = routeScheduleWindow(all, point, limit, offset);
@@ -224,7 +255,8 @@ export function registerTools(server: McpServer): void {
         const range = data.routeStops.length < data.totalStops ? ` (showing ${start}–${end} of ${data.totalStops})` : '';
         const header = `Route ${data.point.route} (${data.point.city}${data.point.district}${data.point.vehicleKey ? `, key:${data.point.vehicleKey}` : ''}) has ${data.totalStops} stop(s)${range}.`;
         const lines = data.routeStops.map((s, i) => formatRouteStopLine(s, data.offset + i + 1));
-        return ok({ ...data, mapUrl }, `${header}\nTarget: ${formatPointLine(data.point)}\nMap: ${mapUrl}\n${lines.join('\n')}`);
+        const notices = withNotices(holidayNotices([point]));
+        return ok({ ...data, mapUrl, ...notices.data }, `${header}\nTarget: ${formatPointLine(data.point)}\nMap: ${mapUrl}${notices.text}\n${lines.join('\n')}`);
       } catch (error) {
         return fail(`Could not load collection data: ${error instanceof Error ? error.message : String(error)}`);
       }

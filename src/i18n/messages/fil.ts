@@ -41,6 +41,16 @@ export const fil: Messages = {
     past: 'Tapos na ngayon',
     off: 'Walang kolekta ngayon',
   },
+  /** Collection changes on public holidays (src/holidays); `d` is a date like 1/1 */
+  holiday: {
+    off: (d: string) => `Walang koleksyon sa ${d}`,
+    replaced: (d: string) => `${d}: suspendido ang regular na hintuan, may pansamantalang puntos na kapalit`,
+    partial: (d: string) => `${d}: may ilang pagbabago sa koleksyon`,
+    unconfirmed: (d: string) => `Pista opisyal ang ${d}; hindi pa kumpirmado ang koleksyon`,
+    source: 'Anunsyo',
+    allCities: 'Koleksyon sa pista opisyal ayon sa lungsod',
+    close: 'Isara ang abiso sa pista opisyal',
+  },
   countdown: {
     hour: 'oras',
     minute: 'min',

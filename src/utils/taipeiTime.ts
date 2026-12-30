@@ -6,6 +6,9 @@
 const PARTS = new Intl.DateTimeFormat('en-US', {
   timeZone: 'Asia/Taipei',
   weekday: 'short',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
   hour: '2-digit',
   minute: '2-digit',
   hourCycle: 'h23',
@@ -17,6 +20,8 @@ export interface TaipeiClock {
   minutes: number;
   /** ISO weekday in Taiwan, Mon=1 .. Sun=7. */
   weekday: number;
+  /** Date in Taiwan, YYYY-MM-DD (holiday collection changes are per date). */
+  date: string;
 }
 
 export function taipeiClock(now: Date = new Date()): TaipeiClock {
@@ -24,6 +29,7 @@ export function taipeiClock(now: Date = new Date()): TaipeiClock {
   return {
     minutes: Number(parts.hour) * 60 + Number(parts.minute),
     weekday: ISO_WEEKDAY[parts.weekday ?? ''] ?? 0,
+    date: `${parts.year}-${parts.month}-${parts.day}`,
   };
 }
 

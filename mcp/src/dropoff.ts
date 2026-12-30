@@ -63,7 +63,7 @@ export function findNearbyDropoff(
   sites: DropoffSite[],
   lat: number,
   lng: number,
-  { radiusMeters, limit, accepts, openNow, clock = taipeiClock() }: { radiusMeters: number; limit: number; accepts?: DropoffItem; openNow?: boolean; clock?: TaipeiClock },
+  { radiusMeters, limit, accepts, openNow, clock = taipeiClock() }: { radiusMeters: number; limit: number; accepts?: DropoffItem; openNow?: boolean; clock?: Pick<TaipeiClock, 'weekday' | 'minutes'> },
 ): DropoffDto[] {
   return sites
     .filter(site => !accepts || site.accepts.includes(accepts))

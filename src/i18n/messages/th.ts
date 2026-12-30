@@ -39,6 +39,16 @@ export const th: Messages = {
     past: 'ผ่านไปแล้ววันนี้',
     off: 'หยุดเก็บวันนี้',
   },
+  /** Collection changes on public holidays (src/holidays); `d` is a date like 1/1 */
+  holiday: {
+    off: (d: string) => `${d} งดเก็บขยะ`,
+    replaced: (d: string) => `${d} งดจอดตามจุดปกติ เปลี่ยนเป็นจุดรับชั่วคราว`,
+    partial: (d: string) => `${d} มีการเปลี่ยนแปลงการเก็บบางส่วน`,
+    unconfirmed: (d: string) => `${d} เป็นวันหยุดราชการ ยังไม่ยืนยันว่าเก็บตามปกติหรือไม่`,
+    source: 'ประกาศ',
+    allCities: 'การเก็บขยะวันหยุดแต่ละเมือง',
+    close: 'ปิดประกาศวันหยุด',
+  },
   countdown: {
     hour: 'ชม.',
     minute: 'นาที',

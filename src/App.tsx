@@ -6,10 +6,11 @@ import {
   getCitiesInViewport,
   MIN_DATA_LOAD_ZOOM,
   getPointStatus,
+  isServedToday,
   isWithinTimeWindow,
   type City
 } from './api';
-import { servesOn } from './cities/schedule';
+import { refreshHolidays } from './holidays/holidays';
 import { taipeiClock, type TaipeiClock } from './utils/taipeiTime';
 import { cityRegistry } from './cities/cityRegistry';
 import { searchableStopText, useStopText, type StopTranslations } from './i18n/stopTranslations';
@@ -170,6 +171,11 @@ function App() {
       clearInterval(interval);
       document.removeEventListener('visibilitychange', onVisible);
     };
+  }, []);
+
+  // The published holiday changes may be newer than this build; a new clock redraws everything that reads them
+  useEffect(() => {
+    void refreshHolidays('/holidays.json').then(updated => updated && setRealClock(taipeiClock()));
   }, []);
 
   const clock = useMemo<TaipeiClock>(() => {
@@ -349,7 +355,7 @@ function App() {
     }
     const windowMinutes = { '30min': 30, '1hour': 60, '3hours': 180 }[timeFilterMode];
     return searchedPoints.filter(point =>
-      servesOn(point, clock.weekday) &&
+      isServedToday(point, clock) &&
       isWithinTimeWindow(point.arrivalTime, point.departureTime, clock.minutes, windowMinutes)
     );
   }, [searchedPoints, timeFilterMode, clock]);
@@ -483,6 +489,7 @@ function App() {
                   onCloseStarredList={() => setIsStarredListOpen(false)}
                   allPoints={points}
                   loadedCities={loadedCities}
+                  holidayBanner={dataLoaded && failedCities.length === 0 && !searchTerm.trim()}
                 />
               </Suspense>
               {/* What the search found (or why not); hidden in the route view, which shows every stop */}

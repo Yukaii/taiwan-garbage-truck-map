@@ -18,6 +18,8 @@ import {
 } from '../src/welcome/i18n';
 import WelcomeApp from '../src/welcome/WelcomeApp';
 import { parseStreetBins, type StreetBin } from '../src/utils/streetBins';
+import { holidayData } from '../src/holidays/holidays';
+import { HOLIDAY_PATH, holidayLastmod, placeNotices, renderHolidayPage, renderHolidaySection } from './holidayPage';
 import { renderFixedPointSection, renderRecyclingSection, renderTodaySection, toPlaces, type SourceLink } from './collectionDays';
 import { DROPOFF_URL, formatOpeningHours, parseDropoffSites, type DropoffItem, type DropoffSite } from '../src/utils/dropoff';
 import { HWMS_COUNTIES, HWMS_ROUTE_URL } from './data/hwms';
@@ -33,7 +35,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
  * the date its data last changed, never the build date: a date that moves on every deploy
  * teaches Google to ignore <lastmod> altogether.
  */
-export const PAGES_UPDATED = '2026-12-17';
+export const PAGES_UPDATED = '2026-12-30';
 const collator = new Intl.Collator('zh-TW');
 const types = { garbage: '垃圾', recycling: '資源回收', foodscraps: '廚餘' } as const;
 
@@ -203,7 +205,7 @@ function renderDocument(
   ga = '',
 ): string {
   const head = `<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><link rel="canonical" href="${origin}${path}"><link rel="alternate" type="text/plain" href="/llms.txt" title="AI 網站指南"><style>body{font:1rem/1.7 system-ui,sans-serif;color:#17212b;background:#fff;max-width:76rem;margin:auto;padding:1.25rem}a{color:#0756a0}h1{line-height:1.3}nav ul{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;padding-left:1.25rem}.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}caption{text-align:left;font-weight:bold;padding:.75rem 0}th,td{border:1px solid #cbd5e1;padding:.4rem .6rem;text-align:left;vertical-align:top}th{background:#edf2f7}td:nth-child(4){white-space:nowrap}footer{margin-top:2rem}</style><script type="application/ld+json">${safeJson(jsonLd)}</script>${ga}</head>`;
-  return `<!doctype html><html lang="zh-TW">${head}<body><header><nav aria-label="麵包屑">${crumbs.map(crumb => `<a href="${crumb.path}">${escapeHtml(crumb.name)}</a>`).join(' › ')}</nav></header><main>${mainHtml}</main><footer><a href="/">互動垃圾車地圖</a> · <a href="/guide/">倒垃圾規則指南</a> · <a href="/welcome/">多語言指南（EN / ID / VI / TH / FIL / JA / KO）</a> · <a href="/live/">各縣市即時動態</a> · <a href="/dropoff/taipei/">台北市自行送交點</a> · <a href="/bins/">公共垃圾桶位置</a> · <a href="/llms.txt">AI 網站指南（llms.txt）</a> · <a href="https://mcp.garbage.yukai.dev/mcp">唯讀 MCP 伺服器</a> · <a href="${PRIVACY_PATH}">隱私權政策</a></footer></body></html>`;
+  return `<!doctype html><html lang="zh-TW">${head}<body><header><nav aria-label="麵包屑">${crumbs.map(crumb => `<a href="${crumb.path}">${escapeHtml(crumb.name)}</a>`).join(' › ')}</nav></header><main>${mainHtml}</main><footer><a href="/">互動垃圾車地圖</a> · <a href="/guide/">倒垃圾規則指南</a> · <a href="/welcome/">多語言指南（EN / ID / VI / TH / FIL / JA / KO）</a> · <a href="/holiday/">假日收運</a> · <a href="/live/">各縣市即時動態</a> · <a href="/dropoff/taipei/">台北市自行送交點</a> · <a href="/bins/">公共垃圾桶位置</a> · <a href="/llms.txt">AI 網站指南（llms.txt）</a> · <a href="https://mcp.garbage.yukai.dev/mcp">唯讀 MCP 伺服器</a> · <a href="${PRIVACY_PATH}">隱私權政策</a></footer></body></html>`;
 }
 
 function cityStatusSection(cityId: City, city: string): string {
@@ -718,14 +720,16 @@ export function scheduleLead(
   stops: UnifiedTrashCollectionPoint[],
   districtUnit?: '區' | '鄉鎮市',
 ): string {
-  const options = { citywideRule: adapter.citywideSchedule, districtUnit };
+  // City pages have a district unit; anything else is one district's page
+  const holidays = placeNotices(adapter.cityId, districtUnit ? undefined : stops[0]?.district, buildDate);
+  const options = { citywideRule: adapter.citywideSchedule, districtUnit, holidays };
   // Per location (visits to the same address merged), matching the section's table
   const summary = describeWeekdayCoverage(place, summarizeWeekdayCoverage(toPlaces(stops)), adapter.displayName.endsWith('縣'));
   const coverage = adapter.cityId in HWMS_COUNTIES
     ? `<p>僅列出可定位的站點，地圖位置可能有誤差。完整班表請查閱<a href="${HWMS_ROUTE_URL}">環境部全國垃圾車清運路線查詢網</a>。</p>`
     : '';
   const source = SCHEDULE_SOURCES[adapter.cityId as City];
-  return coverage + renderTodaySection(place, adapter.displayName, stops, summary, options)
+  return coverage + renderHolidaySection(place, holidays) + renderTodaySection(place, adapter.displayName, stops, summary, options)
     + renderRecyclingSection(place, adapter.displayName, stops, options, source)
     + renderFixedPointSection(place, adapter.displayName, stops, { districtUnit, source });
 }
@@ -823,7 +827,7 @@ export async function prerender(): Promise<void> {
     }
     const entries = [...districts.entries()].sort(([a], [b]) => collator.compare(a, b));
     // Taipei's pages also list its drop-off sites and bin counts
-    const cityLastmod = lastmod(cityId, ...(cityId === 'taipei' ? ['taipei-dropoff', 'taipei-bins'] : []));
+    const cityLastmod = [lastmod(cityId, ...(cityId === 'taipei' ? ['taipei-dropoff', 'taipei-bins'] : [])), holidayLastmod(cityId)].sort().at(-1)!;
     renderedCities.push(cityId);
     for (const [district, points] of entries) {
       const place = district === adapter.displayName ? district : `${adapter.displayName}${district}`;
@@ -850,6 +854,11 @@ export async function prerender(): Promise<void> {
     console.log(`${cityId}: ${entries.length} districts, ${stops.length} aggregated visits`);
   }
   await writePage('/live/', renderLivePage(citySummaries), lastmod(...renderedCities));
+  await writePage(HOLIDAY_PATH, renderDocument(HOLIDAY_PATH, ...renderHolidayPage(
+    renderedCities.map(cityId => ({ cityId, name: cityRegistry.getAdapter(cityId).displayName })), buildDate), analyticsTag(process.env.VITE_GA_ID)),
+    [lastmod(), holidayLastmod()].sort().at(-1)!);
+  // Open apps and the MCP server fetch this, so holiday changes don't wait for a PWA update
+  await Bun.write('dist/holidays.json', JSON.stringify(holidayData()));
   const binSummaries: { cityId: City; streetCount: number; venueCount: number }[] = [];
   for (const [cityId, bins] of binsByCity) {
     const slugs = districtSlugs[cityId];

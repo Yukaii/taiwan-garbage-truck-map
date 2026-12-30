@@ -41,6 +41,16 @@ export const en: Messages = {
     past: 'Done for today',
     off: 'Off today',
   },
+  /** Collection changes on public holidays (src/holidays); `d` is a date like 1/1 */
+  holiday: {
+    off: (d: string) => `No collection on ${d}`,
+    replaced: (d: string) => `${d}: regular stops suspended, temporary fixed points instead`,
+    partial: (d: string) => `${d}: some collection changes`,
+    unconfirmed: (d: string) => `${d} is a public holiday; collection not yet confirmed`,
+    source: 'Announcement',
+    allCities: 'Holiday collection by city',
+    close: 'Close holiday notice',
+  },
   countdown: {
     hour: 'h',
     minute: 'min',

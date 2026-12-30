@@ -46,6 +46,16 @@ export const zhTW = {
     past: '已結束',
     off: '今日停收',
   },
+  /** Collection changes on public holidays (src/holidays); `d` is a date like 1/1 */
+  holiday: {
+    off: (d: string) => `${d} 停收`,
+    replaced: (d: string) => `${d} 停止沿街收運，改為定時定點`,
+    partial: (d: string) => `${d} 部分收運有異動`,
+    unconfirmed: (d: string) => `${d} 國定假日是否照常收運尚未確認`,
+    source: '官方公告',
+    allCities: '各縣市假日收運',
+    close: '關閉假日收運提醒',
+  },
   countdown: {
     hour: '小時',
     minute: '分',

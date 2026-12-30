@@ -39,6 +39,16 @@ export const vi: Messages = {
     past: 'Đã qua hôm nay',
     off: 'Nghỉ hôm nay',
   },
+  /** Collection changes on public holidays (src/holidays); `d` is a date like 1/1 */
+  holiday: {
+    off: (d: string) => `Không thu gom ngày ${d}`,
+    replaced: (d: string) => `${d}: ngừng các điểm thường lệ, thay bằng điểm cố định tạm thời`,
+    partial: (d: string) => `${d}: một số lịch thu gom thay đổi`,
+    unconfirmed: (d: string) => `${d} là ngày lễ; chưa xác nhận lịch thu gom`,
+    source: 'Thông báo',
+    allCities: 'Lịch ngày lễ theo địa phương',
+    close: 'Đóng thông báo ngày lễ',
+  },
   countdown: {
     hour: 'giờ',
     minute: 'phút',

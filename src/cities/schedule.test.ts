@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { MON_TUE_THU_FRI_SAT, nextServiceDay, servesOn, summarizeWeekdayCoverage, typesOn } from './schedule';
+import { MON_TUE_THU_FRI_SAT, servesOn, summarizeWeekdayCoverage, typesOn } from './schedule';
 import { clearCityCache, compareRouteOrder, fetchMultipleCities, getCitiesInViewport, getPointStatus } from '../api';
 import { cityRegistry } from './cityRegistry';
 import { getCityFromPointId } from '../utils/share';
@@ -9,11 +9,11 @@ import type { UnifiedTrashCollectionPoint } from '../types';
 describe('taipeiClock', () => {
   test('uses Taiwan time whatever the device timezone', () => {
     // 2026-11-11 (Wed) 17:30 UTC is Thursday 01:30 in Taiwan
-    expect(taipeiClock(new Date('2026-11-11T17:30:00Z'))).toEqual({ minutes: 90, weekday: 4 });
+    expect(taipeiClock(new Date('2026-11-11T17:30:00Z'))).toEqual({ minutes: 90, weekday: 4, date: '2026-11-12' });
   });
 
   test('midnight is minute 0, not 24:00', () => {
-    expect(taipeiClock(new Date('2026-11-15T16:00:00Z'))).toEqual({ minutes: 0, weekday: 1 });
+    expect(taipeiClock(new Date('2026-11-15T16:00:00Z'))).toEqual({ minutes: 0, weekday: 1, date: '2026-11-16' });
   });
 
   test('labels', () => expect([1, 3, 7].map(weekdayLabel)).toEqual(['週一', '週三', '週日']));
@@ -37,13 +37,6 @@ describe('schedule helpers', () => {
   test('typesOn lists what is collected that day', () => {
     expect(typesOn(monThu, 4)).toEqual(['garbage', 'recycling']);
     expect(typesOn(monThu, 1)).toEqual(['garbage']);
-  });
-
-  test('nextServiceDay wraps around the week', () => {
-    expect(nextServiceDay(monThu, 2)).toBe(4);
-    expect(nextServiceDay(monThu, 5)).toBe(1);
-    expect(nextServiceDay(monThu, 4)).toBe(1);
-    expect(nextServiceDay({}, 1)).toBeNull();
   });
 
   test('summarizeWeekdayCoverage detects uniform off days, sparse days, and unscheduled stops', () => {
@@ -74,16 +67,16 @@ describe('getPointStatus', () => {
   const p = point({ schedule: { garbage: [1, 4] } });
 
   test('a stop not served today is off, not active', () => {
-    expect(getPointStatus(p, { minutes: 18 * 60 + 35, weekday: 3 })).toBe('off');
-    expect(getPointStatus(p, { minutes: 18 * 60 + 35, weekday: 4 })).toBe('active');
-    expect(getPointStatus(p, { minutes: 17 * 60, weekday: 4 })).toBe('upcoming');
+    expect(getPointStatus(p, { minutes: 18 * 60 + 35, weekday: 3, date: '2026-11-11' })).toBe('off');
+    expect(getPointStatus(p, { minutes: 18 * 60 + 35, weekday: 4, date: '2026-11-11' })).toBe('active');
+    expect(getPointStatus(p, { minutes: 17 * 60, weekday: 4, date: '2026-11-11' })).toBe('upcoming');
   });
 
   test('Taipei applies the citywide Wednesday/Sunday break', async () => {
     const taipei = cityRegistry.getAdapter('taipei').mapToUnified({
       路線: 'R', 車次: '1', 地點: 'X', 抵達時間: '1830', 離開時間: '1840',
     } as never);
-    const at = (weekday: number) => getPointStatus(taipei, { minutes: 18 * 60 + 35, weekday });
+    const at = (weekday: number) => getPointStatus(taipei, { minutes: 18 * 60 + 35, weekday, date: '2026-11-11' });
     expect([1, 2, 3, 4, 5, 6, 7].map(at)).toEqual(['active', 'active', 'off', 'active', 'active', 'active', 'off']);
   });
 });
