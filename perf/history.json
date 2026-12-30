@@ -1314,5 +1314,36 @@
       "speedIndexMs": 1944,
       "lcpElement": "<p class=\"mt-3 text-sm text-neutral-500 dark:text-neutral-400\">"
     }
+  },
+  {
+    "date": "2026-12-30T08:16:51.637Z",
+    "sha": "214a004e86b6ac11969558da9eb99f21c9cf54b6",
+    "shortSha": "214a004",
+    "trigger": "push",
+    "bundle": {
+      "initialJsBytes": 406189,
+      "initialJsGzipBytes": 136579,
+      "initialCssBytes": 90087,
+      "initialCssGzipBytes": 15536,
+      "mapChunkGzipBytes": 351008,
+      "mapCssGzipBytes": 10250,
+      "workerBytes": 523961,
+      "initialJsFiles": [
+        "/assets/main-BrSNIYhV.js",
+        "/assets/theme-BBotz5l0.js"
+      ],
+      "initialCssFiles": [
+        "/assets/main-benvl_z1.css"
+      ]
+    },
+    "lighthouse": {
+      "score": 97,
+      "fcpMs": 1504,
+      "lcpMs": 2235,
+      "cls": 0,
+      "tbtMs": 145,
+      "speedIndexMs": 1987,
+      "lcpElement": "<p class=\"mt-3 text-sm text-neutral-500 dark:text-neutral-400\">"
+    }
   }
 ]
