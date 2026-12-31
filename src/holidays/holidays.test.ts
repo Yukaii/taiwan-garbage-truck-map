@@ -33,7 +33,7 @@ test('holidays.json is valid and names real cities and districts', () => {
   for (const event of data.events) {
     for (const [city, plan] of Object.entries(event.cities)) {
       expect(cityRegistry.hasCity(city)).toBe(true);
-      for (const district of plan.changes.flatMap(c => c.districts ?? [])) expect(districtSlugs[city as City]).toHaveProperty(district);
+      for (const district of plan.changes.flatMap(c => c.districts ?? []).concat(Object.keys(plan.confirmed ?? {}))) expect(districtSlugs[city as City]).toHaveProperty(district);
     }
   }
 });
@@ -62,6 +62,18 @@ describe('collection on a holiday', () => {
     expect(noticesOn('keelung', '2027-01-01').map(n => n.status)).toEqual(['unconfirmed']);
     expect(noticesOn('taipei', '2027-01-01')).toEqual([]);
     expect(noticesOn('keelung', '2027-01-02')).toEqual([]);
+  });
+
+  test('townships that announced on their own leave the rest of the county unconfirmed', () => {
+    const source = 'https://example.com';
+    const plan = { source, checkedAt: '2026-12-31', confirmed: { 苗栗市: `${source}/a`, 卓蘭鎮: `${source}/b` }, changes: [{ dates: ['2027-01-01'], status: 'off' as const, districts: ['卓蘭鎮'], note: '停收' }] };
+    expect(setHolidayData({ events: [{ ...sample.events[0], cities: { miaoli: plan } }] })).toBe(true);
+    expect(noticesOn('miaoli', '2027-01-01', '苗栗市')).toEqual([]);
+    expect(noticesOn('miaoli', '2027-01-01', '卓蘭鎮')).toMatchObject([{ status: 'off', source: `${source}/b` }]);
+    expect(noticesOn('miaoli', '2027-01-01', '頭份市').map(n => n.status)).toEqual(['unconfirmed']);
+    expect(noticesOn('miaoli', '2027-01-01').map(n => n.status)).toEqual(['off', 'unconfirmed']);
+    expect(noticesOn('miaoli', '2027-01-01')[1].note).toStartWith('苗栗市照常收運');
+    expect(setHolidayData({ events: [{ ...sample.events[0], cities: { miaoli: { ...plan, confirmed: { 苗栗市: source } } } }] })).toBe(false);
   });
 
   test('the next collection skips closures', () => {

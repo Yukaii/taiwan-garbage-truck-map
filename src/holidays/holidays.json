@@ -118,6 +118,264 @@
               "note": "1/2 上午補收星期五路線，下午收星期六路線。"
             }
           ]
+        },
+        "hsinchu": {
+          "source": "https://n.yam.com/Article/20261229115658",
+          "checkedAt": "2026-12-31",
+          "changes": []
+        },
+        "penghu": {
+          "source": "https://www.phepb.gov.tw/home.jsp?id=44&act=view&dataserno=202610080003",
+          "checkedAt": "2026-12-31",
+          "changes": [
+            {
+              "dates": [
+                "2027-01-01"
+              ],
+              "status": "off",
+              "districts": [
+                "馬公市",
+                "白沙鄉"
+              ],
+              "note": "1/1 停止清運，1/2 恢復正常。"
+            },
+            {
+              "dates": [
+                "2027-01-03"
+              ],
+              "status": "off",
+              "districts": [
+                "望安鄉"
+              ],
+              "note": "1/3（週日）停止清運，1/4 恢復正常。"
+            }
+          ]
+        },
+        "yilan": {
+          "source": "https://yilan.e-land.gov.tw/News_Content.aspx?n=18694&s=415548",
+          "checkedAt": "2026-12-31",
+          "changes": [],
+          "confirmed": {
+            "宜蘭市": "https://yilan.e-land.gov.tw/News_Content.aspx?n=18694&s=415548"
+          }
+        },
+        "hsinchu-county": {
+          "source": "https://qionglin.hsinchu.gov.tw/News_Content.aspx?n=569&s=118894",
+          "checkedAt": "2026-12-31",
+          "changes": [
+            {
+              "dates": [
+                "2027-01-01"
+              ],
+              "status": "off",
+              "districts": [
+                "關西鎮"
+              ],
+              "note": "1/1 停止收運。"
+            },
+            {
+              "dates": [
+                "2027-01-02"
+              ],
+              "status": "partial",
+              "districts": [
+                "關西鎮"
+              ],
+              "note": "1/2 依平時星期六路線正常清運，但不含資收車。"
+            },
+            {
+              "dates": [
+                "2027-01-01"
+              ],
+              "status": "off",
+              "districts": [
+                "橫山鄉"
+              ],
+              "note": "1/1 停收垃圾，1/2 正常清運。"
+            },
+            {
+              "dates": [
+                "2027-01-02"
+              ],
+              "status": "partial",
+              "districts": [
+                "橫山鄉"
+              ],
+              "note": "1/2 正常清運；南豐線 1/1 的垃圾延後到這天清運。"
+            }
+          ],
+          "confirmed": {
+            "關西鎮": "https://guanxi.hsinchu.gov.tw/News_Content.aspx?n=1814&s=118729",
+            "橫山鄉": "https://hengshan.hsinchu.gov.tw/News_Content.aspx?n=1482&s=118767",
+            "芎林鄉": "https://qionglin.hsinchu.gov.tw/News_Content.aspx?n=569&s=118894"
+          }
+        },
+        "miaoli": {
+          "source": "http://www.juolan.gov.tw/News_Content.aspx?n=3149&s=1028733",
+          "checkedAt": "2026-12-31",
+          "changes": [
+            {
+              "dates": [
+                "2027-01-01"
+              ],
+              "status": "off",
+              "districts": [
+                "卓蘭鎮"
+              ],
+              "note": "1/1 垃圾、資源回收停收。"
+            }
+          ],
+          "confirmed": {
+            "苗栗市": "https://www.mlcg.gov.tw/News_Content.aspx?n=2545&s=1035185",
+            "公館鄉": "http://www.kungkuan.gov.tw/News_Content.aspx?n=3303&s=1028573",
+            "卓蘭鎮": "http://www.juolan.gov.tw/News_Content.aspx?n=3149&s=1028733"
+          }
+        },
+        "nantou": {
+          "source": "https://www.shini.gov.tw/list/hnews?model=view&view=19243",
+          "checkedAt": "2026-12-31",
+          "changes": [
+            {
+              "dates": [
+                "2027-01-01"
+              ],
+              "status": "off",
+              "districts": [
+                "國姓鄉"
+              ],
+              "note": "1/1 停止收運垃圾，1/2 正常清運。"
+            },
+            {
+              "dates": [
+                "2027-01-01",
+                "2027-01-02",
+                "2027-01-03"
+              ],
+              "status": "off",
+              "districts": [
+                "信義鄉"
+              ],
+              "note": "1/1 至 1/3 全鄉停止清運。"
+            },
+            {
+              "dates": [
+                "2027-01-04"
+              ],
+              "status": "partial",
+              "districts": [
+                "信義鄉"
+              ],
+              "note": "1/4 提早到上午 8 點出發，清運星期五的村落路線。"
+            }
+          ],
+          "confirmed": {
+            "國姓鄉": "https://www.guoshing.gov.tw/Announcement/news?PageType=1&id=99b2ae75-fdf0-45c3-ac52-cba350e7908b",
+            "信義鄉": "https://www.shini.gov.tw/list/hnews?model=view&view=19243"
+          }
+        },
+        "pingtung": {
+          "source": "https://www.pthg.gov.tw/TownKto/Default.aspx",
+          "checkedAt": "2026-12-31",
+          "changes": [
+            {
+              "dates": [
+                "2027-01-01"
+              ],
+              "status": "off",
+              "districts": [
+                "枋寮鄉"
+              ],
+              "note": "1/1 垃圾及資源回收停止清運，1/2 正常清運。"
+            },
+            {
+              "dates": [
+                "2027-01-03"
+              ],
+              "status": "off",
+              "districts": [
+                "崁頂鄉"
+              ],
+              "note": "1/1 正常清運；1/2、1/3 停止清運。"
+            },
+            {
+              "dates": [
+                "2027-01-04"
+              ],
+              "status": "partial",
+              "districts": [
+                "崁頂鄉"
+              ],
+              "note": "1/4 提前 1 小時清運，含全鄉垃圾及資源回收。"
+            }
+          ],
+          "confirmed": {
+            "屏東市": "https://www.ptcg.gov.tw/News_Content.aspx?n=0BB13CB4AD46CA8E&s=67E2816E94933DFA",
+            "麟洛鄉": "https://www.pthg.gov.tw/TownLlt/News_Content.aspx?n=182753B4C8854F02&s=7E2A86AF77896BC7",
+            "枋寮鄉": "https://www.pthg.gov.tw/TownFto/News_Content.aspx?n=22E2998358FD5C15&s=F15AAF9280126810",
+            "崁頂鄉": "https://www.pthg.gov.tw/TownKto/Default.aspx"
+          }
+        },
+        "hualien": {
+          "source": "https://www.wanrung.gov.tw/News_Content.aspx?n=11750&s=236279",
+          "checkedAt": "2026-12-31",
+          "changes": [
+            {
+              "dates": [
+                "2027-01-01"
+              ],
+              "status": "off",
+              "districts": [
+                "鳳林鎮"
+              ],
+              "note": "公所的清運表把 1/1 列為國定假日，沒有列「正常清運」；1/2 正常清運。"
+            },
+            {
+              "dates": [
+                "2027-01-01"
+              ],
+              "status": "off",
+              "districts": [
+                "萬榮鄉"
+              ],
+              "note": "1/1 停收家戶垃圾一日。"
+            }
+          ],
+          "confirmed": {
+            "吉安鄉": "https://www.ji-an.gov.tw/clean/news/Ua5xaP19tyeZ",
+            "鳳林鎮": "https://www.fonglin.gov.tw/News_Content.aspx?n=3794&s=235988",
+            "萬榮鄉": "https://www.wanrung.gov.tw/News_Content.aspx?n=11750&s=236279"
+          }
+        },
+        "taitung": {
+          "source": "http://www.lyee.gov.tw/index.php/xun-xi-zhuan-qu/zui-xin-xiao-xi/qing-jie-dui-gong-gao-shi-feng-yuan-dan-jia-qi116-1-1-wu-dang-ri-ting-shou-la-ji-116-1-2-liu-ding-shi-ding-dian-zheng-chang-qing-yun-xia-wu13dian-qi-yi-zhou-wu-zhou-liu-lu-xian-yan-jie-qing-yun-la-ji-115-12-31-si-xiu-xi-ri-116-1-1-wu-ting-zhi-qing-yun-la-ji-yi-ri-han-ding-shi-ding-dian-116-1-2-liu-zheng-chang-qing-yun-yi-zhou-wu-liu-lu-xian-yan-jie-qing-yun-la-ji-116-1-3-ri-xiu-xi-ri",
+          "checkedAt": "2026-12-31",
+          "changes": [
+            {
+              "dates": [
+                "2027-01-01"
+              ],
+              "status": "off",
+              "districts": [
+                "鹿野鄉"
+              ],
+              "note": "1/1 停止清運垃圾一日（含定時定點）。"
+            },
+            {
+              "dates": [
+                "2027-01-02"
+              ],
+              "status": "partial",
+              "districts": [
+                "鹿野鄉"
+              ],
+              "note": "1/2 定時定點正常清運；下午 1 點起依週五、週六路線沿街清運。"
+            }
+          ],
+          "confirmed": {
+            "卑南鄉": "https://www.beinan.gov.tw/%e5%8d%91%e5%8d%97%e9%84%89%e5%85%ac%e6%89%80%e6%b8%85%e6%bd%94%e9%9a%8a116%e5%b9%b4%e5%85%83%e6%97%a6%e5%81%87%e6%9c%9f%e5%ae%b6%e6%88%b6%e5%bb%a2%e6%a3%84%e7%89%a9%e5%8f%8a%e8%b3%87%e6%ba%90/",
+            "關山鎮": "https://www.guanshan.gov.tw/news/detail/3699",
+            "鹿野鄉": "http://www.lyee.gov.tw/index.php/xun-xi-zhuan-qu/zui-xin-xiao-xi/qing-jie-dui-gong-gao-shi-feng-yuan-dan-jia-qi116-1-1-wu-dang-ri-ting-shou-la-ji-116-1-2-liu-ding-shi-ding-dian-zheng-chang-qing-yun-xia-wu13dian-qi-yi-zhou-wu-zhou-liu-lu-xian-yan-jie-qing-yun-la-ji-115-12-31-si-xiu-xi-ri-116-1-1-wu-ting-zhi-qing-yun-la-ji-yi-ri-han-ding-shi-ding-dian-116-1-2-liu-zheng-chang-qing-yun-yi-zhou-wu-liu-lu-xian-yan-jie-qing-yun-la-ji-116-1-3-ri-xiu-xi-ri"
+          }
         }
       }
     },

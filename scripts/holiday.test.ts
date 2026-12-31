@@ -27,6 +27,17 @@ test('set refuses mistakes', () => {
   expect(bad({ status: 'normal' })).toThrow('normal');
 });
 
+test('township notices add up until the whole county announces', () => {
+  const town = (d: HolidayData, status: string, district: string, extra = {}) =>
+    applyChange(d, { city: 'miaoli', event: 'dragon', source: `https://example.com/${district}`, status, districts: [district], ...extra }, '2027-06-01');
+  expect(() => town(data, 'normal', '苗栗市')).toThrow('normal');
+  const both = town(town(data, 'normal', '苗栗市', { only: true }), 'off', '卓蘭鎮', { dates: ['2027-06-09'], note: '停收' });
+  expect(Object.keys(both.events[0].cities.miaoli.confirmed!)).toEqual(['苗栗市', '卓蘭鎮']);
+  expect(pendingEvents(both, '2027-06-01', 21)[0].missing).toContain('miaoli');
+  const all = applyChange(both, { city: 'miaoli', event: 'dragon', source: 'https://example.com/county', status: 'normal' }, '2027-06-02');
+  expect(all.events[0].cities.miaoli).toEqual({ source: 'https://example.com/county', checkedAt: '2027-06-02', changes: [] });
+});
+
 test('a typhoon can be added ad hoc without making other cities unconfirmed', () => {
   const next = applyChange(data, { ...base, event: 'typhoon', name: '颱風', status: 'off', dates: ['2027-08-01'], note: '停收' }, '2027-08-01');
   expect(next.events[1].days).toEqual([]);
