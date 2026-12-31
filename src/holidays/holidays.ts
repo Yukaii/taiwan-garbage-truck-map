@@ -32,6 +32,11 @@ export interface HolidayChange {
 export interface CityPlan {
   /** The announcement this comes from */
   source: string;
+  /**
+   * Set when only some townships have announced (counties where each 公所 runs its own trucks):
+   * district → its notice. The others stay unconfirmed. Absent: the plan covers the whole city.
+   */
+  confirmed?: Record<string, string>;
   /** When it was read, YYYY-MM-DD */
   checkedAt: string;
   changes: HolidayChange[];
@@ -82,6 +87,9 @@ export function holidayDataErrors(data: unknown): string[] {
       const where = `${at}/${city}`;
       if (!/^https?:\/\//.test(plan?.source ?? '')) errors.push(`${where}: source must be a link`);
       if (!isDate(plan?.checkedAt)) errors.push(`${where}: checkedAt must be YYYY-MM-DD`);
+      const confirmed = plan?.confirmed;
+      if (confirmed !== undefined && (!confirmed || typeof confirmed !== 'object' || !Object.keys(confirmed).length
+        || !Object.values(confirmed).every(url => /^https?:\/\//.test(url)))) errors.push(`${where}: confirmed must map districts to links`);
       if (!Array.isArray(plan?.changes)) {
         errors.push(`${where}: changes is not a list`);
         continue;
@@ -91,6 +99,7 @@ export function holidayDataErrors(data: unknown): string[] {
         if (!['off', 'replaced', 'partial'].includes(change?.status)) errors.push(`${where}: unknown status ${change?.status}`);
         if (!change?.note) errors.push(`${where}: note is required`);
         if (change?.districts !== undefined && (!Array.isArray(change.districts) || !change.districts.length)) errors.push(`${where}: districts must be a non-empty list`);
+        if (confirmed && !change?.districts?.every?.(d => Object.hasOwn(confirmed, d))) errors.push(`${where}: changes must name confirmed districts`);
       }
     }
   }
@@ -125,12 +134,18 @@ export function holidayDates(): Set<string> {
   ]));
 }
 
+/** Townships that announced collection as usual on these dates. */
+export function normalDistricts(plan: CityPlan, dates: string[]): string[] {
+  return Object.keys(plan.confirmed ?? {})
+    .filter(d => !plan.changes.some(c => c.districts?.includes(d) && c.dates.some(day => dates.includes(day))));
+}
+
 /** Every notice for a city on a date, narrowed to one district when given. */
 export function noticesOn(city: string, date: string, district?: string): HolidayNotice[] {
   const notices: HolidayNotice[] = [];
   for (const event of current.events) {
     const plan = event.cities[city];
-    if (!plan) {
+    if (!plan || (plan.confirmed && district !== undefined && !Object.hasOwn(plan.confirmed, district))) {
       if (event.days.includes(date)) notices.push({ date, event: event.name, status: 'unconfirmed' });
       continue;
     }
@@ -138,13 +153,18 @@ export function noticesOn(city: string, date: string, district?: string): Holida
       if (!change.dates.includes(date)) continue;
       if (district !== undefined && change.districts && !change.districts.includes(district)) continue;
       notices.push({
-        date, event: event.name, status: change.status, note: change.note, source: plan.source,
+        date, event: event.name, status: change.status, note: change.note, source: plan.confirmed?.[change.districts?.[0] ?? ''] ?? plan.source,
         ...(change.districts ? { districts: change.districts } : {}),
       });
     }
+    if (plan.confirmed && district === undefined && event.days.includes(date)) {
+      const normal = normalDistricts(plan, [date]);
+      notices.push({ date, event: event.name, status: 'unconfirmed', note: `${normal.length ? `${normal.join('、')}照常收運。` : ''}其他鄉鎮市請看當地公所公告。` });
+    }
   }
   // A typhoon closure recorded on a holiday that nobody confirmed: what's known wins
-  return notices.some(n => n.status !== 'unconfirmed') ? notices.filter(n => n.status !== 'unconfirmed') : notices;
+  // (a county's "other townships" line has a note and stays)
+  return notices.some(n => n.status !== 'unconfirmed') ? notices.filter(n => n.status !== 'unconfirmed' || n.note) : notices;
 }
 
 type Stop = Pick<UnifiedTrashCollectionPoint, 'source' | 'district' | 'schedule'>;

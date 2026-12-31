@@ -2,7 +2,7 @@
  * Holiday collection changes on the static pages: /holiday/ (every city, per upcoming holiday) and
  * the section at the top of each city and district page. Data: src/holidays/holidays.json.
  */
-import { holidayData, isoWeekdayOf, noticesOn, shiftDate, shortDate, type HolidayEvent, type HolidayNotice } from '../src/holidays/holidays';
+import { holidayData, isoWeekdayOf, normalDistricts, noticesOn, shiftDate, shortDate, type CityPlan, type HolidayEvent, type HolidayNotice } from '../src/holidays/holidays';
 import { weekdayLabel } from '../src/utils/taipeiTime';
 
 export const HOLIDAY_PATH = '/holiday/';
@@ -21,6 +21,7 @@ const LABELS: Record<HolidayNotice['status'], string> = {
 /** "停收", or for some districts "秀水鄉、溪湖鎮停收" */
 export function noticeText(notice: HolidayNotice): string {
   const where = notice.districts?.join('、') ?? '';
+  if (notice.status === 'unconfirmed' && notice.note) return '其他鄉鎮市尚未確認';
   return notice.status === 'partial' && where ? `${where}收運有異動` : `${where}${LABELS[notice.status]}`;
 }
 
@@ -56,6 +57,15 @@ export function upcomingEvents(from: string, days = PAGE_DAYS): HolidayEvent[] {
   });
 }
 
+const planLines = (plan: CityPlan, days: string[]): string[] => {
+  const normal = normalDistricts(plan, days);
+  return [
+    ...plan.changes.map(c => `${c.dates.map(day).join('、')}${c.districts ? esc(c.districts.join('、')) : '全市'}：${esc(c.note)}`),
+    ...(normal.length ? [`${days.map(day).join('、')}${esc(normal.join('、'))}：照常收運`] : []),
+    ...(plan.confirmed ? ['其他鄉鎮市：尚未確認'] : []),
+  ];
+};
+
 /** Title, description, breadcrumbs, JSON-LD and body for renderDocument. */
 export function renderHolidayPage(cities: { cityId: string; name: string }[], from: string) {
   const events = upcomingEvents(from);
@@ -67,11 +77,12 @@ export function renderHolidayPage(cities: { cityId: string; name: string }[], fr
     const rows = cities.map(({ cityId, name }) => {
       const plan = event.cities[cityId];
       const status = !plan ? '尚未確認'
-        : plan.changes.length === 0 ? '照常收運（依平日班表，原本的休息日仍停收）'
-          : plan.changes.map(c => `${c.dates.map(day).join('、')}${c.districts ? esc(c.districts.join('、')) : '全市'}：${esc(c.note)}`).join('<br>');
-      const source = plan ? `<a href="${esc(plan.source)}">公告來源</a>（${plan.checkedAt} 查證）` : '請洽當地清潔隊';
+        : plan.changes.length === 0 && !plan.confirmed ? '照常收運（依平日班表，原本的休息日仍停收）'
+          : planLines(plan, event.days).join('<br>');
+      const links = plan?.confirmed ? Object.entries(plan.confirmed).map(([d, url]) => [d, url]) : [['公告來源', plan?.source ?? '']];
+      const source = plan ? `${links.map(([label, url]) => `<a href="${esc(url)}">${esc(label)}</a>`).join('、')}（${plan.checkedAt} 查證）` : '請洽當地清潔隊';
       // Cities with changes first, then confirmed, then unconfirmed
-      return { rank: !plan ? 2 : plan.changes.length ? 0 : 1, html: `<tr><td><a href="/${cityId}/">${esc(name)}</a></td><td>${status}</td><td>${source}</td></tr>` };
+      return { rank: !plan ? 2 : plan.changes.length || plan.confirmed ? 0 : 1, html: `<tr><td><a href="/${cityId}/">${esc(name)}</a></td><td>${status}</td><td>${source}</td></tr>` };
     }).sort((a, b) => a.rank - b.rank);
     const heading = `${event.days[0]?.slice(0, 4) ?? ''} ${event.name}`.trim();
     const intro = `<h2>${esc(heading)}垃圾車收運</h2>${event.days.length ? `<p>放假日：${event.days.map(day).join('、')}。</p>` : ''}`;

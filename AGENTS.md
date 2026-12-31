@@ -42,7 +42,7 @@ Taipei's sanitation-team sites where residents bring their own household waste (
 
 ## Holiday collection
 
-`src/holidays/holidays.json` holds what differs from the weekly schedule on public holidays (and typhoon days), read from each city's announcement by hand. A city listed under an event has announced its plan (`changes: []` = as usual); one that isn't listed shows as "尚未確認" on the event's `days`. Never record "normal" without an announcement for that year.
+`src/holidays/holidays.json` holds what differs from the weekly schedule on public holidays (and typhoon days), read from each city's announcement by hand. A city listed under an event has announced its plan (`changes: []` = as usual); one that isn't listed shows as "尚未確認" on the event's `days`. Never record "normal" without an announcement for that year. In counties where each township office runs its own trucks, `confirmed` maps the townships that announced to their notices and the rest stay unconfirmed (`--only`; the notices are on the offices' own sites, often as images).
 
 - **Updating**: the "Update holiday collection" workflow (a form on GitHub, one city per run: validates, commits to `main`, deploys) or `bun run holiday set`. For a typhoon, give a new event ID and name. `holiday-reminder.yml` runs daily and keeps one `holiday-data` issue open with the cities still unconfirmed for holidays in the next 21 days, plus likely notices found on the bureaus' home pages; it also says when the next year's holidays need adding.
 - **Statuses**: `off`, `replaced` (regular stops not served; Taichung's 定時定點) and `partial` (the data can't tell which stops, so the timetable stays and only the note shows).

@@ -29,6 +29,10 @@ on:
         description: 公告內容摘要（normal 留空）
       districts:
         description: 只有部分行政區時填寫，逗號分隔
+      only:
+        description: 這是鄉鎮市公所自己的公告（其他鄉鎮市仍是尚未確認）
+        type: boolean
+        default: false
       name:
         description: 新假日 ID 的名稱（例：颱風停班停課）
 
@@ -60,9 +64,10 @@ jobs:
           NOTE: ${{ inputs.note }}
           DISTRICTS: ${{ inputs.districts }}
           NAME: ${{ inputs.name }}
+          ONLY: ${{ inputs.only }}
         run: |
           bun run holiday set "$CITY" "$STATUS" --event="$EVENT" --source="$SOURCE" \
-            --dates="$DATES" --note="$NOTE" --districts="$DISTRICTS" --name="$NAME"
+            --dates="$DATES" --note="$NOTE" --districts="$DISTRICTS" --name="$NAME" $([ "$ONLY" = true ] && echo --only)
           bun test src/holidays scripts/holiday.test.ts
       - name: Commit and deploy
         env:
